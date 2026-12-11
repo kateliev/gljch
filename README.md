@@ -1,0 +1,97 @@
+# gljch
+
+A full-screen live-coding machine in the browser. You write plain JavaScript,
+and it takes over the screen with pictures and noise.
+
+```js
+const name = "YOUR NAME "
+size(48)
+
+while (true) {
+  color(rnd(360))
+  write(name)
+}
+```
+
+Programs run from top to bottom. `while (true)` never freezes the page, nothing
+is cleaned up unless you call `cls()`, and Esc always stops everything.
+
+**Try it:** <https://kateliev.github.io/gljch/>
+
+| Key | |
+|---|---|
+| Ctrl+Enter | run |
+| Esc | stop, and put the editor back together |
+| F1 | help, reference and examples |
+| F2 | Safe / Wild: in Wild, a program may wreck how the editor looks |
+| Ctrl+Shift+H | hide or show the code |
+
+## Run it on your computer
+
+There is nothing to build or install. You need Python 3.11 or newer for the
+development server; opening `index.html` from disk does not work.
+
+```
+python tools/serve.py
+```
+
+Then open <http://localhost:8000>. With `--pages` it behaves like GitHub Pages instead.
+
+## Test it
+
+```
+pip install -r tests/requirements.txt
+playwright install chromium firefox
+python tests/smoke_test.py chromium firefox
+```
+
+## Where things are
+
+```
+app/                    the website: everything in here is published, nothing else is
+  index.html            the page
+  main.js               puts the modules together
+  sw.js                 service worker: offline use, and headers GitHub Pages cannot send
+  shared/               resources every module uses
+    fonts/  icons/  images/  styles/  scripts/
+  modules/              one folder for each part of the page, with its own JS and CSS
+    editor/  screen/  runner/  sound/  wild/  controls/  help/  offline/
+  machine/              the Web Worker that runs programs
+    api/                the commands a program can use
+  content/              what the user reads: examples, reference, help
+archive/                the prototypes
+docs/handout.md         the vision, the rules and the roadmap
+tests/                  browser tests
+tools/                  development server
+```
+
+Two threads: **`modules/`** runs in the page, **`machine/`** runs in a worker.
+They only talk through messages, so a program can never freeze the page.
+
+### How to add or change something
+
+| To | Do this |
+|---|---|
+| use our own interface font | put it in `app/shared/fonts/` and edit `fonts.css` there |
+| use our own raster font | put it in `app/shared/fonts/`, edit `raster.js` there, and set its name in `app/machine/state.js` |
+| use our own icons | edit `app/shared/icons/`; everything else asks for icons by meaning (`data-icon="run"`) |
+| change colours, lines or spacing | edit `app/shared/styles/tokens.css` |
+| add a command | export a function from a file in `app/machine/api/`, and add a record to `app/content/reference/reference.json` |
+| add an example | add a file to `app/content/examples/`, and list it in `index.json` there |
+| add a module | make a folder in `app/modules/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |
+
+The tests fail if a command has no reference record, or if an example breaks.
+
+## Publishing
+
+Every push to `main` is tested and, if the tests pass, published to GitHub
+Pages. This must be switched on once: **Settings → Pages → Source → GitHub Actions**.
+
+## License
+
+[MIT](LICENSE) © Vassil Kateliev. The examples in `app/content/examples/` are
+public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)): copy
+them, change them, sign them. Whatever you make with gljch is yours.
+
+Loaded from Google Fonts: IBM Plex Mono and Press Start 2P (SIL Open Font
+License), Material Symbols (Apache License 2.0).

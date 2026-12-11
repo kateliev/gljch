@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gljch</title>
+  <meta name="description" content="A full-screen live-coding machine. Plain JavaScript, pictures and noise.">
+  <link rel="icon" href="shared/images/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="shared/fonts/fonts.css">
+  <link rel="stylesheet" href="shared/icons/icons.css">
+  <link rel="stylesheet" href="shared/styles/tokens.css">
+  <link rel="stylesheet" href="shared/styles/base.css">
+  <link rel="stylesheet" href="shared/styles/button.css">
+  <link rel="stylesheet" href="modules/screen/screen.css">
+  <link rel="stylesheet" href="modules/editor/editor.css">
+  <link rel="stylesheet" href="modules/controls/controls.css">
+  <link rel="stylesheet" href="modules/wild/wild.css">
+  <link rel="stylesheet" href="modules/help/help.css">
+
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <canvas id="screen"></canvas>
+
+  <header class="top">
+    <b class="logo">gljch</b>
+    <nav class="button-row">
+      <button class="button button--icon" id="show-code" title="Hide or show the code (Ctrl+Shift+H)" aria-label="Hide or show the code"><i data-icon="code"></i></button>
+      <button class="button button--icon" id="fullscreen" title="Full screen" aria-label="Full screen"><i data-icon="fullscreen"></i></button>
+      <button class="button button--icon" id="open-help" title="Help (F1)" aria-label="Help"><i data-icon="help"></i></button>
+    </nav>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="prompt">
+      <div class="editor" id="editor">
+        <pre class="editor__code" aria-hidden="true"></pre>
+        <textarea class="editor__input" id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Code"></textarea>
+      </div>
+      <div class="bar">
+        <button class="button" id="mode" title="Safe or Wild (F2)" aria-pressed="false"><span class="mode__label"><i data-icon="safe"></i><span class="button__label">safe</span></span></button>
+        <div class="status" id="status" role="status">ready</div>
+        <button class="button" id="stop" title="Stop (Esc)"><i data-icon="stop"></i><span class="button__label">stop</span></button>
+        <button class="button button--solid" id="run" title="Run (Ctrl+Enter)"><i data-icon="run"></i><span class="button__label">run</span></button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="help" id="help" aria-label="Help" hidden></aside>
+  <div class="crash" id="crash" hidden><div class="crash__text"></div></div>
+</body>
+</html>

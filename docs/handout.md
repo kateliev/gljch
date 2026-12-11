@@ -1,0 +1,159 @@
+# gljch: handout for the coding agent
+
+## 1. What gljch is
+
+gljch is a full-screen live-coding machine in the browser. Teenagers (about 13+) learn **plain JavaScript** by making visuals and noise: abstract art, digital graffiti, demoscene-style effects. It is not a game engine, not a database course and not a framework to fill in.
+
+Reference points: Hydra (code floats on top of the output), VJ tools (dark, minimal interface, blending, trails), and the BASIC prompt of old home computers (a program runs top to bottom and takes over the screen; the first program writes your name all over it in rainbow colours).
+
+The owner is a type designer and Python/JS developer. He builds this for his own kids and other people's kids. It is a separate project from his Bulgarian-language and maths learning game: no shared code, no shared repo. Patterns may be copied, but no code dependency is allowed.
+
+## 2. Non-negotiables
+
+1. **Plain JS, no DSL.** Every command is an ordinary JS function. `ctx` (the real Canvas 2D context) is always exposed. Never add a custom language, parser or transpiler. Strudel-style mini-notation is out of scope.
+2. **English keywords and API names**, always. Interface text may later be Bulgarian and English.
+3. **The screen is the program's.** Full window, with no output box. Nothing is cleared unless the program calls `cls()`. The mess stays between runs.
+4. **Sequential programs.** Code runs top to bottom. `while (true)` is normal and must never freeze the page. There are no `setup()`/`draw()` callbacks and no async/await for the user.
+5. **Esc is sacred.** It always stops the program, removes every editor effect and shows the code again.
+6. **A program can never change the code text.** In Wild mode it can wreck how the editor *looks*, never what it *contains*.
+7. **No locks, no parental controls, no supervision features.** Mischief is the point. Fake crashes are fine; nothing may touch anything outside the page.
+8. **Not school.** No scores, no grades, no points. Lessons are dares, not tests.
+9. **Raw feel over polish** in content, but a modern dark VJ-style interface. No retro-computer cosplay (the raster prototype was rejected for looking too Commodore).
+10. **Static site.** No backend, no accounts. It must work offline once loaded.
+11. **No documentation or release notes** unless the owner asks for them.
+
+## 3. Where things are now
+
+Phase 0 is built, in `app/`. The README says how to run and test it. The prototypes this document describes are kept in `archive/`:
+
+```
+archive/prototype.html      the starting point for phase 0: full-screen, Hydra-style, one file
+archive/raster-v0.1.html    first prototype: 320x200, 16-colour palette, 8x8 text (reference only)
+```
+
+Both are self-contained and open straight from disk.
+
+## 4. How the current prototype works
+
+**Layers (bottom to top):** a full-window `<canvas id="screen">`, then the editor (`#ed`), the toolbar, the status pill, the help panel and the fake-crash overlay.
+
+**Editor.** A `<textarea>` with transparent text sits over a `<pre id="hl">` mirror. The mirror wraps each non-empty line in a `<span>` with a dark background (the Hydra look). Scrolling is synced. Wild effects are CSS on `#ed`: classes `shake` and `glitch`, plus inline `rotate`, `filter: invert(1)` and `opacity`.
+
+**Runner.** User code runs in a **Web Worker** made from a Blob URL. The worker source lives in `<script id="wsrc" type="text/plain">`. The code is executed with `new Function(code)`, and the helper functions are worker globals.
+
+**Drawing and frames.** The worker owns a persistent `OffscreenCanvas` (`cv`, the same size as the window, in CSS pixels). To present a frame it copies `cv` into a second OffscreenCanvas (`out`), calls `out.transferToImageBitmap()` and posts the bitmap. (`transferToImageBitmap` clears its canvas, which is why a separate `out` is needed.) Every drawing call runs `flush()`, which sends at most one frame every 16 ms. `wait()` and `frame()` force a flush. The main thread keeps only the newest bitmap and draws it in `requestAnimationFrame`.
+
+Because the worker is often blocked in a loop, presentation must not depend on the worker's event loop. That is why frames are pushed with `postMessage` and not drawn into a transferred, visible canvas.
+
+**Persistence.** Before each run, the main thread makes `createImageBitmap(screen)` and sends it to the new worker, which draws it first. When the window is resized, the old content is stretched into the new size.
+
+**wait().** If `crossOriginIsolated` is true, `wait()` is a real sleep (`Atomics.wait` on a SharedArrayBuffer). Otherwise it busy-waits.
+
+**Sound.** The worker posts `{t:'snd'}` messages, and the main thread plays them with Web Audio: an oscillator or a noise buffer with an exponential decay, at most about 12 voices. The AudioContext is created on the first run the user starts.
+
+**Wild mode.** While a program runs in Wild, `body.wildrun` lifts the screen canvas above the editor with `mix-blend-mode: screen`, so black is see-through and colours wash over the code. Worker `editor.*` calls post `{t:'fx'}` messages, and the main thread ignores them in Safe mode. Esc, typing, or switching to Safe restores everything.
+
+**Errors.** Runtime errors report a line number taken from the Chrome stack (`<anonymous>:L:C`, minus the 2 lines of the `new Function` wrapper). Syntax errors come through `worker.onerror`. Firefox and Safari stacks are not parsed yet.
+
+**Boot.** On load, a short non-looping script paints a soft background and the word "gljch". It does not loop, to save battery.
+
+## 5. Current API (prototype)
+
+| Group | Function | Meaning |
+|---|---|---|
+| Text | `print(...)`, `write(...)` | Text at the cursor; wraps and scrolls the whole screen at the bottom |
+| | `at(x, y)`, `text(s, x, y)` | Move the cursor; text at an exact spot |
+| | `size(px)`, `font(css)` | Text size and family |
+| Colour | `color(c)` | A CSS colour string, or a number meaning hue 0–360 |
+| | `hue(h, s, l, a)` | Returns an `hsla()` string |
+| | `alpha(a)`, `blend(mode)`, `thick(px)` | `blend`: normal, add, screen, multiply, difference, xor, or any composite operation |
+| | `cls(c)`, `fade(a, c)` | Paint the whole screen; translucent paint for trails |
+| Shapes | `plot(x, y, s)`, `line(...)`, `rect(x, y, w, h, fill)`, `circle(x, y, r, fill)` | `fill` is true by default |
+| Raw | `ctx` | The worker's real `CanvasRenderingContext2D` |
+| Time | `rnd(n)`, `time()`, `wait(ms)`, `frame()` | `frame()` = `wait(16)` |
+| Sound | `beep()`, `sound(freq, ms, wave, vol)`, `noise(ms, vol)` | |
+| Machine | `W`, `H`, `source()` | |
+| Wild | `editor.shake/tilt/invert/glitch/fade/crash` | Effects on the editor's look |
+
+**Keys:** Ctrl+Enter to run, Esc to break, F1 for help, F2 for Safe/Wild, Ctrl+Shift+H to hide the code. Every key has a matching toolbar button, for phones.
+
+## 6. Known gaps and bugs
+
+- **No input.** Programs cannot read the keyboard or mouse. A blocked worker cannot receive messages, so input needs a SharedArrayBuffer, which needs COOP/COEP headers (see phase 1).
+- `wait()` busy-waits on hosting that isn't cross-origin isolated.
+- `write()` calls `measureText` once per character. It is fine for now, but slow for huge strings.
+- `print` scrolling copies the canvas onto itself. Check that this works in Safari.
+- Error line numbers only work in Chromium.
+- The canvas is at CSS-pixel resolution, so it looks soft on high-DPI screens. Decide on a `devicePixelRatio` policy with the owner (performance versus sharpness).
+- Fonts inside the worker are system fonts only. Load web fonts in the worker with `FontFace` + `self.fonts` if needed.
+- The help content is hard-coded in the HTML, and there is no automated check that reference and examples agree.
+
+## 7. The legacy raster prototype
+
+Kept for its ideas, not its look:
+- a palette-indexed `vram` (palette cycling, `peek`/`poke`);
+- `defchar()` for user-defined characters;
+- index 0 being transparent in the Wild overlay.
+
+These may come back later as an optional `raster` mode or library, and only if the owner asks. Do not merge it into the main build.
+
+## 8. Roadmap
+
+Work in phases. At the end of each phase, show the owner a running build and wait for approval before starting the next.
+
+### Phase 0: repository and structure
+- Split the single file into plain ES modules with **no build step** (or Vite only if the owner agrees): `index.html`, `ui/`, `runtime/worker.js`, `runtime/api/*.js`, `content/`.
+- Serve with COOP/COEP headers from day one (a tiny static server for development; document the headers for production hosting).
+- The smoke test runs in CI on every push.
+- **Done when:** the behaviour is identical to `prototype/gljch.html` and the smoke test passes.
+
+### Phase 1: input and real sleep
+- SharedArrayBuffer input block, written by the main thread and read by the worker: `key()` (last key pressed, consumed), `held("a")`, `mouse.x`, `mouse.y`, `mouse.down`.
+- `wait()` uses `Atomics.wait` when isolated; keep the busy-wait fallback.
+- Optional live inputs, after asking the owner: `mic()` level 0–1, `cam()` as a drawable image, Web MIDI.
+- **Done when:** an "etch-a-sketch" example and a "move a dot with the arrow keys" example work in a plain `while (true)` loop.
+
+### Phase 2: editor
+- CodeMirror 6, keeping the per-line dark backgrounds over the canvas.
+- Error line highlighted; autocomplete and hover tips generated from the reference data (phase 4).
+- **Done when:** typing feels at least as fast as the textarea, and Wild effects still apply.
+
+### Phase 3: save and share
+- Code compressed into the URL hash, so sharing a piece means sending a link.
+- A pretend disk in IndexedDB: `save("name")`, `load("name")`, `dir()`, callable from programs and from the interface.
+- Export a PNG of the screen and a short WebM of the last N seconds (`captureStream` + MediaRecorder).
+
+### Phase 4: content as data
+- One record per API function (YAML or JSON): `name`, `signature`, `summary` (one line, for a 13-year-old), `example`, `group`, `since`, `verified: false`.
+- The help panel, hover tips and **printable A4 cheat cards** are all generated from these records.
+- Every example in the content runs in CI in a headless browser. A failure fails the build.
+- The help can show the actual source of each API function ("`circle()` is three lines of `ctx`").
+
+### Phase 5: lessons as a map
+- A concept graph in data: `id`, `title`, `requires`, `order`, `text`, `starter`, `dares` (3 open-ended "mutate it" prompts).
+- Suggested order: print and colour → loops → `rnd` → own functions → arrays → maths and motion (sin/cos) → objects → input and events → the raw `ctx` API → libraries.
+- Each lesson prints as one A4 sheet to keep beside the keyboard (the owner prefers paper for learning).
+- One open "weekly dare" slot.
+- No scores, no progress percentages, no badges.
+
+### Phase 6: libraries are just someone's JS
+- `await use("hydra")` and `await use("strudel")` load extra layers. Hydra needs WebGL on the main thread, so a second canvas layer is driven by messages from the worker. Present them as other people's code.
+- This is the one place `await` appears for the user. Decide with the owner how to keep the sequential model intact.
+
+### Phase 7: the room
+- Jam mode: projector, a 5-minute timer, the keyboard passed on; the next person must change the code, not replace it.
+- Later, an optional shared session (several laptops feeding one wall). Ask before adding anything networked.
+- Interface languages: Bulgarian and English. Code and API stay English.
+
+## 9. Ask the owner; do not decide alone
+- Any change to the non-negotiables in section 2.
+- The `devicePixelRatio` policy.
+- Hosting and domain.
+- Visual identity: logo, fonts, accent colours. The current ones (Space Grotesk, JetBrains Mono, acid lime `#d4ff3f`, magenta `#ff2bd6`) are placeholders. The owner is a type designer and may supply his own fonts.
+- Every child-facing text (lesson texts, function summaries) before it is marked `verified`.
+- Adding any dependency beyond CodeMirror, Hydra and Strudel.
+
+## 10. Testing rules
+- The smoke test must stay green. Extend it with every new example and API function.
+- Add tests for: Esc during an infinite loop restores the editor; a program cannot change `#code.value`; persistence across runs; error line numbers; Wild effects are ignored in Safe mode.
+- Test in Chromium, Firefox and Safari before each phase is signed off.

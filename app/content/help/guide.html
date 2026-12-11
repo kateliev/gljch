@@ -1,0 +1,35 @@
+<h2>gljch: take over the screen</h2>
+<p>gljch is a live-coding machine in your browser. Your code floats right on top of what it makes, like Hydra or a VJ set. There's no small output window and no tidy frame: <b>the whole screen is the canvas</b>, and so is the mess.</p>
+<p>You write plain JavaScript, the language every website runs on. The program runs from top to bottom, one line after the other. Every command here (<code>print</code>, <code>circle</code>, <code>beep</code>) is an ordinary JS function, and <code>ctx</code> is the browser's real drawing canvas. There's no special language to learn and then unlearn.</p>
+
+<h3>The rules of the machine</h3>
+<ul>
+  <li><b>Nothing gets cleaned up for you.</b> What you draw stays, even after the program stops. The next run paints over the last one. Want a clean screen? <code>cls()</code>.</li>
+  <li><b>Forever is normal.</b> <code>while (true) { ... }</code> keeps something going on and on, and it won't freeze anything.</li>
+  <li><b>Esc is the brake.</b> It stops any program at once and fixes the editor. You can't break the machine, so try anything.</li>
+  <li><b>Show it with <code>frame()</code>.</b> In animation loops, call <code>frame()</code> once per round so the screen updates smoothly.</li>
+</ul>
+
+<h3>Keys</h3>
+<ul>
+  <li><kbd>Ctrl</kbd> <kbd>Enter</kbd> run</li>
+  <li><kbd>Esc</kbd> break: stop everything, restore the editor</li>
+  <li><kbd>F1</kbd> this help</li>
+  <li><kbd>F2</kbd> Safe / Wild</li>
+  <li><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>H</kbd> hide or show the code</li>
+</ul>
+
+<h3>Safe and Wild</h3>
+<p><b>Safe:</b> your program draws under the code, and the code stays readable.</p>
+<p><b>Wild:</b> while it runs, your program draws <i>on top of</i> the code (black counts as see-through), and the <code>editor.</code> commands can shake, tilt, invert, glitch, fade or "crash" the code window. A program can never change your actual code text, so Esc always brings it back.</p>
+
+<h3>The screen</h3>
+<ul>
+  <li><code>W</code> and <code>H</code>: the width and height of the screen in pixels. (0, 0) is the top-left corner.</li>
+  <li>Colours: any CSS colour (<code>"hotpink"</code>, <code>"#0ff"</code>), or a number from 0 to 360 for a hue on the rainbow. <code>hue()</code> mixes your own.</li>
+  <li><code>blend("add")</code> makes overlapping colours glow, VJ-style. <code>fade(0.1)</code> leaves trails.</li>
+</ul>
+
+<h3>Under the hood (for the curious)</h3>
+<p>Your code runs in a <b>Web Worker</b>, a separate thread, so a forever loop can't freeze the page. The worker draws on its own hidden canvas and sends a picture to the screen about 60 times a second. Sounds are passed back to the page to play, and Esc simply kills the worker.</p>
+<p><b>Not yet:</b> keyboard and mouse input inside programs.</p>

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gljch</title>
+<meta name="claude:search" content="A full-screen live-coding machine in the browser for teenagers to learn plain JavaScript by making visuals and noise, in the spirit of Hydra and VJ tools. Code floats directly over the output, programs run top to bottom and may loop forever, and in WILD mode they can paint over and wreck the editor itself. A dark side panel holds a handout, a reference, copy-and-modify examples and next steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--acc:#d4ff3f;--hot:#ff2bd6;--ink:#f2f2f5;--dim:#9a9aa8;--glass:rgba(14,14,20,.72);--line:rgba(255,255,255,.12);
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--ui:"Space Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);overflow:hidden;font:15px/1.5 var(--ui)}
+button{font:500 13px var(--ui);color:var(--ink);background:transparent;border:0;border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.1)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#screen{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+body.wildrun #screen{z-index:3;mix-blend-mode:screen;pointer-events:none}
+#ed{position:fixed;inset:0;z-index:1;transition:opacity .2s}
+#ed.hide{opacity:0;pointer-events:none}
+#hl,#code{position:absolute;inset:0;margin:0;padding:64px 28px 80px;font:clamp(13px,1.15vw,16px)/1.6 var(--mono);white-space:pre;overflow:auto;tab-size:2;border:0;outline:0}
+#hl{color:#fff;pointer-events:none;overflow:hidden}
+#hl span{background:rgba(0,0,0,.72);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#code{background:transparent;color:transparent;caret-color:var(--acc);resize:none}
+#code::selection{background:rgba(212,255,63,.35);color:transparent}
+#ed.shake{animation:shake .07s linear infinite}
+@keyframes shake{0%{translate:0 0}25%{translate:-8px 4px}50%{translate:6px -5px}75%{translate:-4px -6px}100%{translate:5px 5px}}
+#ed.glitch{animation:glitch .16s steps(2) infinite}
+@keyframes glitch{0%{transform:skewX(14deg);clip-path:inset(8% 0 45% 0)}50%{transform:skewX(-22deg) translateX(24px);clip-path:inset(52% 0 4% 0)}100%{transform:none;clip-path:inset(0 0 68% 0)}}
+#crash{position:fixed;inset:0;z-index:6;display:none;place-content:center;background:#000;padding:24px}
+#crash div{max-width:760px;font:700 clamp(15px,2.2vw,24px)/1.6 var(--mono);color:#ff3b3b;border:3px solid #ff3b3b;padding:28px 32px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:transparent}}
+</style>
+<canvas id="screen"></canvas>
+<div id="ed">
+  <pre id="hl" aria-hidden="true"></pre>
+  <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code"></textarea>
+</div>
+<div id="crash"><div></div></div>
+
+<style>
+#bar{position:fixed;top:12px;right:12px;z-index:10;display:flex;flex-wrap:wrap;gap:2px;padding:4px;background:var(--glass);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#bRun{color:#000;background:var(--acc);font-weight:700}
+#bRun:hover{background:#e6ff86}
+#mode.wild{background:var(--hot);color:#000;font-weight:700}
+#logo{position:fixed;top:14px;left:28px;z-index:10;font:700 17px var(--ui);letter-spacing:-.3px;display:flex;align-items:center;gap:8px;min-height:36px}
+#logo i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+#status{position:fixed;left:20px;bottom:16px;z-index:10;max-width:calc(100vw - 40px);padding:7px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:500 13px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status.run{color:var(--acc)}
+#status.err{color:#000;background:#ff5a7a;border-color:#ff5a7a}
+@media (max-width:640px){#logo{display:none}#bar{left:8px;right:8px;justify-content:center;border-radius:20px}#hl,#code{padding-top:110px}}
+</style>
+<div id="logo"><i></i>gljch</div>
+<div id="bar">
+  <button id="bRun" title="Ctrl+Enter">Run</button>
+  <button id="bStop" title="Esc">Break</button>
+  <button id="bCode" title="Ctrl+Shift+H">Code</button>
+  <button id="mode" title="F2">Safe</button>
+  <button id="bFull">Full screen</button>
+  <button id="bHelp" title="F1">Help</button>
+</div>
+<div id="status">ready</div>
+
+<style>
+#help{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);z-index:20;background:rgba(10,10,15,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-left:1px solid var(--line);transform:translateX(102%);transition:transform .22s;display:flex;flex-direction:column}
+#help.open{transform:none}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#tabs [aria-selected=true]{background:var(--ink);color:#000}
+#tabs .x{margin-left:auto;font-size:18px}
+#pages{overflow:auto;padding:8px 22px 48px;flex:1}
+#pages section{display:none}
+#pages section.on{display:block}
+#pages h2{font:700 26px/1.1 var(--ui);letter-spacing:-.5px;margin:18px 0 10px}
+#pages h3{font:700 16px var(--ui);color:var(--acc);margin:22px 0 4px}
+#pages p,#pages li{color:#d8d8e0;max-width:62ch}
+#pages ul{padding-left:18px;margin:6px 0}
+#pages kbd{border:1px solid var(--line);background:#1c1c26;border-radius:5px;padding:0 6px;font:12px var(--mono)}
+#pages code{font:13px var(--mono);color:var(--acc);overflow-wrap:anywhere}
+#pages pre{background:#000;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font:12.5px/1.55 var(--mono);color:#eee;margin:8px 0}
+.ex{border-top:1px solid var(--line);padding-top:4px;margin-top:18px}
+.ex .row{display:flex;gap:6px}
+.ex .row button{border:1px solid var(--line)}
+.ex .row .ld{background:var(--acc);color:#000;border-color:var(--acc);font-weight:700}
+.ref{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:4px 14px;font-size:14px}
+.ref code{white-space:nowrap}
+.ref span{color:#cfcfd8}
+.ref b{grid-column:1/-1;margin-top:14px;color:var(--hot);font:700 13px var(--ui)}
+@media(max-width:480px){.ref{grid-template-columns:minmax(0,1fr)}.ref span{margin-bottom:8px}}
+</style>
+<aside id="help" aria-label="Help">
+  <div id="tabs" role="tablist"></div>
+  <div id="pages">
+
+<section id="p-handout">
+<h2>gljch: take over the screen</h2>
+<p>gljch is a live-coding machine in your browser. Your code floats right on top of what it makes, like Hydra or a VJ set. There's no small output window and no tidy frame: <b>the whole screen is the canvas</b>, and so is the mess.</p>
+<p>You write plain JavaScript, the language every website runs on. The program runs from top to bottom, one line after the other. Every command here (<code>print</code>, <code>circle</code>, <code>beep</code>) is an ordinary JS function, and <code>ctx</code> is the browser's real drawing canvas. There's no special language to learn and then unlearn.</p>
+
+<h3>The rules of the machine</h3>
+<ul>
+<li><b>Nothing gets cleaned up for you.</b> What you draw stays, even after the program stops. The next run paints over the last one. Want a clean screen? <code>cls()</code>.</li>
+<li><b>Forever is normal.</b> <code>while (true) { ... }</code> keeps something going on and on, and it won't freeze anything.</li>
+<li><b>Esc is the brake.</b> It stops any program at once and fixes the editor. You can't break the machine, so try anything.</li>
+<li><b>Show it with <code>frame()</code>.</b> In animation loops, call <code>frame()</code> once per round so the screen updates smoothly.</li>
+</ul>
+
+<h3>Keys</h3>
+<ul>
+<li><kbd>Ctrl</kbd>+<kbd>Enter</kbd>: run</li>
+<li><kbd>Esc</kbd>: break, stop everything, restore the editor</li>
+<li><kbd>F1</kbd>: this help &nbsp; <kbd>F2</kbd>: Safe / Wild</li>
+<li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>: hide or show the code</li>
+</ul>
+
+<h3>Safe and Wild</h3>
+<p><b>Safe:</b> your program draws under the code, and the code stays readable.</p>
+<p><b>Wild:</b> while it runs, your program draws <i>on top of</i> the code (black counts as see-through), and the <code>editor.</code> commands can shake, tilt, invert, glitch, fade or "crash" the code window. A program can never change your actual code text, so Esc always brings it back.</p>
+
+<h3>The screen</h3>
+<ul>
+<li><code>W</code> and <code>H</code>: the width and height of the screen in pixels. (0, 0) is the top-left corner.</li>
+<li>Colours: any CSS colour (<code>"hotpink"</code>, <code>"#0ff"</code>), or a number from 0 to 360 for a hue on the rainbow. <code>hue()</code> mixes your own.</li>
+<li><code>blend("add")</code> makes overlapping colours glow, VJ-style. <code>fade(0.1)</code> leaves trails.</li>
+</ul>
+
+<h3>Under the hood (for the curious)</h3>
+<p>Your code runs in a <b>Web Worker</b>, a separate thread, so a forever loop can't freeze the page. The worker draws on its own hidden canvas and sends a picture to the screen about 60 times a second. Sounds are passed back to the page to play, and Esc simply kills the worker. <code>wait()</code> really pauses your program. On ordinary hosting it does that by spinning; on a cross-origin-isolated server it can truly sleep.</p>
+<p><b>Not yet:</b> keyboard and mouse input inside programs (see Next steps).</p>
+</section>
+
+<section id="p-ref">
+<h2>Reference</h2>
+<p>Every command is a plain JS function. Arguments in <code>[brackets]</code> are optional.</p>
+<div id="refs"></div>
+</section>
+
+<section id="p-ex">
+<h2>Examples</h2>
+<p>Load one, run it, then change a number and run it again. That's the whole method.</p>
+<div id="exs"></div>
+</section>
+
+<section id="p-next">
+<h2>Next steps: from toy to teaching system</h2>
+<p>This prototype is the machine. To turn it into something that teaches JS without feeling like school:</p>
+
+<h3>1. Finish the machine</h3>
+<ul>
+<li>Input: <code>key()</code>, <code>mouse.x</code>, <code>held("a")</code>. These need SharedArrayBuffer, so host with COOP/COEP headers. That also makes <code>wait()</code> a real sleep.</li>
+<li>Live inputs that VJs use: microphone level (<code>mic()</code>), webcam as an image (<code>cam()</code>), MIDI controllers.</li>
+<li>A better editor (CodeMirror 6): keep the per-line backgrounds, add error-line highlighting and autocomplete filled from the reference data.</li>
+</ul>
+
+<h3>2. Save and share</h3>
+<ul>
+<li>Code in the URL, so sharing a piece means sending a link.</li>
+<li>A pretend disk: <code>save("name")</code>, <code>load("name")</code>, <code>dir()</code> in local storage.</li>
+<li>Export a PNG of the screen, or a short video of the last few seconds.</li>
+</ul>
+
+<h3>3. Content as data</h3>
+<ul>
+<li>One record per command: signature, one-line meaning, example, tiny live preview. The same data builds this panel, hover tips and printable A4 cheat cards.</li>
+<li>Every example is run automatically in CI, so the help never shows broken code.</li>
+<li>Texts carry a <code>verified</code> flag until a human has read them.</li>
+</ul>
+
+<h3>4. Lessons as a map, not a course</h3>
+<ul>
+<li>A concept graph with <code>requires</code>: values and <code>print</code> → colours → loops → <code>rnd</code> → your own functions → arrays → maths and motion → objects → input and events → the raw <code>ctx</code> API.</li>
+<li>Each node is one short text, one starter script and three "mutate it" dares. No scores and no right answer, only "did you make something".</li>
+<li>Each lesson also prints as one A4 sheet to keep beside the keyboard.</li>
+<li>One open weekly dare ("something that reacts to a clap", "your name, but it melts").</li>
+</ul>
+
+<h3>5. Libraries are just someone's JS</h3>
+<ul>
+<li><code>await use("hydra")</code> and <code>await use("strudel")</code> as extra layers for shader visuals and pattern music, presented as other people's code, not as the language.</li>
+<li>The help can show the source of gljch's own commands, so kids see that <code>circle()</code> is three lines of <code>ctx</code> they could have written.</li>
+</ul>
+
+<h3>6. The room</h3>
+<ul>
+<li>Jam mode: a projector, a 5-minute timer, and the keyboard passed to the next kid, who must change the code, not replace it.</li>
+<li>Later, a shared session where several laptops feed one wall.</li>
+<li>Interface text in Bulgarian and English; the code keywords always stay English.</li>
+<li>Hosting: a static site, cross-origin isolated, also usable offline.</li>
+</ul>
+</section>
+
+  </div>
+</aside>
+
+<script id="wsrc" type="text/plain">
+let W,H,cv,ctx,out,octx,cur='#fff',fs=28,ff='ui-monospace, Menlo, Consolas, monospace',tx=0,ty=0,last=0,SRC='',T0=0,sab=null;
+function flush(force){const n=performance.now();if(!force&&n-last<16)return;last=n;
+  octx.drawImage(cv,0,0);const bm=out.transferToImageBitmap();postMessage({t:'fb',bm},[bm])}
+function col(c){return typeof c==='number'?`hsl(${c},100%,55%)`:String(c)}
+function hue(h,s=100,l=55,a=1){return `hsla(${h},${s}%,${l}%,${a})`}
+function color(c){cur=col(c)}
+function alpha(a){ctx.globalAlpha=a}
+function blend(m='normal'){ctx.globalCompositeOperation={normal:'source-over',add:'lighter'}[m]||m}
+function thick(n){ctx.lineWidth=n}
+function size(n){fs=n}
+function font(f){ff=f}
+function at(x,y){tx=x;ty=y}
+function paintAll(c,a){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a;ctx.globalCompositeOperation='source-over';ctx.fillStyle=col(c);ctx.fillRect(0,0,W,H);ctx.restore()}
+function cls(c='#000'){paintAll(c,1);tx=ty=0;flush()}
+function fade(a=0.1,c='#000'){paintAll(c,a);flush()}
+function nl(){const lh=fs*1.25;tx=0;ty+=lh;if(ty+lh>H){const d=Math.ceil(ty+lh-H);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='copy';ctx.drawImage(cv,0,-d);ctx.restore();
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,H-d,W,d);ctx.restore();ty-=d}}
+function write(...a){ctx.font=fs+'px '+ff;ctx.fillStyle=cur;ctx.textBaseline='top';
+  for(const ch of a.join(' ')){if(ch==='\n'){nl();continue}const w=ctx.measureText(ch).width;if(tx+w>W)nl();ctx.fillText(ch,tx,ty);tx+=w}flush()}
+function print(...a){write(...a);nl();flush()}
+function text(s,x,y){ctx.font=fs+'px '+ff;ctx.fillStyle=cur;ctx.textBaseline='alphabetic';ctx.fillText(String(s),x,y);flush()}
+function plot(x,y,s=2){ctx.fillStyle=cur;ctx.fillRect(x-s/2,y-s/2,s,s);flush()}
+function line(x1,y1,x2,y2){ctx.strokeStyle=cur;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();flush()}
+function rect(x,y,w,h,fill=true){if(fill){ctx.fillStyle=cur;ctx.fillRect(x,y,w,h)}else{ctx.strokeStyle=cur;ctx.strokeRect(x,y,w,h)}flush()}
+function circle(x,y,r,fill=true){ctx.beginPath();ctx.arc(x,y,Math.abs(r),0,Math.PI*2);if(fill){ctx.fillStyle=cur;ctx.fill()}else{ctx.strokeStyle=cur;ctx.stroke()}flush()}
+function rnd(n){return n==null?Math.random():Math.floor(Math.random()*n)}
+function time(){return (performance.now()-T0)/1000}
+function wait(ms=0){flush(true);if(sab)Atomics.wait(sab,0,0,ms);else{const e=performance.now()+ms;while(performance.now()<e){}}}
+function frame(){wait(16)}
+function sound(freq=440,ms=100,wave='square',vol=0.15){postMessage({t:'snd',freq,ms,wave,vol})}
+function beep(){sound(880,80)}
+function noise(ms=100,vol=0.15){sound(0,ms,'noise',vol)}
+function source(){return SRC}
+function fx(f,v){flush(true);postMessage({t:'fx',fx:f,v})}
+const editor={shake:(ms=400)=>fx('shake',ms),tilt:(deg=8)=>fx('tilt',deg),invert:()=>fx('invert'),glitch:(ms=800)=>fx('glitch',ms),fade:(a=0.3)=>fx('fade',a),
+  crash:(...l)=>fx('crash',l.length?l.map(String):['SYSTEM HALTED'])};
+onmessage=e=>{const m=e.data;if(m.t!=='run')return;
+  W=m.w;H=m.h;cv=new OffscreenCanvas(W,H);ctx=cv.getContext('2d');out=new OffscreenCanvas(W,H);octx=out.getContext('2d');
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(m.bm){ctx.drawImage(m.bm,0,0,W,H);m.bm.close()}
+  ctx.lineWidth=2;SRC=m.code;if(m.sab)sab=new Int32Array(m.sab);T0=performance.now();
+  try{(new Function(m.code))();flush(true);postMessage({t:'done'})}
+  catch(err){flush(true);let line=null;const mm=String(err&&err.stack||'').match(/<anonymous>:(\d+):\d+/);if(mm)line=+mm[1]-2;
+    postMessage({t:'err',msg:String(err&&err.message||err),line})}};
+</script>
+
+<script>
+{
+const EX=[
+{t:'Your name, everywhere',d:'The first program everybody writes. Put your name in the quotes, then try size(12) or size(200).',c:`// Ctrl+Enter to run. Esc to stop.
+const name = "YOUR NAME "
+size(48)
+
+while (true) {
+  color(rnd(360))
+  write(name)
+}`},
+{t:'Tags',d:'Your name thrown at the wall at random sizes and angles. ctx is the real browser canvas: save, translate, rotate, restore.',c:`const name = "YOUR NAME"
+
+while (true) {
+  color(rnd(360))
+  size(20 + rnd(140))
+  ctx.save()
+  ctx.translate(rnd(W), rnd(H))
+  ctx.rotate(rnd() - 0.5)
+  text(name, 0, 0)
+  ctx.restore()
+  wait(80)
+}`},
+{t:'Orbit',d:'Twelve lights circling with trails. blend("add") makes overlaps glow; fade() is what leaves the trails.',c:`blend("add")
+let t = 0
+
+while (true) {
+  fade(0.08)
+  for (let i = 0; i < 12; i++) {
+    const a = t + i * Math.PI / 6
+    color(hue(i * 30 + t * 40))
+    circle(W / 2 + Math.cos(a * 1.3) * W / 3,
+           H / 2 + Math.sin(a) * H / 3, 26)
+  }
+  t += 0.02
+  frame()
+}`},
+{t:'10 PRINT maze',d:'A famous one-line program from 1982, at full screen: each cell gets a random diagonal.',c:`cls()
+color("white")
+thick(3)
+const s = 28
+
+for (let y = 0; y < H; y += s)
+  for (let x = 0; x < W; x += s) {
+    if (rnd(2)) line(x, y, x + s, y + s)
+    else line(x + s, y, x, y + s)
+    wait(1)
+  }`},
+{t:'Spray can',d:'Your own function: spray() throws 40 dots around a point. Change the radius, the colour, the path.',c:`function spray(x, y, r) {
+  for (let i = 0; i < 40; i++) {
+    const a = rnd() * Math.PI * 2
+    const d = rnd() * r
+    plot(x + Math.cos(a) * d, y + Math.sin(a) * d, 3)
+  }
+}
+
+let x = 0, y = H / 2
+color("hotpink")
+while (true) {
+  spray(x, y, 18)
+  x += 4
+  y += Math.sin(x / 40) * 6
+  if (x > W) { x = 0; y = rnd(H); color(rnd(360)) }
+  frame()
+}`},
+{t:'Starburst with sound',d:'A for loop draws 120 lines from the centre; each one beeps a little higher.',c:`cls()
+thick(2)
+for (let i = 0; i < 360; i += 3) {
+  const a = i * Math.PI / 180
+  color(i)
+  line(W / 2, H / 2, W / 2 + Math.cos(a) * W, H / 2 + Math.sin(a) * H)
+  sound(200 + i * 3, 30)
+  wait(20)
+}`},
+{t:'Four on the floor',d:'A beat with a backdrop that changes on every step. Arrays and % (remainder) keep the count.',c:`const words = ["ONE", "TWO", "THREE", "FOUR"]
+let beat = 0
+size(H / 4)
+font("system-ui, sans-serif")
+
+while (true) {
+  cls(hue(beat * 90, 70, 18))
+  if (beat % 4 === 0) sound(55, 180, "sine", 0.5)
+  else noise(30, 0.08)
+  color(hue(beat * 90 + 180))
+  text(words[beat % 4], W * 0.06, H * 0.62)
+  beat++
+  wait(300)
+}`},
+{t:'Plasma',d:'Three sine waves added together and turned into colour. This is what 1990s demos were made of.',c:`let t = 0
+const s = 16
+
+while (true) {
+  for (let y = 0; y < H; y += s)
+    for (let x = 0; x < W; x += s) {
+      const v = Math.sin(x / 90 + t) + Math.sin(y / 60 - t)
+              + Math.sin((x + y) / 130 + t / 2)
+      color(hue(v * 60 + t * 30, 90, 50))
+      rect(x, y, s, s)
+    }
+  t += 0.05
+  frame()
+}`},
+{t:'No DSL: the raw canvas',d:'ctx is the browser\'s own Canvas 2D API. Anything on MDN works here, which is how this grows into real web code.',c:`const g = ctx.createLinearGradient(0, 0, W, H)
+g.addColorStop(0, "magenta")
+g.addColorStop(1, "cyan")
+ctx.fillStyle = g
+ctx.fillRect(0, 0, W, H)
+
+ctx.font = "bold 140px system-ui"
+ctx.fillStyle = "black"
+ctx.fillText("NO DSL", 60, H / 2)
+frame()`},
+{t:'Vandalise the editor (Wild)',d:'Switch to Wild first (F2). The program sprays its own source over itself and shakes the code.',c:`// Press F2 for Wild, then run.
+const me = source()
+for (let i = 0; i < 300; i++) {
+  color(rnd(360))
+  size(16 + rnd(60))
+  text(me[rnd(me.length)], rnd(W), rnd(H))
+  if (i % 50 === 0) { editor.shake(300); editor.tilt(rnd(20) - 10) }
+  wait(10)
+}
+editor.invert()
+editor.glitch(1500)`},
+{t:'FORMAT C: (Wild)',d:'A fake disaster. Nothing real happens, and Esc brings everything back.',c:`// Press F2 for Wild, then run.
+cls()
+color("#ff3b3b")
+size(32)
+print("FORMATTING DRIVE C: ...")
+for (let p = 0; p <= 100; p += 9) {
+  print(p + "% complete")
+  noise(60)
+  wait(250)
+}
+beep()
+editor.crash("Kernel panic: not syncing.",
+             "Press ESC to continue.")`}
+];
+
+const REF=[
+['Text'],
+['print(...things)','Write text at the cursor, then a new line. Scrolls at the bottom.'],
+['write(...things)','Same, but stays on the line.'],
+['at(x, y)','Move the text cursor.'],
+['text(s, x, y)','Write text at an exact spot.'],
+['size(px) / font(name)','Text size and font for what comes next.'],
+['Colour and paint'],
+['color(c)','Current colour: "hotpink", "#0ff", or a hue number 0–360.'],
+['hue(h, [s], [l], [a])','Make a colour: hue 0–360, saturation and lightness 0–100, alpha 0–1.'],
+['alpha(a)','See-through-ness of what you draw next, 0–1.'],
+['blend(mode)','"normal", "add", "screen", "multiply", "difference", "xor".'],
+['thick(px)','Line thickness.'],
+['cls([c])','Paint the whole screen (default black).'],
+['fade([a], [c])','Paint the whole screen a little: trails.'],
+['Shapes'],
+['plot(x, y, [size])','A dot.'],
+['line(x1, y1, x2, y2)','A line.'],
+['rect(x, y, w, h, [fill])','A rectangle; fill = false for an outline.'],
+['circle(x, y, r, [fill])','A circle.'],
+['ctx','The real Canvas 2D context: gradients, paths, rotate, images.'],
+['Time and chance'],
+['rnd(n)','Random whole number 0 … n-1. rnd() alone: 0 … 1.'],
+['time()','Seconds since the program started.'],
+['wait(ms)','Pause, and show the screen.'],
+['frame()','A one-frame pause (~16 ms). Use it once per animation round.'],
+['Sound'],
+['beep()','Beep.'],
+['sound(freq, ms, [wave], [vol])','A tone. wave: "square", "sine", "sawtooth", "triangle".'],
+['noise(ms, [vol])','A burst of noise.'],
+['Machine'],
+['W, H','Screen width and height in pixels.'],
+['source()','Your own program, as text.'],
+['Wild mode only'],
+['editor.shake(ms)','Shake the code.'],
+['editor.tilt(deg)','Tilt the code.'],
+['editor.invert()','Invert the code\'s colours.'],
+['editor.glitch(ms)','Tear the code apart for a while.'],
+['editor.fade(a)','Fade the code (0 = gone, 1 = normal).'],
+['editor.crash(...lines)','A fake system crash. Esc ends it.']
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=$('#code'),hl=$('#hl'),ed=$('#ed'),cv=$('#screen'),ctx=cv.getContext('2d');
+let worker=null,wild=false,ac=null,voices=0,pending=null;
+
+/* hydra-style highlight layer */
+function paint(){hl.innerHTML=code.value.split('\n').map(l=>l?`<span>${esc(l)}</span>`:'').join('\n')+'\n';hl.scrollTop=code.scrollTop;hl.scrollLeft=code.scrollLeft}
+code.addEventListener('input',()=>{paint();if(!worker)document.body.classList.remove('wildrun')});
+code.addEventListener('scroll',()=>{hl.scrollTop=code.scrollTop;hl.scrollLeft=code.scrollLeft});
+code.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();code.setRangeText('  ',code.selectionStart,code.selectionEnd,'end');paint()}});
+
+/* screen size: keep the mess when the window changes */
+function fit(){const w=innerWidth,h=innerHeight;if(cv.width===w&&cv.height===h)return;
+  const old=document.createElement('canvas');old.width=cv.width||1;old.height=cv.height||1;old.getContext('2d').drawImage(cv,0,0);
+  cv.width=w;cv.height=h;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.drawImage(old,0,0,w,h)}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fit,120)});fit();
+
+function draw(){if(pending){ctx.drawImage(pending,0,0,cv.width,cv.height);pending.close();pending=null}requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+/* sound */
+function audio(){try{if(!ac)ac=new AudioContext();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function play(m){if(!ac||voices>12)return;voices++;const t=ac.currentTime,len=Math.max(0.01,m.ms/1000),g=ac.createGain();
+  g.gain.setValueAtTime(Math.min(0.6,m.vol),t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);let s;
+  if(m.wave==='noise'){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*len),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;s=ac.createBufferSource();s.buffer=b}
+  else{s=ac.createOscillator();s.type=['square','sine','sawtooth','triangle'].includes(m.wave)?m.wave:'square';s.frequency.value=m.freq}
+  s.connect(g).connect(ac.destination);s.onended=()=>voices--;s.start(t);s.stop(t+len+0.02)}
+
+/* editor effects (Wild only) */
+const timers=[];
+function effect(f,v){if(!wild)return;
+  if(f==='shake'||f==='glitch'){ed.classList.add(f);timers.push(setTimeout(()=>ed.classList.remove(f),v))}
+  else if(f==='tilt')ed.style.rotate=(+v||0)+'deg';
+  else if(f==='invert')ed.style.filter=ed.style.filter?'':'invert(1)';
+  else if(f==='fade')ed.style.opacity=Math.max(0,Math.min(1,+v));
+  else if(f==='crash'){const c=$('#crash');c.firstElementChild.innerHTML=v.map(esc).join('<br>');c.style.display='grid'}}
+function restore(){timers.splice(0).forEach(clearTimeout);ed.classList.remove('shake','glitch');ed.style.rotate=ed.style.filter=ed.style.opacity='';$('#crash').style.display='none';document.body.classList.remove('wildrun')}
+
+/* run */
+const wurl=URL.createObjectURL(new Blob([$('#wsrc').textContent],{type:'text/javascript'}));
+function status(t,k){const s=$('#status');s.textContent=t;s.className=k||''}
+function stop(msg){if(worker){worker.terminate();worker=null}restore();if(msg)status(msg)}
+async function run(src,boot){if(!boot)audio();stop();fit();
+  let bm=null;try{bm=await createImageBitmap(cv)}catch(e){}
+  if(wild)document.body.classList.add('wildrun');
+  worker=new Worker(wurl);const me=worker;
+  worker.onmessage=e=>{if(worker!==me){if(e.data.bm)e.data.bm.close();return}const m=e.data;
+    if(m.t==='fb'){if(pending)pending.close();pending=m.bm}
+    else if(m.t==='snd')play(m);
+    else if(m.t==='fx')effect(m.fx,m.v);
+    else if(m.t==='done'){worker=null;me.terminate();status('ready')}
+    else if(m.t==='err'){worker=null;me.terminate();status('error'+(m.line?' on line '+m.line:'')+': '+m.msg,'err')}};
+  worker.onerror=e=>{e.preventDefault();if(worker===me){worker=null;status('syntax error: '+String(e.message||'').replace(/^Uncaught /,''),'err')}};
+  const sab=self.crossOriginIsolated?new SharedArrayBuffer(4):null;
+  worker.postMessage({t:'run',code:src,w:cv.width,h:cv.height,bm,sab},bm?[bm]:[]);
+  if(!boot)status('running · esc to break','run')}
+
+/* ui */
+function setWild(on){wild=on;const b=$('#mode');b.textContent=on?'Wild':'Safe';b.classList.toggle('wild',on);if(!on)restore()}
+function toggleHelp(force){const h=$('#help');h.classList.toggle('open',force??!h.classList.contains('open'))}
+function toggleCode(){ed.classList.toggle('hide')}
+$('#bRun').onclick=()=>run(code.value);
+$('#bStop').onclick=()=>stop('break');
+$('#bCode').onclick=toggleCode;
+$('#mode').onclick=()=>setWild(!wild);
+$('#bHelp').onclick=()=>toggleHelp();
+$('#bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>status('full screen is not allowed here'))}catch(e){status('full screen is not allowed here')}};
+addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run(code.value)}
+  else if(e.key==='Escape'){e.preventDefault();stop('break');ed.classList.remove('hide')}
+  else if(e.key==='F1'){e.preventDefault();toggleHelp()}
+  else if(e.key==='F2'){e.preventDefault();setWild(!wild)}
+  else if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='H'||e.key==='h')){e.preventDefault();toggleCode()}});
+
+/* help */
+const TABS=[['p-handout','Handout'],['p-ref','Reference'],['p-ex','Examples'],['p-next','Next steps']];
+$('#tabs').innerHTML=TABS.map(([id,l],i)=>`<button role="tab" data-p="${id}" aria-selected="${i===0}">${l}</button>`).join('')+'<button class="x" aria-label="Close help">×</button>';
+function showTab(id){document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));document.querySelectorAll('#pages section').forEach(s=>s.classList.toggle('on',s.id===id));$('#pages').scrollTop=0}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('x'))toggleHelp(false);else showTab(b.dataset.p)};
+showTab('p-handout');
+$('#refs').innerHTML='<div class="ref">'+REF.map(r=>r.length===1?`<b>${esc(r[0])}</b>`:`<code>${esc(r[0])}</code><span>${esc(r[1])}</span>`).join('')+'</div>';
+$('#exs').innerHTML=EX.map((x,i)=>`<div class="ex"><h3>${i+1}. ${esc(x.t)}</h3><p>${esc(x.d)}</p><pre>${esc(x.c)}</pre><div class="row"><button class="ld" data-load="${i}">Load</button><button data-copy="${i}">Copy</button></div></div>`).join('');
+$('#exs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.load){code.value=EX[+b.dataset.load].c;paint();stop();status('loaded · ctrl+enter or Run');if(innerWidth<900)toggleHelp(false)}
+  else{try{await navigator.clipboard.writeText(EX[+b.dataset.copy].c);b.textContent='Copied'}catch(err){b.textContent='Select it'}setTimeout(()=>b.textContent='Copy',1500)}};
+
+/* boot: a quiet first picture */
+code.value=EX[0].c;paint();
+run(`cls("#07070b")
+blend("add")
+for (let i = 0; i < 70; i++) {
+  color(hue(260 + rnd(80), 90, 55, 0.12))
+  circle(rnd(W), rnd(H), 30 + rnd(Math.min(W, H) / 3))
+}
+blend()
+color("rgba(255,255,255,0.9)")
+font("system-ui, sans-serif")
+size(Math.min(W, H) / 4)
+text("gljch", W * 0.05, H * 0.9)`,true);
+}
+</script>
+</body>
+</html>

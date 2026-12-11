@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+tests/shots/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

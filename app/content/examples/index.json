@@ -1,0 +1,13 @@
+[
+  { "file": "name.js", "title": "Your name, everywhere", "note": "The first program everybody writes. Put your name in the quotes, then try size(12) or size(200)." },
+  { "file": "tags.js", "title": "Tags", "note": "Your name thrown at the wall at random sizes and angles. ctx is the real browser canvas: save, translate, rotate, restore." },
+  { "file": "orbit.js", "title": "Orbit", "note": "Twelve lights circling with trails. blend(\"add\") makes overlaps glow; fade() is what leaves the trails." },
+  { "file": "maze.js", "title": "10 PRINT maze", "note": "A famous one-line program from 1982, at full screen: each cell gets a random diagonal." },
+  { "file": "spray.js", "title": "Spray can", "note": "Your own function: spray() throws 40 dots around a point. Change the radius, the colour, the path." },
+  { "file": "starburst.js", "title": "Starburst with sound", "note": "A for loop draws 120 lines from the centre; each one beeps a little higher." },
+  { "file": "beat.js", "title": "Four on the floor", "note": "A beat with a backdrop that changes on every step. Arrays and % (remainder) keep the count." },
+  { "file": "plasma.js", "title": "Plasma", "note": "Three sine waves added together and turned into colour. This is what 1990s demos were made of." },
+  { "file": "raw-canvas.js", "title": "No DSL: the raw canvas", "note": "ctx is the browser's own Canvas 2D API. Anything on MDN works here, which is how this grows into real web code." },
+  { "file": "vandal.js", "title": "Vandalise the editor (Wild)", "note": "Switch to Wild first (F2). The program sprays its own source over itself and shakes the code." },
+  { "file": "format-c.js", "title": "FORMAT C: (Wild)", "note": "A fake disaster. Nothing real happens, and Esc brings everything back." }
+]

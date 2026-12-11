@@ -1,0 +1,61 @@
+/* Bottom edge of the prompt. It sits above the picture, and Wild effects leave
+   it alone, so Stop can always be reached. */
+
+.bar {
+  position: relative;
+  z-index: var(--z-controls);
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  border: var(--border);
+  border-top: 0;
+  background: var(--paper);
+}
+.bar .button { border-width: 0; min-height: 44px; }
+.bar .button + .button, .bar .status + .button { border-left: var(--border); }
+.bar .button:active { translate: none; }
+
+.status {
+  flex: 1;
+  align-self: center;
+  padding: 0 14px;
+  border-left: var(--border);
+  line-height: 44px;
+  color: var(--dim);
+  font-size: var(--text-small);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.status[data-kind="running"] { color: var(--ink); }
+.status[data-kind="error"] { color: var(--error); }
+
+#mode.is-wild { background: var(--hatch); padding: 0 6px; }
+#mode .mode__label { display: inline-flex; align-items: center; gap: 6px; }
+#mode.is-wild .mode__label { padding: 6px; background: var(--paper); color: var(--ink); }
+
+/* Corners of the screen */
+
+.top {
+  position: fixed;
+  inset: var(--edge) var(--edge) auto;
+  z-index: var(--z-controls);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+
+.logo {
+  padding: 0 12px;
+  border: var(--border);
+  background: var(--paper);
+  font-weight: 600;
+  line-height: calc(var(--hit) - 2 * var(--line));
+}
+
+@media (max-width: 520px) {
+  .bar .button__label { display: none; }
+  .bar .button { padding: 0 10px; }
+}

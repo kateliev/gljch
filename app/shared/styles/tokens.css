@@ -1,0 +1,31 @@
+/* Black, white and one red. All the other colour on screen belongs to the program. */
+
+:root {
+  color-scheme: dark;
+  --ink: #fff;
+  --paper: #000;
+  --dim: #a0a0a0;
+  --error: #ff4438;
+
+  --line: 2px;
+  --border: var(--line) solid var(--ink);
+  --hatch: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--paper) 2px 7px);
+  /* A hollow block: the shadow is a line drawing too. */
+  --block: 6px 6px 0 0 var(--paper), 6px 6px 0 var(--line) var(--ink);
+
+  --text: 14px;
+  --text-small: 13px;
+  --code: clamp(14px, 1.1vw, 17px);
+  --code-leading: 1.65;
+
+  --hit: 40px;
+  --edge: 16px;
+
+  /* Stacking order. In Wild mode the screen moves from the bottom to --z-wild. */
+  --z-screen: -1;
+  --z-editor: 1;
+  --z-wild: 3;
+  --z-controls: 10;
+  --z-help: 20;
+  --z-crash: 30;
+}

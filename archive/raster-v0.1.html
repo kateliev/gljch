@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gljch raster v0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fg:#fff;--blue:#0000aa;--hi:#ffff55;--cy:#55ffff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#5555ff;color:var(--fg);font:14px/1.5 var(--mono);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;transition:background .05s}
+button{font:700 13px var(--mono);color:#000;background:#aaa;border:0;border-bottom:3px solid #555;border-right:3px solid #555;padding:8px 12px;min-height:40px;cursor:pointer}
+button:active{border:0;border-top:3px solid #555;border-left:3px solid #555}
+button:focus-visible{outline:3px solid var(--hi)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:var(--sw)}
+#bar b{font-size:16px;margin-right:auto;text-shadow:2px 2px 0 #000;letter-spacing:.5px}
+#mode.wild{background:#ff5555;border-color:#a00}
+</style>
+<div id="bar">
+  <b>gljch raster v0.1</b>
+  <button id="bRun" title="Ctrl+Enter">RUN</button>
+  <button id="bStop" title="Esc">BREAK</button>
+  <button id="bCode" title="Ctrl+Shift+H">CODE</button>
+  <button id="mode" title="F2">SAFE</button>
+  <button id="bHelp" title="F1">HELP</button>
+</div>
+
+<style>
+#stage{position:relative;width:var(--sw)}
+#scr{position:relative;width:100%;aspect-ratio:16/10;background:#000}
+#scr canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#over{z-index:3;pointer-events:none;display:none}
+#code{position:absolute;z-index:2;left:10%;top:8%;width:80%;height:78%;margin:0;padding:12px 14px;resize:none;border:0;outline:0;
+  background:rgba(0,0,0,.5);color:#fff;caret-color:var(--hi);font:clamp(12px,1.25vw,15px)/1.5 var(--mono);white-space:pre;overflow:auto;tab-size:2;
+  text-shadow:1px 1px 0 #000;transition:opacity .2s}
+#code.hide{opacity:0;pointer-events:none}
+#code.shake{animation:shake .08s linear infinite}
+@keyframes shake{0%{translate:0 0}25%{translate:-6px 3px}50%{translate:5px -4px}75%{translate:-3px -5px}100%{translate:4px 4px}}
+#code.glitch{animation:glitch .18s steps(2) infinite}
+@keyframes glitch{0%{transform:skewX(12deg);clip-path:inset(10% 0 40% 0)}50%{transform:skewX(-20deg) translateX(20px);clip-path:inset(50% 0 5% 0)}100%{transform:none;clip-path:inset(0 0 70% 0)}}
+#guru{position:absolute;inset:0;z-index:5;background:#000;display:none;padding:4% 3%}
+#guru div{border:6px solid #f00;color:#f00;font:700 clamp(12px,2vw,22px)/1.6 var(--mono);text-align:center;padding:2% 1%;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:#000}}
+#status{width:var(--sw);font-weight:700;text-shadow:2px 2px 0 #000;min-height:1.5em}
+@media (max-aspect-ratio:1/1){
+  #code{position:relative;left:0;top:0;width:100%;height:38vh;margin-top:8px;background:#000c}
+}
+</style>
+<div id="stage">
+  <div id="scr">
+    <canvas id="screen" width="320" height="200"></canvas>
+    <canvas id="over" width="320" height="200"></canvas>
+    <div id="guru"><div></div></div>
+  </div>
+  <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code"></textarea>
+</div>
+<div id="status">READY.</div>
+
+<style>
+#help{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:20;background:var(--blue);color:#fff;transform:translateX(105%);transition:transform .2s;
+  display:flex;flex-direction:column;border-left:4px solid #aaa;box-shadow:-8px 0 0 #0006}
+#help.open{transform:none}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:#aaa}
+#tabs button{background:#aaa;border-color:#555;min-height:36px;padding:6px 10px}
+#tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+#tabs .x{margin-left:auto}
+#pages{overflow:auto;padding:14px 18px 40px;flex:1}
+#pages section{display:none}
+#pages section.on{display:block}
+#pages h2{color:var(--hi);font-size:18px;margin:18px 0 6px}
+#pages h3{color:var(--cy);font-size:15px;margin:16px 0 4px}
+#pages p,#pages li{max-width:62ch}
+#pages ul{padding-left:20px;margin:6px 0}
+#pages kbd{background:#aaa;color:#000;padding:0 5px;font:700 13px var(--mono)}
+#pages code{color:var(--hi);overflow-wrap:anywhere}
+#pages pre{background:#000;color:#fff;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.45;margin:6px 0}
+.ex{border-top:2px dashed #55f;padding-top:6px;margin-top:14px}
+.ex .row{display:flex;gap:6px}
+.ref{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:2px 12px;font-size:13px}
+.ref code{white-space:nowrap}
+@media(max-width:480px){.ref{grid-template-columns:minmax(0,1fr)}.ref span{margin-bottom:6px}}
+</style>
+<aside id="help" aria-label="Help">
+  <div id="tabs" role="tablist"></div>
+  <div id="pages">
+
+<section id="p-handout">
+<h2>gljch raster: a machine you take over</h2>
+<p>This is the first, retro raster prototype of gljch: a 320×200 screen with 16 palette colours and 8×8 text, kept for reference. The current direction is the full-screen prototype.</p>
+<p>You write plain JavaScript. Your program runs from top to bottom, like BASIC on the old home computers. Every command here (<code>print</code>, <code>plot</code>, <code>beep</code>) is an ordinary JS function.</p>
+<h3>The feel</h3>
+<ul>
+<li><b>Nothing gets cleaned up for you.</b> Whatever you draw stays, even after the program stops. Call <code>cls()</code> for a clean screen.</li>
+<li><b>Forever is normal.</b> <code>while (true) { ... }</code> won't freeze anything.</li>
+<li><b>Esc is BREAK.</b> It stops any program at once and fixes the editor.</li>
+</ul>
+<h3>Keys</h3>
+<ul>
+<li><kbd>Ctrl</kbd>+<kbd>Enter</kbd>: run &nbsp; <kbd>Esc</kbd>: break &nbsp; <kbd>F1</kbd>: help &nbsp; <kbd>F2</kbd>: SAFE / WILD &nbsp; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>: hide code</li>
+</ul>
+<h3>The machine</h3>
+<ul>
+<li><code>W</code> = 320, <code>H</code> = 200 pixels. <code>COLS</code> = 40, <code>ROWS</code> = 25 text cells of 8×8.</li>
+<li>16 colours (EGA), changeable with <code>palette()</code>. <code>vram</code> holds one colour number per pixel; write to it, then call <code>frame()</code>.</li>
+<li>Redraw any character with <code>defchar()</code>. The default font is generated by rasterising a monospace font.</li>
+<li>WILD: anything except colour 0 is drawn on top of the code, and <code>shake</code>, <code>tilt</code>, <code>invert</code>, <code>glitch</code>, <code>fade</code>, <code>crash</code> act on the code window.</li>
+</ul>
+</section>
+
+<section id="p-ref">
+<h2>Reference</h2>
+<div id="refs"></div>
+</section>
+
+<section id="p-ex">
+<h2>Examples</h2>
+<div id="exs"></div>
+</section>
+
+  </div>
+</aside>
+
+<script id="wsrc" type="text/plain">
+const W=320,H=200,COLS=40,ROWS=25;
+let vram,pal,EGA,font,fontDirty=false,fg=15,bg=-1,cx=0,cy=0,brd=0,last=0,SRC='',T0=0,sab=null;
+function flush(force){const n=performance.now();if(!force&&n-last<16)return;last=n;
+  const m={t:'fb',vram:vram.slice(),pal:pal.slice(),border:brd,cx,cy,fg,bg};
+  if(fontDirty){m.font=font.slice();fontDirty=false}postMessage(m)}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function pset(x,y,c){if(x>=0&&y>=0&&x<W&&y<H)vram[y*W+x]=c}
+function cls(c=0){vram.fill(c&15);cx=cy=0;flush()}
+function color(f,b){if(f!=null)fg=f&15;if(b!=null)bg=b<0?-1:b&15}
+function border(c){brd=c&15;flush()}
+function palette(i,hex){if(i==null)pal=EGA.slice();else pal[i&15]=String(hex);flush()}
+function locate(c,r){cx=clamp(c|0,0,COLS-1);cy=clamp(r|0,0,ROWS-1)}
+function scroll(){vram.copyWithin(0,W*8);vram.fill(bg<0?0:bg,W*(H-8))}
+function nl(){cx=0;if(++cy>=ROWS){scroll();cy=ROWS-1}}
+function putc(k){if(k===10){nl();return}if(k>255)k=63;const px=cx*8,py=cy*8;
+  for(let y=0;y<8;y++){const b=font[k*8+y],row=(py+y)*W+px;for(let x=0;x<8;x++){if(b&(128>>x))vram[row+x]=fg;else if(bg>=0)vram[row+x]=bg}}
+  if(++cx>=COLS)nl()}
+function write(...a){for(const ch of a.join(' '))putc(ch.charCodeAt(0));flush()}
+function print(...a){write(...a);nl();flush()}
+function plot(x,y,c=fg){pset(Math.floor(x),Math.floor(y),c&15);flush()}
+function pixel(x,y){x=Math.floor(x);y=Math.floor(y);return x>=0&&y>=0&&x<W&&y<H?vram[y*W+x]:0}
+function line(x0,y0,x1,y1,c=fg){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);c&=15;
+  let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,e=dx+dy;
+  for(let n=0;n<4000;n++){pset(x0,y0,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}flush()}
+function rect(x,y,w,h,c=fg,fill=false){x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h);c&=15;
+  if(fill){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)pset(i,j,c)}
+  else{for(let i=x;i<x+w;i++){pset(i,y,c);pset(i,y+h-1,c)}for(let j=y;j<y+h;j++){pset(x,j,c);pset(x+w-1,j,c)}}flush()}
+function circle(x,y,r,c=fg,fill=false){x=Math.round(x);y=Math.round(y);r=Math.round(Math.abs(r));c&=15;
+  if(fill){for(let j=-r;j<=r;j++){const s=Math.floor(Math.sqrt(r*r-j*j));for(let i=-s;i<=s;i++)pset(x+i,y+j,c)}}
+  else{let a=r,b=0,e=1-r;while(a>=b){pset(x+a,y+b,c);pset(x+b,y+a,c);pset(x-b,y+a,c);pset(x-a,y+b,c);pset(x-a,y-b,c);pset(x-b,y-a,c);pset(x+b,y-a,c);pset(x+a,y-b,c);b++;if(e<0)e+=2*b+1;else{a--;e+=2*(b-a)+1}}}flush()}
+function peek(i){return vram[i|0]}
+function poke(i,v){vram[i|0]=v&15;flush()}
+function defchar(k,rows){for(let i=0;i<8;i++)font[(k&255)*8+i]=rows[i]|0;fontDirty=true;flush()}
+function rnd(n){return n==null?Math.random():Math.floor(Math.random()*n)}
+function time(){return (performance.now()-T0)/1000}
+function wait(ms=0){flush(true);if(sab)Atomics.wait(sab,0,0,ms);else{const e=performance.now()+ms;while(performance.now()<e){}}}
+function frame(){wait(16)}
+function sound(freq=440,ms=100,wave='square',vol=0.15){postMessage({t:'snd',freq,ms,wave,vol})}
+function beep(){sound(880,80)}
+function noise(ms=100,vol=0.15){sound(0,ms,'noise',vol)}
+function source(){return SRC}
+function fx(f,v){flush(true);postMessage({t:'fx',fx:f,v})}
+function shake(ms=400){fx('shake',ms)}
+function tilt(deg=8){fx('tilt',deg)}
+function invert(){fx('invert')}
+function glitch(ms=800){fx('glitch',ms)}
+function fade(a=0.3){fx('fade',a)}
+function crash(...lines){fx('crash',lines.length?lines.map(String):['GURU MEDITATION'])}
+onmessage=e=>{const m=e.data;if(m.t!=='run')return;
+  vram=new Uint8Array(m.vram);pal=m.pal.slice();EGA=m.ega;font=new Uint8Array(m.font);brd=m.border;cx=m.cx;cy=m.cy;fg=m.fg;bg=m.bg;SRC=m.code;
+  if(m.sab)sab=new Int32Array(m.sab);T0=performance.now();
+  try{(new Function(m.code))();flush(true);postMessage({t:'done'})}
+  catch(err){flush(true);let line=null;const mm=String(err&&err.stack||'').match(/<anonymous>:(\d+):\d+/);if(mm)line=+mm[1]-2;
+    postMessage({t:'err',msg:String(err&&err.message||err),line})}};
+</script>
+
+<script>
+{
+const EGA=['#000000','#0000aa','#00aa00','#00aaaa','#aa0000','#aa00aa','#aa5500','#aaaaaa','#555555','#5555ff','#55ff55','#55ffff','#ff5555','#ff55ff','#ffff55','#ffffff'];
+
+const EX=[
+{t:'Your name, everywhere',d:'Put your name in the quotes.',c:`// Ctrl+Enter to run. Esc to stop.
+const name = "YOUR NAME "
+
+while (true) {
+  color(rnd(16))
+  write(name)
+}`},
+{t:'10 PRINT: the endless maze',d:'defchar() redraws two characters as diagonal lines.',c:`defchar(1, [128, 64, 32, 16, 8, 4, 2, 1])
+defchar(2, [1, 2, 4, 8, 16, 32, 64, 128])
+color(15, 1)
+border(9)
+
+while (true) {
+  write(String.fromCharCode(rnd(2) ? 1 : 2))
+  wait(2)
+}`},
+{t:'TV static',d:'Random dots in random colours, forever.',c:`while (true) {
+  plot(rnd(W), rnd(H), rnd(16))
+}`},
+{t:'Spray can',d:'Your own function throws 40 dots around a point.',c:`function spray(x, y, r, c) {
+  for (let i = 0; i < 40; i++) {
+    const a = rnd() * Math.PI * 2
+    const d = rnd() * r
+    plot(x + Math.cos(a) * d, y + Math.sin(a) * d, c)
+  }
+}
+
+let x = 20, y = 100, c = 12
+while (true) {
+  spray(x, y, 7, c)
+  x += 2
+  y += Math.sin(x / 15) * 3
+  if (x > W - 20) { x = 20; y = rnd(H); c = rnd(15) + 1 }
+  frame()
+}`},
+{t:'Starburst with sound',d:'Each line beeps a little higher.',c:`cls()
+for (let i = 0; i < 360; i += 3) {
+  const a = i * Math.PI / 180
+  line(160, 100, 160 + Math.cos(a) * 150, 100 + Math.sin(a) * 95, i % 15 + 1)
+  sound(200 + i * 3, 30)
+  wait(20)
+}
+print("DONE.")`},
+{t:'Palette cycling',d:'Draw once, then animate by changing only the colours.',c:`for (let y = 0; y < H; y++)
+  for (let x = 0; x < W; x++)
+    vram[y * W + x] = 1 + ((x + y) >> 3) % 15
+
+const rainbow = ["#f00", "#f80", "#ff0", "#8f0", "#0f0",
+  "#0f8", "#0ff", "#08f", "#00f", "#80f", "#f0f", "#f08",
+  "#fff", "#888", "#444"]
+
+let t = 0
+while (true) {
+  for (let i = 0; i < 15; i++) palette(i + 1, rainbow[(i + t) % 15])
+  t++
+  wait(40)
+}`},
+{t:'Plasma',d:'Three sine waves added together, turned into colours.',c:`let t = 0
+while (true) {
+  for (let y = 0; y < H; y += 4)
+    for (let x = 0; x < W; x += 4) {
+      const v = Math.sin(x / 16 + t) + Math.sin(y / 11 - t)
+              + Math.sin((x + y) / 23 + t / 2)
+      rect(x, y, 4, 4, (v * 3 + 8) & 15, true)
+    }
+  t += 0.08
+  frame()
+}`},
+{t:'Vandalise the editor (WILD)',d:'Switch to WILD first (F2).',c:`// Press F2 for WILD, then run.
+const me = source()
+for (let i = 0; i < 400; i++) {
+  locate(rnd(COLS), rnd(ROWS))
+  color(rnd(15) + 1)
+  write(me[rnd(me.length)])
+  if (i % 60 === 0) { shake(300); tilt(rnd(20) - 10) }
+  wait(8)
+}
+invert()
+glitch(1500)`},
+{t:'FORMAT C: (WILD)',d:'A fake disaster. Esc brings everything back.',c:`// Press F2 for WILD, then run.
+cls(1)
+color(15)
+print("FORMATTING DRIVE C: ...")
+for (let p = 0; p <= 100; p += 9) {
+  print(p + "% COMPLETE")
+  noise(60)
+  wait(250)
+}
+border(4)
+beep()
+crash("Software Failure.   Press ESC to continue.",
+      "Guru Meditation #00000004.0000AAC0")`}
+];
+
+const REF=[
+['print(...things)','Write text at the cursor, then go to a new line. Scrolls when full.'],
+['write(...things)','Same as print, but stays on the same line.'],
+['color(fg, [bg])','Text colour, and optional background (-1 = see-through).'],
+['locate(col, row)','Move the text cursor (0–39, 0–24).'],
+['cls([c])','Clear the screen to colour c.'],
+['border(c)','Colour of the border around the screen.'],
+['plot(x, y, [c])','Set one pixel.'],
+['pixel(x, y)','Read the colour of one pixel.'],
+['line(x1, y1, x2, y2, [c])','Draw a line.'],
+['rect(x, y, w, h, [c], [fill])','Draw a rectangle.'],
+['circle(x, y, r, [c], [fill])','Draw a circle.'],
+['palette(i, "#rgb")','Change colour i. palette() resets all 16.'],
+['vram','Screen memory: 64,000 colour numbers, index y * W + x.'],
+['peek(i) / poke(i, c)','Read or write vram.'],
+['defchar(code, [8 rows])','Redraw a character: 8 numbers, one bit per pixel.'],
+['rnd(n)','Random whole number 0 … n-1. rnd() alone: 0 … 1.'],
+['time()','Seconds since the program started.'],
+['wait(ms) / frame()','Pause and show the screen.'],
+['beep() / sound(freq, ms, [wave]) / noise(ms)','Sounds.'],
+['source()','Your own program, as text.'],
+['shake / tilt / invert / glitch / fade / crash','WILD effects on the code window.']
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=$('#code'),cv=$('#screen'),ov=$('#over'),ctx=cv.getContext('2d'),octx=ov.getContext('2d');
+const img=ctx.createImageData(320,200),oimg=octx.createImageData(320,200);
+const st={vram:new Uint8Array(64000),pal:EGA.slice(),border:9,cx:0,cy:0,fg:15,bg:-1,font:new Uint8Array(2048)};
+let worker=null,dirty=true,wild=false,ac=null,voices=0,overOn=false;
+
+function fit(){const port=innerWidth<innerHeight;const w=port?innerWidth-16:Math.min(innerWidth-16,(innerHeight-110)*1.6);document.body.style.setProperty('--sw',Math.floor(w)+'px')}
+addEventListener('resize',fit);fit();
+
+function buildFont(){const S=4,c=document.createElement('canvas');c.width=c.height=8*S;const g=c.getContext('2d',{willReadFrequently:true});
+  g.font='700 33px "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';g.textAlign='center';g.textBaseline='alphabetic';
+  for(let k=32;k<127;k++){g.fillStyle='#000';g.fillRect(0,0,32,32);g.fillStyle='#fff';g.fillText(String.fromCharCode(k),16,26);
+    const d=g.getImageData(0,0,32,32).data;
+    for(let y=0;y<8;y++){let b=0;for(let x=0;x<8;x++){let s=0;for(let j=0;j<S;j++)for(let i=0;i<S;i++)s+=d[((y*S+j)*32+x*S+i)*4];if(s/(S*S*255)>0.38)b|=128>>x}st.font[k*8+y]=b}}
+  for(let y=0;y<8;y++)st.font[127*8+y]=255}
+
+const pc={};function rgb(h){if(pc[h])return pc[h];let s=String(h).trim().replace('#','');if(s.length===3)s=[...s].map(c=>c+c).join('');const n=parseInt(s,16);return pc[h]=isNaN(n)?[0,0,0]:[n>>16&255,n>>8&255,n&255]}
+function draw(){if(dirty){dirty=false;const P=st.pal.map(rgb),d=img.data,o=oimg.data,v=st.vram;
+  for(let i=0,j=0;i<64000;i++,j+=4){const c=P[v[i]];d[j]=o[j]=c[0];d[j+1]=o[j+1]=c[1];d[j+2]=o[j+2]=c[2];d[j+3]=255;o[j+3]=v[i]?255:0}
+  ctx.putImageData(img,0,0);if(overOn)octx.putImageData(oimg,0,0);document.body.style.background=st.pal[st.border]}
+  requestAnimationFrame(draw)}
+
+function audio(){try{if(!ac)ac=new AudioContext();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function play(m){if(!ac||voices>12)return;voices++;const t=ac.currentTime,len=Math.max(0.01,m.ms/1000),g=ac.createGain();
+  g.gain.setValueAtTime(Math.min(0.5,m.vol),t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);let s;
+  if(m.wave==='noise'){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*len),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;s=ac.createBufferSource();s.buffer=b}
+  else{s=ac.createOscillator();s.type=['square','sine','sawtooth','triangle'].includes(m.wave)?m.wave:'square';s.frequency.value=m.freq}
+  s.connect(g).connect(ac.destination);s.onended=()=>voices--;s.start(t);s.stop(t+len+0.02)}
+
+const timers=[];
+function effect(f,v){if(!wild)return;
+  if(f==='shake'){code.classList.add('shake');timers.push(setTimeout(()=>code.classList.remove('shake'),v))}
+  else if(f==='tilt')code.style.rotate=(+v||0)+'deg';
+  else if(f==='invert')code.style.filter=code.style.filter?'':'invert(1)';
+  else if(f==='glitch'){code.classList.add('glitch');timers.push(setTimeout(()=>code.classList.remove('glitch'),v))}
+  else if(f==='fade')code.style.opacity=Math.max(0,Math.min(1,+v));
+  else if(f==='crash'){const g=$('#guru');g.firstElementChild.innerHTML=v.map(esc).join('<br>');g.style.display='block'}}
+function restore(){timers.splice(0).forEach(clearTimeout);code.classList.remove('shake','glitch');code.style.rotate=code.style.filter=code.style.opacity='';$('#guru').style.display='none';setOver(false)}
+function setOver(on){overOn=on;ov.style.display=on?'block':'none';if(on){dirty=true}}
+
+const wurl=URL.createObjectURL(new Blob([$('#wsrc').textContent],{type:'text/javascript'}));
+const status=t=>$('#status').textContent=t;
+function stop(msg){if(worker){worker.terminate();worker=null}restore();if(msg)status(msg)}
+function run(src,boot){if(!boot)audio();stop();if(wild)setOver(true);
+  worker=new Worker(wurl);const me=worker;
+  worker.onmessage=e=>{if(worker!==me)return;const m=e.data;
+    if(m.t==='fb'){st.vram=m.vram;st.pal=m.pal;st.border=m.border;st.cx=m.cx;st.cy=m.cy;st.fg=m.fg;st.bg=m.bg;if(m.font)st.font=m.font;dirty=true}
+    else if(m.t==='snd')play(m);
+    else if(m.t==='fx')effect(m.fx,m.v);
+    else if(m.t==='done'){worker=null;me.terminate();status('READY.')}
+    else if(m.t==='err'){worker=null;me.terminate();status('?ERROR'+(m.line?' IN LINE '+m.line:'')+': '+m.msg.toUpperCase())}};
+  worker.onerror=e=>{e.preventDefault();if(worker===me){worker=null;status('?SYNTAX ERROR: '+String(e.message||'').replace(/^Uncaught /,'').toUpperCase())}};
+  const sab=self.crossOriginIsolated?new SharedArrayBuffer(4):null;
+  worker.postMessage({t:'run',code:src,vram:st.vram.slice(),pal:st.pal,ega:EGA,font:st.font.slice(),border:st.border,cx:st.cx,cy:st.cy,fg:st.fg,bg:st.bg,sab});
+  status('RUNNING…  ESC = BREAK')}
+
+function setWild(on){wild=on;const b=$('#mode');b.textContent=on?'WILD':'SAFE';b.classList.toggle('wild',on);if(!on)restore()}
+function toggleHelp(force){const h=$('#help'),o=force??!h.classList.contains('open');h.classList.toggle('open',o)}
+function toggleCode(){code.classList.toggle('hide')}
+$('#bRun').onclick=()=>run(code.value);
+$('#bStop').onclick=()=>stop('BREAK');
+$('#bCode').onclick=toggleCode;
+$('#mode').onclick=()=>setWild(!wild);
+$('#bHelp').onclick=()=>toggleHelp();
+code.addEventListener('input',()=>{if(overOn&&!worker)setOver(false)});
+addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run(code.value)}
+  else if(e.key==='Escape'){e.preventDefault();stop('BREAK');code.classList.remove('hide')}
+  else if(e.key==='F1'){e.preventDefault();toggleHelp()}
+  else if(e.key==='F2'){e.preventDefault();setWild(!wild)}
+  else if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='H'||e.key==='h')){e.preventDefault();toggleCode()}});
+code.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();code.setRangeText('  ',code.selectionStart,code.selectionEnd,'end')}});
+
+const TABS=[['p-handout','HANDOUT'],['p-ref','REFERENCE'],['p-ex','EXAMPLES']];
+$('#tabs').innerHTML=TABS.map(([id,l],i)=>`<button role="tab" data-p="${id}" aria-selected="${i===0}">${l}</button>`).join('')+'<button class="x" aria-label="Close help">X</button>';
+function showTab(id){document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));document.querySelectorAll('#pages section').forEach(s=>s.classList.toggle('on',s.id===id));$('#pages').scrollTop=0}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('x'))toggleHelp(false);else showTab(b.dataset.p)};
+showTab('p-handout');
+$('#refs').innerHTML='<div class="ref">'+REF.map(([s,d])=>`<code>${esc(s)}</code><span>${esc(d)}</span>`).join('')+'</div>';
+$('#exs').innerHTML=EX.map((x,i)=>`<div class="ex"><h3>${i+1}. ${esc(x.t)}</h3><p>${esc(x.d)}</p><pre>${esc(x.c)}</pre><div class="row"><button data-load="${i}">LOAD</button><button data-copy="${i}">COPY</button></div></div>`).join('');
+$('#exs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.load){code.value=EX[+b.dataset.load].c;stop();status('LOADED. CTRL+ENTER OR RUN.');if(innerWidth<900)toggleHelp(false)}
+  else{try{await navigator.clipboard.writeText(EX[+b.dataset.copy].c);b.textContent='COPIED'}catch(err){b.textContent='SELECT IT'}setTimeout(()=>b.textContent='COPY',1500)}};
+
+code.value=EX[0].c;
+const BOOT=`border(9); cls(1); color(11)
+print(); print("    **** GLJCH RASTER V0.1 ****"); print()
+print(" 64000 BYTES OF VIDEO RAM. NO RULES."); print()
+color(15); print("READY.")`;
+requestAnimationFrame(draw);
+Promise.race([document.fonts.load('700 33px "IBM Plex Mono"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{buildFont();run(BOOT,true)});
+}
+</script>
+</body>
+</html>

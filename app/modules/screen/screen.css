@@ -1,0 +1,15 @@
+#screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-screen);
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Wild: the picture moves on top of the code. Black is see-through. */
+body.is-wild-run #screen {
+  z-index: var(--z-wild);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}

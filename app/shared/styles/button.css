@@ -1,0 +1,29 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0 12px;
+  border: var(--border);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 var(--text-small)/1 var(--font-code);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:hover, .button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.button:active { translate: 2px 2px; }
+.button:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
+
+.button--icon { padding: 0; width: var(--hit); }
+
+.button--solid { background: var(--ink); color: var(--paper); }
+.button--solid:hover { background: var(--paper); color: var(--ink); }
+
+/* Neighbours share one line. */
+.button-row { display: flex; }
+.button-row .button + .button { margin-left: calc(-1 * var(--line)); }
+.button-row .button:hover, .button-row .button:focus-visible { position: relative; z-index: 1; }

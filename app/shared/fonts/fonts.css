@@ -1,0 +1,8 @@
+/* The one place that says where fonts come from. To use our own: put the files
+   in this folder and replace the @import with @font-face rules. */
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap");
+
+:root {
+  --font-code: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}

@@ -1,0 +1,79 @@
+import { state } from '../state.js';
+import { autoPresent } from '../display.js';
+
+const LINE_HEIGHT = 1.25;
+const widths = new Map();
+let widthsFont = '';
+
+export function size(px) { state.fontSize = px; }
+export function font(family) { state.fontFamily = family; }
+export function at(x, y) { state.x = x; state.y = y; }
+
+export function write(...things) {
+  const { ctx, W } = state;
+  usePen('top');
+  for (const char of things.join(' ')) {
+    if (char === '\n') {
+      newLine();
+      continue;
+    }
+    const width = widthOf(char);
+    if (state.x + width > W) newLine();
+    ctx.fillText(char, state.x, state.y);
+    state.x += width;
+  }
+  autoPresent();
+}
+
+export function print(...things) {
+  write(...things);
+  newLine();
+}
+
+export function text(string, x, y) {
+  usePen('alphabetic');
+  state.ctx.fillText(String(string), x, y);
+  autoPresent();
+}
+
+function usePen(baseline) {
+  const { ctx } = state;
+  ctx.font = `${state.fontSize}px ${state.fontFamily}`;
+  ctx.fillStyle = state.colour;
+  ctx.textBaseline = baseline;
+}
+
+function widthOf(char) {
+  const { ctx } = state;
+  if (ctx.font !== widthsFont) {
+    widths.clear();
+    widthsFont = ctx.font;
+  }
+  let width = widths.get(char);
+  if (width === undefined) widths.set(char, width = ctx.measureText(char).width);
+  return width;
+}
+
+function newLine() {
+  const height = state.fontSize * LINE_HEIGHT;
+  state.x = 0;
+  state.y += height;
+  const overflow = Math.ceil(state.y + height - state.H);
+  if (overflow > 0) {
+    scroll(overflow);
+    state.y -= overflow;
+  }
+}
+
+function scroll(distance) {
+  const { ctx, canvas, W, H } = state;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'copy';
+  ctx.drawImage(canvas, 0, -distance);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, H - distance, W, distance);
+  ctx.restore();
+}
