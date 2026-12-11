@@ -1,11 +1,42 @@
-// The code block. Everything else uses only the object returned here, so the
-// textarea can become CodeMirror later without other modules noticing.
+// The code block. It holds one page for each open program, and shows one at a
+// time. Pages stay alive while hidden, so each keeps its own undo, cursor and
+// scroll position.
+//
+// Everything else uses only the objects returned here, so the textarea can
+// become CodeMirror later without other modules noticing.
 
-import { $, escapeHtml, isTouch } from '../../shared/scripts/dom.js';
+import { $, escapeHtml } from '../../shared/scripts/dom.js';
+import { addHistory } from './history.js';
 
 export function createEditor(stage, { onInput }) {
-  const input = $('.editor__input', stage);
-  const mirror = $('.editor__code', stage);
+  const frame = $('.editor', stage);
+  let current = null;
+
+  function show(visible) { stage.classList.toggle('is-hidden', !visible); }
+
+  function openPage(page) {
+    current?.element.classList.remove('is-open');
+    current = page;
+    current.element.classList.add('is-open');
+  }
+
+  return {
+    createPage: (code) => createPage(frame, code, onInput),
+    openPage,
+    show,
+    get isVisible() { return !stage.classList.contains('is-hidden'); },
+    focus: () => current?.focus(),
+  };
+}
+
+function createPage(frame, code, onInput) {
+  const element = document.createElement('div');
+  element.className = 'editor__page';
+  element.innerHTML = `
+    <pre class="editor__code" aria-hidden="true"></pre>
+    <textarea class="editor__input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Code"></textarea>`;
+  const input = $('.editor__input', element);
+  const mirror = $('.editor__code', element);
 
   function paint() {
     mirror.innerHTML = input.value
@@ -20,25 +51,10 @@ export function createEditor(stage, { onInput }) {
     mirror.scrollLeft = input.scrollLeft;
   }
 
-  // insertText instead of setting .value keeps Ctrl+Z working.
   function insert(text) {
-    if (!document.execCommand('insertText', false, text)) {
-      input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
-      input.dispatchEvent(new Event('input'));
-    }
+    input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
+    input.dispatchEvent(new Event('input'));
   }
-
-  function load(code) {
-    show(true);
-    input.focus({ preventScroll: true });
-    input.select();
-    insert(code);
-    input.setSelectionRange(0, 0);
-    input.scrollTo(0, 0);
-    if (isTouch) input.blur(); // keep the on-screen keyboard down
-  }
-
-  function show(visible) { stage.classList.toggle('is-hidden', !visible); }
 
   input.addEventListener('input', () => { paint(); onInput(); });
   input.addEventListener('scroll', followScroll);
@@ -49,13 +65,17 @@ export function createEditor(stage, { onInput }) {
     insert('  ');
   });
 
-  return {
+  const page = {
+    element,
     get code() { return input.value; },
-    get isVisible() { return !stage.classList.contains('is-hidden'); },
-    load,
-    show,
     focus: () => input.focus({ preventScroll: true }),
-    // First fill: nothing to undo back to.
-    start(code) { input.value = code; paint(); },
+    attach: () => frame.append(element),
+    remove: () => element.remove(),
   };
+  input.value = code;
+  page.attach();
+  paint();
+  input.setSelectionRange(0, 0);
+  addHistory(input);
+  return page;
 }

@@ -5,32 +5,15 @@ import { $ } from '../../shared/scripts/dom.js';
 export function createControls(actions) {
   const status = $('#status');
   const overwrite = $('#overwrite');
-  const title = $('#title');
 
   $('#run').onclick = actions.run;
   $('#stop').onclick = actions.stop;
-  $('#save').onclick = save;
+  $('#save').onclick = actions.save;
   $('#load').onclick = actions.load;
   overwrite.onclick = actions.toggleOverwrite;
   $('#show-code').onclick = actions.toggleCode;
   $('#open-help').onclick = actions.toggleHelp;
   $('#fullscreen').onclick = toggleFullscreen;
-
-  // The name is as wide as its letters, which are all the same width.
-  const fitTitle = () => { title.style.width = `${Math.max(title.value.length, 4) + 0.5}ch`; };
-  title.oninput = fitTitle;
-  title.onchange = () => setTitle(actions.rename(title.value));
-  title.onkeydown = (event) => {
-    if (event.key !== 'Enter' || event.ctrlKey || event.metaKey) return;
-    event.preventDefault(); // or the code gets the new line
-    title.blur();
-    actions.focusCode();
-  };
-
-  function save() {
-    title.blur(); // a name still being typed counts
-    actions.save();
-  }
 
   addEventListener('keydown', (event) => {
     const ctrl = event.ctrlKey || event.metaKey;
@@ -41,8 +24,12 @@ export function createControls(actions) {
     else if (event.key === 'F2') action = actions.toggleOverwrite;
     // .code, not .key: with a Bulgarian layout the same key types Х.
     else if (ctrl && event.shiftKey && event.code === 'KeyH') action = actions.toggleCode;
-    else if (ctrl && !event.shiftKey && event.code === 'KeyS') action = save;
+    else if (ctrl && !event.shiftKey && event.code === 'KeyS') action = actions.save;
     else if (ctrl && !event.shiftKey && event.code === 'KeyO') action = actions.load;
+    // Browsers keep Ctrl for their own tabs.
+    else if (event.altKey && !ctrl && /^Digit[1-9]$/.test(event.code)) action = () => actions.openTab(event.code.at(-1) - 1);
+    else if (event.altKey && !ctrl && event.code === 'KeyN') action = actions.newTab;
+    else if (event.altKey && !ctrl && event.code === 'KeyW') action = actions.closeTab;
     if (!action) return;
     event.preventDefault();
     if (!event.repeat) action();
@@ -73,14 +60,16 @@ export function createControls(actions) {
     leaving = false;
   });
 
-  function setStatus(text, kind = '') {
+  // button: { label, onClick }, for something the user may want to do about it
+  function setStatus(text, kind = '', button = null) {
     status.textContent = status.title = text;
     status.dataset.kind = kind;
-  }
-
-  function setTitle(fileName) {
-    title.value = fileName;
-    fitTitle();
+    if (!button) return;
+    const element = document.createElement('button');
+    element.className = 'status__button';
+    element.textContent = button.label;
+    element.onclick = button.onClick;
+    status.append(' ', element);
   }
 
   function setOverwrite(on) {
@@ -88,5 +77,5 @@ export function createControls(actions) {
     overwrite.setAttribute('aria-pressed', on);
   }
 
-  return { setStatus, setTitle, setOverwrite };
+  return { setStatus, setOverwrite };
 }

@@ -28,6 +28,15 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.status__button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .status[data-kind="running"] { color: var(--ink); }
 .status[data-kind="error"] { color: var(--error); }
 

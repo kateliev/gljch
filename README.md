@@ -23,6 +23,7 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 | Ctrl+Enter | run |
 | Esc | stop, and put the editor back together |
 | Ctrl+S, Ctrl+O | save the program as a file, load one |
+| Alt+N, Alt+W, Alt+1 to Alt+9 | new tab, close it, go to a tab |
 | F1 | help, reference and examples |
 | F2 | Screen overwrite: a program may draw over the code, and wreck how the editor looks |
 | Ctrl+Shift+H | hide or show the code |
@@ -56,7 +57,7 @@ app/                    the website: everything in here is published, nothing el
   shared/               resources every module uses
     fonts/  icons/  images/  styles/  scripts/
   modules/              one folder for each part of the page, with its own JS and CSS
-    editor/  screen/  runner/  sound/  overwrite/  files/  controls/  help/  offline/
+    editor/  tabs/  screen/  runner/  sound/  overwrite/  files/  controls/  help/  offline/
   machine/              the Web Worker that runs programs
     api/                the commands a program can use
   content/              what the user reads: examples, reference, help

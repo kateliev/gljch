@@ -46,61 +46,13 @@
   z-index: var(--z-editor);
   flex: 1;
   min-height: 0;
-  display: flex;
   border: var(--border);
   background: rgb(0 0 0 / .78);
 }
 
-/* The ear: the program's name, on a tab that opens into the window. */
-.ear {
-  position: absolute;
-  bottom: 100%;
-  left: calc(-1 * var(--line));
-  max-width: 70%;
-  height: 44px;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  border: var(--border);
-  border-bottom: 0;
-  background: var(--paper);
-}
-.ear__name {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  outline: 0;
-  background: none;
-  color: inherit;
-  font: 600 16px/28px var(--font-code);
-  text-overflow: ellipsis;
-}
-.ear__name:hover { box-shadow: 0 var(--line) var(--dim); }
-.ear__name:focus { box-shadow: 0 var(--line) var(--ink); }
-
-/* Its black line and shadow, like the window's. They stop where the window starts. */
-.ear::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * (var(--shadow-gap) + var(--line)));
-  bottom: var(--line);
-  background: var(--paper);
-}
-.ear::after {
-  --s: var(--shadow);
-  --gap: var(--shadow-gap);
-  --end: 3px;
-  content: "";
-  position: absolute;
-  top: calc(-1 * var(--line));
-  bottom: calc(var(--gap) + var(--line));
-  left: calc(100% + var(--line) + var(--gap));
-  width: var(--s);
-  background: var(--hatch);
-  background-position: calc(-1 * var(--gap)) 0;
-  clip-path: polygon(0 calc(var(--gap) - var(--end)), 100% calc(var(--gap) + var(--s) - var(--end)), 100% 100%, 0 100%);
-}
+/* One for each open program. Not display: none, which would forget the scroll. */
+.editor__page { position: absolute; inset: 0; }
+.editor__page:not(.is-open) { visibility: hidden; }
 
 .editor__code, .editor__input {
   margin: 0;
@@ -113,7 +65,7 @@
 
 /* What you see: each line on its own black strip; the picture glows through
    the rest of the block. */
-.editor__code { flex: 1; overflow: hidden; pointer-events: none; }
+.editor__code { height: 100%; overflow: hidden; pointer-events: none; }
 .editor__code span { background: var(--paper); padding: .22em 0; }
 
 /* What you type into: on top, with see-through text. */

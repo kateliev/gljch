@@ -11,6 +11,7 @@ const ICONS = {
   fullscreen: 'fullscreen',
   help: 'question_mark',
   close: 'close',
+  new: 'add',
   copy: 'content_copy',
   load: 'input',
   open: 'folder_open',

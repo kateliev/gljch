@@ -22,6 +22,9 @@ from serve import make_server  # noqa: E402
 EXAMPLES = json.loads((ROOT / "app/content/examples/index.json").read_text("utf-8"))
 SHOTS = ROOT / "tests" / "shots"
 
+CODE = ".editor__page.is-open .editor__input"
+NAME = ".tab.is-open .tab__name"
+
 TESTS = []
 PAGES_TESTS = []
 
@@ -50,7 +53,7 @@ class Gljch:
         await self.page.wait_for_timeout(800)  # the boot picture
 
     async def run(self, code, ms=600):
-        await self.page.fill("#code", code)
+        await self.page.fill(CODE, code)
         await self.page.click("#run")
         await self.page.wait_for_timeout(ms)
 
@@ -58,7 +61,7 @@ class Gljch:
         return (await self.page.text_content("#status")).strip()
 
     async def code(self):
-        return await self.page.input_value("#code")
+        return await self.page.input_value(CODE)
 
     async def esc(self):
         await self.page.keyboard.press("Escape")
@@ -221,25 +224,15 @@ async def the_code_block_is_centred(g):
 
 @test
 async def long_code_scrolls_inside_the_block(g):
-    await g.page.fill("#code", "\n".join(f"print({i})  // {'long ' * 60}" for i in range(200)))
+    await g.page.fill(CODE, "\n".join(f"print({i})  // {'long ' * 60}" for i in range(200)))
     run = await g.page.locator("#run").bounding_box()
     assert run["y"] + run["height"] < g.page.viewport_size["height"], run
-    await g.page.evaluate("document.querySelector('#code').scrollTo(99999, 99999)")
+    await g.page.evaluate("document.querySelector('.is-open .editor__input').scrollTo(99999, 99999)")
     await g.page.wait_for_timeout(100)
     text, shown = await g.page.evaluate(
-        "['#code', '.editor__code'].map((s) => { const e = document.querySelector(s); return [e.scrollLeft, e.scrollTop]; })"
+        "['.is-open .editor__input', '.is-open .editor__code'].map((s) => { const e = document.querySelector(s); return [e.scrollLeft, e.scrollTop]; })"
     )
     assert max(abs(a - b) for a, b in zip(text, shown)) <= 1, (text, shown)
-
-
-@test
-async def loading_an_example_can_be_undone(g):
-    await g.page.fill("#code", "my precious program")
-    await g.page.evaluate("document.querySelector('[data-load=\"2\"]').click()")
-    assert "blend" in await g.code()
-    await g.page.focus("#code")
-    await g.page.keyboard.press("Control+z")
-    equal(await g.code(), "my precious program")
 
 
 # --- saving and loading -----------------------------------------------------
@@ -248,7 +241,7 @@ async def loading_an_example_can_be_undone(g):
 async def save_and_load_round_trip(g):
     code = 'print("здравей")\n\tcls()\n'
     await g.page.evaluate("delete window.showSaveFilePicker")  # its dialog cannot be driven from here
-    await g.page.fill("#code", code)
+    await g.page.fill(CODE, code)
     async with g.page.expect_download() as download:
         await g.page.keyboard.press("Control+s")
     download = await download.value
@@ -256,12 +249,11 @@ async def save_and_load_round_trip(g):
     saved = pathlib.Path(await download.path())
     equal(saved.read_bytes().decode("utf-8"), code)
 
-    await g.page.fill("#code", "something else")
+    await g.page.fill(CODE, "something else")
     await load(g, "mine.js", saved.read_bytes())
     equal(await g.code(), code)
-    equal(await g.page.input_value("#title"), "mine.js")
-    await g.page.focus("#code")
-    await g.page.keyboard.press("Control+z")
+    equal(await g.page.input_value(NAME), "mine.js")
+    await g.page.keyboard.press("Alt+1")
     equal(await g.code(), "something else")
 
 
@@ -274,18 +266,196 @@ async def a_saved_program_keeps_its_name(g):
     equal((await download.value).suggested_filename, "mine.js")
 
 
-@test
-async def loading_stops_what_is_running(g):
-    await g.run("while (true) {}")
-    await load(g, "mine.js", b"cls()")
-    assert "loaded" in await g.status(), await g.status()
-
-
 async def load(g, name, data):
     async with g.page.expect_file_chooser() as chooser:
         await g.page.click("#load")
     await (await chooser.value).set_files({"name": name, "mimeType": "text/javascript", "buffer": data})
-    await g.page.wait_for_function("name => document.querySelector('#title').value.endsWith(name)", arg=name)
+    await g.page.wait_for_function("name => document.querySelector('.tab.is-open .tab__name').value.endsWith(name)", arg=name)
+
+
+# --- tabs -------------------------------------------------------------------
+
+async def tab_names(g):
+    return await g.page.evaluate("[...document.querySelectorAll('.tab__name')].map((name) => name.value)")
+
+
+async def marked(g, mark):
+    return await g.page.evaluate(
+        "mark => [...document.querySelectorAll(`.tab.is-${mark} .tab__name`)].map((name) => name.value)", mark)
+
+
+async def load_example(g, file):
+    i = next(i for i, example in enumerate(EXAMPLES) if example["file"] == file)
+    await g.page.evaluate(f"document.querySelector('[data-load=\"{i}\"]').click()")
+
+
+@test
+async def an_example_never_replaces_my_code(g):
+    await g.page.fill(CODE, "my precious program")
+    await load_example(g, "orbit.js")
+    equal(await tab_names(g), ["name.js", "orbit.js"])
+    assert "blend" in await g.code()
+    await g.page.click(".tab:first-child")
+    equal(await g.code(), "my precious program")
+
+
+@test
+async def an_untouched_example_makes_way(g):
+    await load_example(g, "orbit.js")
+    await load_example(g, "maze.js")
+    equal(await tab_names(g), ["maze.js"])
+
+
+@test
+async def tabs_keep_their_own_undo_and_scroll(g):
+    await g.page.fill(CODE, "")
+    await g.page.keyboard.type("one")
+    await g.page.keyboard.press("Alt+n")
+    await g.page.keyboard.type("\n" * 60 + "two")
+    await g.page.wait_for_timeout(200)  # Firefox scrolls to the cursor a little later
+    scroll = await g.page.evaluate("document.querySelector('.is-open .editor__input').scrollTop")
+    assert scroll > 0, scroll
+    await g.page.keyboard.press("Alt+1")
+    equal(await g.code(), "one")
+    await g.page.keyboard.press("Control+z")
+    assert await g.code() != "one", "undo did nothing"
+    await g.page.keyboard.press("Alt+2")
+    assert (await g.code()).endswith("two"), repr(await g.code())
+    equal(await g.page.evaluate("document.querySelector('.is-open .editor__input').scrollTop"), scroll)
+
+
+@test
+async def undo_and_redo(g):
+    await g.page.fill(CODE, "")
+    await g.page.keyboard.type("one two")
+    await g.page.keyboard.press("Tab")
+    equal(await g.code(), "one two  ")
+    await g.page.keyboard.press("Control+z")
+    equal(await g.code(), "one two")
+    await g.page.keyboard.press("Control+z")
+    equal(await g.code(), "one ")
+    await g.page.keyboard.press("Control+y")
+    equal(await g.code(), "one two")
+    await g.page.keyboard.press("Control+z")
+    await g.page.keyboard.type("X")
+    await g.page.keyboard.press("Control+Shift+Z")  # nothing left to redo
+    equal(await g.code(), "one X")
+    for _ in range(9):
+        await g.page.keyboard.press("Control+z")
+    assert (await g.code()).startswith("// Ctrl+Enter"), await g.code()
+
+
+@test
+async def a_program_keeps_running_while_i_look_at_another(g):
+    await g.run('let n = 0\nwhile (true) { cls(n++ % 2 ? "red" : "blue"); frame() }')
+    await g.page.keyboard.press("Alt+n")
+    equal(await marked(g, "running"), ["name.js"])
+    equal(await marked(g, "open"), ["program.js"])
+    seen = set()
+    for _ in range(20):
+        seen.add(tuple(await g.pixel(5, 5)))
+        await g.page.wait_for_timeout(20)
+    equal(len(seen), 2)
+    await g.run("while (true) {}")
+    equal(await marked(g, "running"), ["program.js"])
+    await g.esc()
+    equal(await marked(g, "running"), [])
+
+
+@test
+async def an_error_in_another_tab_says_which(g):
+    await g.run("wait(500)\nfoo()", 100)
+    await g.page.keyboard.press("Alt+n")
+    await g.page.wait_for_timeout(800)
+    assert (await g.status()).startswith("name.js: error"), await g.status()
+
+
+@test
+async def tabs_are_remembered(g):
+    await g.page.fill(CODE, "first")
+    await g.page.keyboard.press("Alt+n")
+    await g.page.fill(CODE, "second")
+    await g.page.fill(NAME, "mine")
+    await g.page.reload()  # at once: nothing may depend on a pause
+    await g.page.wait_for_selector("[data-load]", state="attached")
+    equal(await tab_names(g), ["name.js", "mine.js"])
+    equal(await g.code(), "second")
+    equal(await marked(g, "changed"), ["name.js", "mine.js"])
+    await g.page.keyboard.press("Alt+1")
+    equal(await g.code(), "first")
+
+
+@test
+async def nonsense_in_storage_is_ignored(g):
+    for nonsense in ["{", "[]", "null", '{"programs":[{"name":1}]}', '{"active":7,"programs":[{"name":"a.js","code":"x"}]}']:
+        await g.page.evaluate("text => { onpagehide = () => localStorage.setItem('gljch.tabs', text); }", nonsense)
+        await g.page.reload()
+        await g.page.wait_for_selector("[data-load]", state="attached")
+        await g.page.wait_for_timeout(200)
+        equal(len(await tab_names(g)), 1)
+
+
+@test
+async def a_closed_tab_can_be_brought_back(g):
+    await g.page.fill(CODE, "first")
+    await g.page.keyboard.press("Alt+n")
+    await g.page.fill(CODE, "second")
+    await g.page.click(".tab:first-child .tab__close")
+    equal(await tab_names(g), ["program.js"])
+    equal(await g.code(), "second")
+    await g.page.click(".status__button")
+    equal(await tab_names(g), ["name.js", "program.js"])
+    equal(await g.code(), "first")
+
+
+@test
+async def closing_the_last_tab_leaves_an_empty_one(g):
+    await g.run("while (true) {}")
+    await g.page.keyboard.press("Alt+w")
+    equal((await tab_names(g), await g.code()), (["program.js"], ""))
+    equal(await marked(g, "running"), [])
+    await g.page.click(CODE)
+    await g.page.keyboard.type("still works")
+    equal(await g.code(), "still works")
+
+
+@test
+async def a_tab_can_be_renamed(g):
+    for typed, name in [("art", "art.js"), ("a/b:c.js", "abc.js"), ("", "abc.js"), ("рисунка", "рисунка.js")]:
+        before = await g.code()
+        await g.page.fill(NAME, typed)
+        await g.page.keyboard.press("Enter")
+        equal(await tab_names(g), [name])
+        equal(await g.code(), before)
+
+
+@test
+async def saving_clears_the_mark(g):
+    await g.page.evaluate("delete window.showSaveFilePicker")
+    equal(await marked(g, "changed"), [])
+    await g.page.fill(CODE, "cls()")
+    equal(await marked(g, "changed"), ["name.js"])
+    async with g.page.expect_download():
+        await g.page.click("#save")
+    equal(await marked(g, "changed"), [])
+
+
+@test
+async def many_tabs_stay_reachable(g):
+    for _ in range(12):
+        await g.page.keyboard.press("Alt+n")
+        await g.page.keyboard.type("x")
+    equal(len(await tab_names(g)), 12)  # the first one made way for the second
+    strip = await g.page.locator(".tabs").bounding_box()
+    new = await g.page.locator(".tabs__new").bounding_box()
+    assert new["x"] + new["width"] <= strip["x"] + strip["width"], (new, strip)
+    assert strip["x"] + strip["width"] <= 1280, strip
+
+
+@test
+async def a_program_cannot_reach_the_tabs(g):
+    await g.run("localStorage.clear()")
+    assert "localStorage is not defined" in await g.status(), await g.status()
 
 
 # --- the window -------------------------------------------------------------
@@ -320,7 +490,7 @@ async def without_overwrite_effects_are_ignored(g):
 
 @test
 async def overwrite_wrecks_and_esc_restores(g):
-    await g.page.fill("#code", WRECK)
+    await g.page.fill(CODE, WRECK)
     await g.page.keyboard.press("F2")
     await g.page.keyboard.press("Control+Enter")
     await g.page.wait_for_timeout(600)
@@ -344,7 +514,7 @@ async def typing_restores_after_the_program_ends(g):
     await g.page.click("#overwrite")
     await g.run("editor.tilt(9)\neditor.invert()")
     assert (await g.editor_style())["lifted"]
-    await g.page.focus("#code")
+    await g.page.focus(CODE)
     await g.page.keyboard.type("x")
     equal(await g.editor_style(), CLEAN)
 
@@ -356,9 +526,9 @@ async def keys_work(g):
     await g.page.keyboard.press("F1")
     assert not await g.page.is_visible("#help")
     await g.page.keyboard.press("Control+Shift+KeyH")
-    assert not await g.page.is_visible("#code")
+    assert not await g.page.is_visible(CODE)
     await g.esc()
-    assert await g.page.is_visible("#code")
+    assert await g.page.is_visible(CODE)
 
 
 # --- the way GitHub Pages serves it -----------------------------------------

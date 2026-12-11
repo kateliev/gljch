@@ -1,0 +1,95 @@
+/* The tabs stand on the window's top line. The one in front opens into it.
+   The strip is wider than the window by the black line on both sides and the
+   shadow on the right, because it cuts off whatever sticks out of it. */
+
+.tabs {
+  --gap: var(--shadow-gap);
+  position: absolute;
+  bottom: 100%;
+  left: calc(-1 * (var(--line) + var(--gap)));
+  max-width: calc(100% + 2 * (var(--line) + var(--gap)) + var(--shadow));
+  padding: var(--gap) calc(var(--gap) + var(--shadow)) 0 var(--gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+.tabs__row { position: relative; display: flex; width: max-content; pointer-events: auto; }
+
+/* The same black line and shadow as the window's, ending where it starts. */
+.tabs__row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--gap)) calc(-1 * var(--gap)) var(--line);
+  background: var(--paper);
+}
+.tabs__row::after {
+  --s: var(--shadow);
+  --end: 3px;
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--gap) + var(--line));
+  left: calc(100% + var(--gap));
+  width: var(--s);
+  background: var(--hatch);
+  background-position: calc(-1 * var(--gap)) 0;
+  clip-path: polygon(0 calc(var(--gap) - var(--end)), 100% calc(var(--gap) + var(--s) - var(--end)), 100% 100%, 0 100%);
+}
+
+.tab, .tabs__new {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border: var(--border);
+  border-radius: 0;
+  background: var(--paper);
+  cursor: pointer;
+}
+.tab + .tab, .tabs__new { margin-left: calc(-1 * var(--line)); }
+
+.tab { gap: 8px; padding: 0 6px 0 18px; color: var(--dim); }
+.tab:hover { color: var(--ink); }
+.tab.is-open { border-bottom: 0; padding-bottom: var(--line); color: var(--ink); cursor: default; }
+
+.tabs__new { width: 44px; justify-content: center; padding: 0; color: var(--ink); }
+.tabs__new:hover { background: var(--ink); color: var(--paper); }
+.tabs__new:focus-visible { outline: var(--line) solid var(--ink); outline-offset: -8px; }
+
+.tab__name {
+  max-width: 24ch;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: 600 16px/28px var(--font-code);
+  text-overflow: ellipsis;
+}
+.tab:not(.is-open) .tab__name { pointer-events: none; }
+.tab__name:hover { box-shadow: 0 var(--line) var(--dim); }
+.tab__name:focus { box-shadow: 0 var(--line) var(--ink); }
+
+.tab__running { display: none; margin-left: -6px; }
+.tab.is-running .tab__running { display: flex; color: var(--ink); }
+
+.tab__changed { width: 8px; height: 8px; background: currentcolor; visibility: hidden; }
+.tab.is-changed .tab__changed { visibility: inherit; }
+
+.tab__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.tab__close:hover, .tab__close:focus-visible { outline: 0; background: var(--ink); color: var(--paper); }

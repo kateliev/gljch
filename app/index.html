@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="shared/styles/button.css">
   <link rel="stylesheet" href="modules/screen/screen.css">
   <link rel="stylesheet" href="modules/editor/editor.css">
+  <link rel="stylesheet" href="modules/tabs/tabs.css">
   <link rel="stylesheet" href="modules/controls/controls.css">
   <link rel="stylesheet" href="modules/overwrite/overwrite.css">
   <link rel="stylesheet" href="modules/help/help.css">
@@ -37,9 +38,11 @@
   <main class="stage" id="stage">
     <div class="prompt">
       <div class="editor" id="editor">
-        <div class="ear"><input class="ear__name" id="title" value="my-program.js" maxlength="60" spellcheck="false" autocomplete="off" aria-label="Program name" title="Click to rename"></div>
-        <pre class="editor__code" aria-hidden="true"></pre>
-        <textarea class="editor__input" id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Code"></textarea>
+        <div class="tabs" id="tabs">
+          <div class="tabs__row" role="group" aria-label="Open programs">
+            <button class="tabs__new" title="New tab (Alt+N)" aria-label="New tab"><i data-icon="new"></i></button>
+          </div>
+        </div>
       </div>
       <div class="bar">
         <button class="button" id="overwrite" title="Screen overwrite (F2)" aria-label="Screen overwrite" aria-pressed="false"><span class="overwrite__label"><i data-icon="overwrite"></i><span class="button__label">screen overwrite</span></span></button>

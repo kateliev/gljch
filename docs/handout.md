@@ -33,7 +33,7 @@ archive/raster-v0.1.html    first prototype: 320x200, 16-colour palette, 8x8 tex
 
 Both are self-contained and open straight from disk.
 
-Since then, Safe and Wild mode have become one switch, **Screen overwrite**: off is what this document calls Safe, on is Wild.
+Since then, Safe and Wild mode have become one switch, **Screen overwrite**: off is what this document calls Safe, on is Wild. The editor has tabs, each a program of its own; the open ones are remembered in localStorage, which a running program cannot reach (that is why it is not IndexedDB, see rule 6). Programs can be saved to files and loaded back. The rest of phase 3 is still open.
 
 ## 4. How the current prototype works
 
