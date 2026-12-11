@@ -32,5 +32,16 @@
   { "name": "editor.invert", "signature": "editor.invert()", "summary": "Invert the code's colours.", "group": "Screen overwrite only", "since": "0.1", "verified": false },
   { "name": "editor.glitch", "signature": "editor.glitch(ms)", "summary": "Tear the code apart for a while.", "group": "Screen overwrite only", "since": "0.1", "verified": false },
   { "name": "editor.fade", "signature": "editor.fade(a)", "summary": "Fade the code (0 = gone, 1 = normal).", "group": "Screen overwrite only", "since": "0.1", "verified": false },
-  { "name": "editor.crash", "signature": "editor.crash(...lines)", "summary": "A fake system crash. Esc ends it.", "group": "Screen overwrite only", "since": "0.1", "verified": false }
+  { "name": "editor.crash", "signature": "editor.crash(...lines)", "summary": "A fake system crash. Esc ends it.", "group": "Screen overwrite only", "since": "0.1", "verified": false },
+  { "name": "ui.color", "signature": "ui.color(c)", "summary": "Colour of the lines and shadows. Text keeps its colour.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.thick", "signature": "ui.thick(px)", "summary": "Thickness of every line in the interface.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.style", "signature": "ui.style(name)", "summary": "\"dashed\", \"dotted\", \"double\" \u2026 or \"solid\" again.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.fade", "signature": "ui.fade(a)", "summary": "Fade the lines and shadows (0 = gone, 1 = normal).", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.blur", "signature": "ui.blur(px)", "summary": "Blur the lines and shadows.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.wiggle", "signature": "ui.wiggle(amount)", "summary": "Make the lines wobbly. Call it every frame and they move.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.glitch", "signature": "ui.glitch(amount)", "summary": "Tear the lines sideways, like a broken screen.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.hatch", "signature": "ui.hatch(angle, width, gap)", "summary": "New hatching for the shadows. Or any CSS background, as a string.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.shadow", "signature": "ui.shadow(size, [start])", "summary": "How big the shadows are, and how far from the corners they start.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.css", "signature": "ui.css(\"--name\", value)", "summary": "Set any CSS custom property of the page, like --line or --rule.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false },
+  { "name": "ui.reset", "signature": "ui.reset()", "summary": "Put the lines and shadows back. Esc does it too.", "group": "The interface (Screen overwrite only)", "since": "0.1", "verified": false }
 ]

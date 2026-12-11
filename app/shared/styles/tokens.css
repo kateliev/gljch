@@ -8,16 +8,17 @@
   --error: #ff4438;
 
   --line: 2px;
-  --border: var(--line) solid var(--ink);
+  --rule: var(--ink); /* lines and shadows, which programs may recolour; text stays --ink */
+  --border: var(--line) solid var(--rule);
   /* 45 degree lines, 3px wide, one every --step. A whole number of pixels, so
      that every line comes out the same; sizes that should end on a whole line
      have to be multiples of it. */
   --step: 8px;
   --hatch:
     linear-gradient(135deg,
-      var(--ink) 9.375%, var(--paper) 0 40.625%,
-      var(--ink) 0 59.375%, var(--paper) 0 90.625%,
-      var(--ink) 0)
+      var(--rule) 9.375%, var(--paper) 0 40.625%,
+      var(--rule) 0 59.375%, var(--paper) 0 90.625%,
+      var(--rule) 0)
     0 0 / var(--step) var(--step);
 
   --window-w: 960px;

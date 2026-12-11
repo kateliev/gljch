@@ -1,12 +1,16 @@
 // Screen overwrite: while a program runs, its picture covers the code and it may
 // wreck how the editor looks. It is all CSS, and the code text is never touched,
 // so restore() always works. Off, a program cannot do either.
+//
+// ui.* commands change only the lines and shadows of the whole interface: skin.js.
 
 import { $ } from '../../shared/scripts/dom.js';
+import { createSkin } from './skin.js';
 
 export function createOverwrite({ editor, crash, onCrashTap }) {
   let isOn = false;
   const timers = new Map();
+  const skin = createSkin();
 
   function setClassFor(ms, name) {
     clearTimeout(timers.get(name));
@@ -15,6 +19,7 @@ export function createOverwrite({ editor, crash, onCrashTap }) {
   }
 
   const effects = {
+    ui: (command) => skin.apply(command),
     shake: (ms) => setClassFor(ms, 'is-shaking'),
     glitch: (ms) => setClassFor(ms, 'is-glitching'),
     tilt: (degrees) => { editor.style.rotate = `${Number(degrees) || 0}deg`; },
@@ -40,6 +45,7 @@ export function createOverwrite({ editor, crash, onCrashTap }) {
     editor.classList.remove('is-shaking', 'is-glitching');
     editor.style.rotate = editor.style.filter = editor.style.opacity = '';
     crash.hidden = true;
+    skin.reset();
     document.body.classList.remove('is-overwriting');
   }
 

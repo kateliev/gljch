@@ -508,6 +508,45 @@ async def overwrite_wrecks_and_esc_restores(g):
     equal(await g.code(), WRECK)
 
 
+async def lines(g):
+    return await g.page.evaluate("""() => {
+        const before = getComputedStyle(document.querySelector('#editor'), '::before');
+        return { color: before.borderTopColor, filter: before.filter,
+          border: getComputedStyle(document.querySelector('#editor')).borderTopColor,
+          text: getComputedStyle(document.querySelector('#status')).color }; }""")
+
+
+@test
+async def the_lines_are_drawn_on_their_own_layer(g):
+    equal(await lines(g), {"color": "rgb(255, 255, 255)", "filter": "none", "border": "rgba(0, 0, 0, 0)", "text": "rgb(160, 160, 160)"})
+
+
+@test
+async def ui_changes_lines_but_not_text(g):
+    await g.run('ui.color("red")\nui.blur(3)\nui.wiggle(5)\nwhile (true) frame()')
+    changed = await lines(g)
+    equal((changed["color"], changed["text"]), ("rgb(255, 0, 0)", "rgb(255, 255, 255)"))  # text: the running status
+    assert "blur(3px)" in changed["filter"] and "ui-wiggle" in changed["filter"], changed
+    await g.esc()
+    equal((await lines(g))["color"], "rgb(255, 255, 255)")
+    equal((await lines(g))["filter"], "none")
+
+
+@test
+async def ui_is_ignored_without_overwrite(g):
+    await g.page.click("#overwrite")
+    await g.run('ui.color("red")\nui.css("--line", "9px")')
+    equal((await lines(g))["color"], "rgb(255, 255, 255)")
+
+
+@test
+async def ui_css_takes_only_custom_properties(g):
+    await g.run('ui.css("color", "red")\nui.css("--rule", "lime")\nwhile (true) frame()')
+    equal((await lines(g))["color"], "rgb(0, 255, 0)")
+    equal(await g.page.evaluate("document.documentElement.style.color"), "")
+    await g.esc()
+
+
 @test
 async def tapping_a_crash_ends_it(g):
     await g.run(WRECK)

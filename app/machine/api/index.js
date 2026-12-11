@@ -9,3 +9,4 @@ export * from './time.js';
 export * from './sound.js';
 export * from './program.js';
 export * from './editor.js';
+export * from './ui.js';

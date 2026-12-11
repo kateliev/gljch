@@ -1,5 +1,6 @@
 import { state } from '../state.js';
 import { autoPresent } from '../display.js';
+import { toCss } from '../colours.js';
 
 const MODES = { normal: 'source-over', add: 'lighter' };
 
@@ -21,7 +22,6 @@ export function fade(a = 0.1, c = '#000') {
 }
 
 // A number is a hue on the rainbow; anything else is a CSS colour.
-function toCss(c) { return typeof c === 'number' ? `hsl(${c},100%,55%)` : String(c); }
 
 function paintAll(c, a) {
   const { ctx, W, H } = state;
