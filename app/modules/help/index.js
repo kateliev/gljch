@@ -83,7 +83,7 @@ function examplesPage(examples) {
       <article class="example">
         <h3>${escapeHtml(title)}</h3>
         <p>${escapeHtml(note)}</p>
-        <pre>${escapeHtml(code)}</pre>
+        <div class="listing"><pre>${escapeHtml(code)}</pre></div>
         <div class="button-row">
           <button class="button button--solid" data-load="${i}"><i data-icon="load"></i>load</button>
           <button class="button" data-copy="${i}"><i data-icon="copy"></i><span class="button__label">copy</span></button>
