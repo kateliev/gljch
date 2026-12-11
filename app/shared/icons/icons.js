@@ -12,6 +12,8 @@ const ICONS = {
   help: 'question_mark',
   close: 'close',
   new: 'add',
+  back: 'chevron_left',
+  next: 'chevron_right',
   copy: 'content_copy',
   load: 'input',
   open: 'folder_open',

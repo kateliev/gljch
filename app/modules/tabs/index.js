@@ -13,6 +13,8 @@ const REMEMBER_DELAY_MS = 400;
 
 export function createTabs(strip, { editor, onClose, onProblem }) {
   const row = $('.tabs__row', strip);
+  const back = $('.tabs__more--back', strip.parentElement);
+  const next = $('.tabs__more--next', strip.parentElement);
   const newButton = $('.tabs__new', strip);
   const programs = [];
   let current = null;
@@ -45,16 +47,17 @@ export function createTabs(strip, { editor, onClose, onProblem }) {
     remember();
   }
 
-  // Opens a program in a tab of its own, unless the one in front can make way.
-  function openNew(details) {
-    const inTheWay = current?.isSample && current !== running && !isChanged(current) ? current : null;
+  // Opens a program in a tab of its own. Unless asked for a new tab, the one in
+  // front makes way if it is a sample nobody has changed or run.
+  function openNew(details, { makeWay = true } = {}) {
+    const inTheWay = makeWay && current?.isSample && current !== running && !isChanged(current) ? current : null;
     const program = add(details);
     if (inTheWay) take(inTheWay);
     open(program);
     return program;
   }
 
-  function openBlank() { openNew({ name: unusedName('program'), isSample: true }); }
+  function openBlank() { openNew({ name: unusedName('program'), isSample: true }, { makeWay: false }); }
 
   // An example that is still open as it was is not opened twice.
   function openSample({ file, code }) {
@@ -117,7 +120,7 @@ export function createTabs(strip, { editor, onClose, onProblem }) {
 
   function createTab(program) {
     const tab = document.createElement('div');
-    tab.className = 'tab';
+    tab.className = 'ear tab';
     tab.innerHTML = `
       <span class="tab__running" title="Running"><i data-icon="run"></i></span>
       <input class="tab__name" maxlength="60" spellcheck="false" autocomplete="off">
@@ -159,13 +162,29 @@ export function createTabs(strip, { editor, onClose, onProblem }) {
   // A name is as wide as its letters, which are all the same width.
   function fit(name) { name.style.width = `${Math.max(name.value.length, 4) + 0.5}ch`; }
 
+  // Scrolls a tab into sight, clear of the arrows.
   function reveal(tab) {
-    const left = tab.offsetLeft;
+    const margin = strip.scrollWidth > strip.clientWidth ? back.offsetWidth || 48 : 0;
+    const left = tab.offsetLeft - margin;
     const isLast = tab === programs.at(-1).tab; // then the + after it, too
-    const right = isLast ? strip.scrollWidth : left + tab.offsetWidth;
+    const right = isLast ? strip.scrollWidth : tab.offsetLeft + tab.offsetWidth + margin;
     if (left < strip.scrollLeft) strip.scrollLeft = left;
     else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth;
   }
+
+  // An arrow at each end where there are more tabs than fit.
+  function showArrows() {
+    const end = strip.scrollWidth - strip.clientWidth;
+    back.hidden = strip.scrollLeft < 1;
+    next.hidden = strip.scrollLeft > end - 1;
+  }
+
+  const page = (direction) => strip.scrollBy({ left: direction * strip.clientWidth * 0.6, behavior: 'smooth' });
+  back.onclick = () => page(-1);
+  next.onclick = () => page(1);
+  strip.addEventListener('scroll', showArrows, { passive: true });
+  new ResizeObserver(showArrows).observe(row);
+  new ResizeObserver(showArrows).observe(strip);
 
   // --- remembering
 

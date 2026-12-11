@@ -40,9 +40,9 @@
 .status[data-kind="running"] { color: var(--ink); }
 .status[data-kind="error"] { color: var(--error); }
 
-#overwrite.is-on { background: var(--hatch); padding: 0 6px; }
+/* On looks pressed, like a button held down. */
+#overwrite.is-on { background: var(--ink); color: var(--paper); }
 #overwrite .overwrite__label { display: inline-flex; align-items: center; gap: 6px; }
-#overwrite.is-on .overwrite__label { padding: 6px; background: var(--paper); color: var(--ink); }
 
 /* Corners of the screen */
 

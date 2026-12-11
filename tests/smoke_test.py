@@ -445,7 +445,7 @@ async def many_tabs_stay_reachable(g):
     for _ in range(12):
         await g.page.keyboard.press("Alt+n")
         await g.page.keyboard.type("x")
-    equal(len(await tab_names(g)), 12)  # the first one made way for the second
+    equal(len(await tab_names(g)), 13)
     strip = await g.page.locator(".tabs").bounding_box()
     new = await g.page.locator(".tabs__new").bounding_box()
     assert new["x"] + new["width"] <= strip["x"] + strip["width"], (new, strip)
@@ -482,7 +482,13 @@ async def the_bar_fits_at_every_width(g):
 # --- Screen overwrite -------------------------------------------------------
 
 @test
+async def screen_overwrite_starts_on(g):
+    equal(await g.page.get_attribute("#overwrite", "aria-pressed"), "true")
+
+
+@test
 async def without_overwrite_effects_are_ignored(g):
+    await g.page.click("#overwrite")
     await g.run(WRECK)
     equal(await g.editor_style(), CLEAN)
     await g.esc()
@@ -492,6 +498,7 @@ async def without_overwrite_effects_are_ignored(g):
 async def overwrite_wrecks_and_esc_restores(g):
     await g.page.fill(CODE, WRECK)
     await g.page.keyboard.press("F2")
+    await g.page.keyboard.press("F2")  # off and on again
     await g.page.keyboard.press("Control+Enter")
     await g.page.wait_for_timeout(600)
     wrecked = await g.editor_style()
@@ -503,7 +510,6 @@ async def overwrite_wrecks_and_esc_restores(g):
 
 @test
 async def tapping_a_crash_ends_it(g):
-    await g.page.click("#overwrite")
     await g.run(WRECK)
     await g.page.click("#crash")
     equal(await g.editor_style(), CLEAN)
@@ -511,7 +517,6 @@ async def tapping_a_crash_ends_it(g):
 
 @test
 async def typing_restores_after_the_program_ends(g):
-    await g.page.click("#overwrite")
     await g.run("editor.tilt(9)\neditor.invert()")
     assert (await g.editor_style())["lifted"]
     await g.page.focus(CODE)

@@ -14,7 +14,7 @@
      have to be multiples of it. */
   --step: 8px;
   --hatch:
-    linear-gradient(45deg,
+    linear-gradient(135deg,
       var(--ink) 9.375%, var(--paper) 0 40.625%,
       var(--ink) 0 59.375%, var(--paper) 0 90.625%,
       var(--ink) 0)
@@ -23,7 +23,8 @@
   --window-w: 960px;
   --window-h: 600px;
   --shadow: 8px;
-  --shadow-gap: 4px;
+  --shadow-gap: 0px; /* a black line between a block and its shadow; negative tucks the shadow under the frame */
+  --shadow-start: 14px; /* how far in from the corners the shadow starts */
 
   --text: 14px;
   --text-small: 13px;

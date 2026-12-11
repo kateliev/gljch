@@ -1,4 +1,4 @@
-// Turn on Screen overwrite (F2), then run.
+// Needs Screen overwrite on (it starts on; F2 switches it).
 const me = source()
 for (let i = 0; i < 300; i++) {
   color(rnd(360))

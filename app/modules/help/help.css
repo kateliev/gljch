@@ -1,27 +1,56 @@
+/* Chapter tabs on a page, like the code window's. The page is drawn only where
+   it cuts into the screen: the line on its left, and the one its tabs stand on.
+   --help-w comes from resize.js. */
+
 .help {
-  --help-width: min(560px, 100vw);
   position: fixed;
   inset: 0 0 0 auto;
   z-index: var(--z-help);
-  width: var(--help-width);
+  width: min(var(--help-w, 560px), 100vw);
   display: flex;
   flex-direction: column;
-  border-left: var(--border);
+  padding: 16px 0 0;
   background: var(--paper);
 }
 
-/* Where there is room, the code stays beside the help. */
+/* Where there is room, the code stays beside the help, as long as it keeps some. */
 @media (min-width: 1100px) {
-  body.is-help-open .stage { --help-room: 560px; }
+  body.is-help-open .stage { --help-room: min(var(--help-w, 560px), 100vw - 520px); }
 }
 
-.help__tabs { display: flex; border-bottom: var(--border); }
-.help__tabs .button { border-width: 0 var(--line) 0 0; min-height: 48px; }
-.help__tabs .button:active { translate: none; }
-.help__tabs .button:focus-visible { outline-offset: -6px; }
-.help__tabs .help__close { margin-left: auto; border-width: 0 0 0 var(--line); width: 48px; }
+.help__grip {
+  position: absolute;
+  z-index: 2; /* over the page, which starts at the same edge */
+  inset: 0 auto 0 -4px;
+  width: 12px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.help__grip::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 4px; /* on the page's line */
+  width: var(--line);
+  background: var(--dim);
+  opacity: 0;
+}
+.help__grip:is(:hover, :focus-visible, .is-dragging)::after { opacity: 1; }
+.help__grip:focus-visible { outline: 0; }
 
-.help__pages { flex: 1; overflow: auto; padding: 8px 24px 64px; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
+.help__tabs { z-index: 1; margin-bottom: calc(-1 * var(--line)); }
+.help__tabs::before, .help__tabs::after { content: none; }
+.help__close { margin-left: auto; }
+
+.help__page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border-top: var(--border);
+  border-left: var(--border);
+}
+
+.help__pages { flex: 1; overflow: auto; padding: 8px 24px 48px; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
 .help__pages h2 { margin: 20px 0 8px; font-size: 22px; line-height: 1.25; }
 .help__pages h3 { margin: 28px 0 6px; font-size: var(--text); }
 .help__pages :is(p, li) { max-width: 60ch; }
@@ -41,5 +70,5 @@
 @media (max-width: 520px) {
   .reference { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .reference span { margin-bottom: 10px; }
-  .help__tabs .button { padding: 0 8px; }
+  .help__tabs .ear:not(.ear--square) { padding: 0 10px; }
 }

@@ -1,0 +1,69 @@
+/* Windows and the tabs that stand on them. Sizes of a .shadow block should be
+   whole --step, so that its hatching ends on whole lines. */
+
+/* A hatched shadow off the right and bottom, starting --shadow-start in from
+   the corners, with square ends: a drop shadow. Only those edges are drawn, so the block itself
+   may be see-through. Needs a position other than static. */
+.shadow { box-shadow: 0 0 0 var(--shadow-gap) var(--paper); }
+.shadow::after {
+  --s: var(--shadow);
+  --gap: var(--shadow-gap);
+  --out: calc(-1 * (var(--s) + var(--gap)));
+  content: "";
+  position: absolute;
+  inset: 0 var(--out) var(--out) 0;
+  background: var(--hatch);
+  clip-path: polygon(
+    calc(100% - var(--s)) calc(var(--gap) + var(--shadow-start)),
+    100% calc(var(--gap) + var(--shadow-start)),
+    100% 100%,
+    calc(var(--gap) + var(--shadow-start)) 100%,
+    calc(var(--gap) + var(--shadow-start)) calc(100% - var(--s)),
+    calc(100% - var(--s)) calc(100% - var(--s))
+  );
+  pointer-events: none;
+}
+
+/* A row of tabs on top of a .shadow block. The open one joins the block. */
+.ears { --gap: var(--shadow-gap); position: relative; display: flex; }
+.ears::before { /* the black line, which stops where the block starts */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--gap)) calc(-1 * var(--gap)) var(--line);
+  background: var(--paper);
+}
+.ears::after { /* the block's shadow, carried up along the last tab */
+  --s: var(--shadow);
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--gap) + var(--line));
+  left: calc(100% + var(--gap));
+  width: var(--s);
+  background: var(--hatch);
+  background-position: calc(-1 * var(--gap)) 0;
+  clip-path: polygon(0 calc(var(--gap) + var(--shadow-start)), 100% calc(var(--gap) + var(--shadow-start)), 100% 100%, 0 100%);
+}
+
+.ear {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border: var(--border);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--dim);
+  font: 600 var(--text)/1 var(--font-code);
+  cursor: pointer;
+}
+.ear + .ear { margin-left: calc(-1 * var(--line)); }
+.ear:hover { color: var(--ink); }
+.ear:focus-visible { outline: var(--line) solid var(--ink); outline-offset: -8px; }
+.ear.is-open { border-bottom: 0; padding-bottom: var(--line); color: var(--ink); cursor: default; }
+
+/* A square one, for + and the like */
+.ear--square { width: 44px; justify-content: center; padding: 0; color: var(--ink); }
+.ear--square:hover { background: var(--ink); color: var(--paper); }

@@ -1,4 +1,4 @@
-// Turn on Screen overwrite (F2), then run.
+// Needs Screen overwrite on (it starts on; F2 switches it).
 cls()
 color("#ff3b3b")
 size(32)

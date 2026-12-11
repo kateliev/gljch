@@ -135,6 +135,7 @@ const controls = createControls({
 });
 
 drawIcons();
+overwrite.set(true); // on from the start: the page shows it pressed
 const wasRestored = tabs.restore();
 goOffline({ mayReload: () => !isTouched }).catch((error) => console.warn('offline mode:', error));
 

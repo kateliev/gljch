@@ -15,30 +15,6 @@
   height: var(--h);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 0 0 var(--shadow-gap) var(--paper);
-}
-
-/* The shadow runs off the corners at 45 degrees, as if the window were a solid
-   block, with a black line between the two. It only covers those edges, because
-   the window is see-through. --end makes room for a whole line at both ends. */
-.prompt::after {
-  --s: var(--shadow);
-  --gap: var(--shadow-gap);
-  --end: 3px;
-  --out: calc(-1 * (var(--s) + var(--gap)));
-  content: "";
-  position: absolute;
-  inset: 0 var(--out) var(--out) 0;
-  background: var(--hatch);
-  clip-path: polygon(
-    calc(100% - var(--s)) calc(var(--gap) - var(--end)),
-    100% calc(var(--gap) + var(--s) - var(--end)),
-    100% 100%,
-    calc(var(--gap) + var(--s) - var(--end)) 100%,
-    calc(var(--gap) - var(--end)) calc(100% - var(--s)),
-    calc(100% - var(--s)) calc(100% - var(--s))
-  );
-  pointer-events: none;
 }
 
 .editor {

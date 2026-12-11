@@ -2,26 +2,32 @@
 
 import { $, escapeHtml } from '../../shared/scripts/dom.js';
 import { drawIcons } from '../../shared/icons/icons.js';
+import { addResizing } from './resize.js';
 
 const TABS = [['guide', 'guide'], ['reference', 'reference'], ['examples', 'examples']];
 const COPIED_MS = 1500;
 
 export function createHelp(panel, { guide, reference, examples }, { onLoad }) {
   panel.innerHTML = `
-    <div class="help__tabs" role="tablist">
-      ${TABS.map(([id, label]) => `<button class="button" role="tab" id="tab-${id}" aria-controls="page-${id}" data-tab="${id}">${label}</button>`).join('')}
-      <button class="button button--icon help__close" data-close aria-label="Close help"><i data-icon="close"></i></button>
+    <div class="help__grip" role="separator" aria-orientation="vertical" aria-label="Help width" title="Drag to resize, double-click for the usual width" tabindex="0"></div>
+    <div class="help__tabs ears" role="tablist">
+      ${TABS.map(([id, label]) => `<button class="ear" role="tab" id="tab-${id}" aria-controls="page-${id}" data-tab="${id}">${label}</button>`).join('')}
+      <button class="ear ear--square help__close" data-close title="Close help (F1)" aria-label="Close help"><i data-icon="close"></i></button>
     </div>
-    <div class="help__pages">
-      <section role="tabpanel" id="page-guide" aria-labelledby="tab-guide">${guide}</section>
-      <section role="tabpanel" id="page-reference" aria-labelledby="tab-reference">${referencePage(reference)}</section>
-      <section role="tabpanel" id="page-examples" aria-labelledby="tab-examples">${examplesPage(examples)}</section>
+    <div class="help__page">
+      <div class="help__pages">
+        <section role="tabpanel" id="page-guide" aria-labelledby="tab-guide">${guide}</section>
+        <section role="tabpanel" id="page-reference" aria-labelledby="tab-reference">${referencePage(reference)}</section>
+        <section role="tabpanel" id="page-examples" aria-labelledby="tab-examples">${examplesPage(examples)}</section>
+      </div>
     </div>`;
   drawIcons(panel);
+  addResizing($('.help__grip', panel));
 
   function showTab(id) {
     for (const [tab] of TABS) {
       $(`#tab-${tab}`, panel).setAttribute('aria-selected', tab === id);
+      $(`#tab-${tab}`, panel).classList.toggle('is-open', tab === id);
       $(`#page-${tab}`, panel).hidden = tab !== id;
     }
     $('.help__pages', panel).scrollTop = 0;
