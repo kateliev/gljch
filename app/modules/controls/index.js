@@ -1,18 +1,36 @@
 // Buttons, keys and the status line. Every key has a button, for phones.
 
 import { $ } from '../../shared/scripts/dom.js';
-import { setIcon } from '../../shared/icons/icons.js';
 
 export function createControls(actions) {
   const status = $('#status');
-  const mode = $('#mode');
+  const overwrite = $('#overwrite');
+  const title = $('#title');
 
   $('#run').onclick = actions.run;
   $('#stop').onclick = actions.stop;
-  $('#mode').onclick = actions.toggleWild;
+  $('#save').onclick = save;
+  $('#load').onclick = actions.load;
+  overwrite.onclick = actions.toggleOverwrite;
   $('#show-code').onclick = actions.toggleCode;
   $('#open-help').onclick = actions.toggleHelp;
   $('#fullscreen').onclick = toggleFullscreen;
+
+  // The name is as wide as its letters, which are all the same width.
+  const fitTitle = () => { title.style.width = `${Math.max(title.value.length, 4) + 0.5}ch`; };
+  title.oninput = fitTitle;
+  title.onchange = () => setTitle(actions.rename(title.value));
+  title.onkeydown = (event) => {
+    if (event.key !== 'Enter' || event.ctrlKey || event.metaKey) return;
+    event.preventDefault(); // or the code gets the new line
+    title.blur();
+    actions.focusCode();
+  };
+
+  function save() {
+    title.blur(); // a name still being typed counts
+    actions.save();
+  }
 
   addEventListener('keydown', (event) => {
     const ctrl = event.ctrlKey || event.metaKey;
@@ -20,9 +38,11 @@ export function createControls(actions) {
     if (ctrl && event.key === 'Enter') action = actions.run;
     else if (event.key === 'Escape') action = actions.stop;
     else if (event.key === 'F1') action = actions.toggleHelp;
-    else if (event.key === 'F2') action = actions.toggleWild;
+    else if (event.key === 'F2') action = actions.toggleOverwrite;
     // .code, not .key: with a Bulgarian layout the same key types Х.
     else if (ctrl && event.shiftKey && event.code === 'KeyH') action = actions.toggleCode;
+    else if (ctrl && !event.shiftKey && event.code === 'KeyS') action = save;
+    else if (ctrl && !event.shiftKey && event.code === 'KeyO') action = actions.load;
     if (!action) return;
     event.preventDefault();
     if (!event.repeat) action();
@@ -58,12 +78,15 @@ export function createControls(actions) {
     status.dataset.kind = kind;
   }
 
-  function setWild(on) {
-    mode.classList.toggle('is-wild', on);
-    mode.setAttribute('aria-pressed', on);
-    setIcon($('[data-icon]', mode), on ? 'wild' : 'safe');
-    $('.button__label', mode).textContent = on ? 'wild' : 'safe';
+  function setTitle(fileName) {
+    title.value = fileName;
+    fitTitle();
   }
 
-  return { setStatus, setWild };
+  function setOverwrite(on) {
+    overwrite.classList.toggle('is-on', on);
+    overwrite.setAttribute('aria-pressed', on);
+  }
+
+  return { setStatus, setTitle, setOverwrite };
 }

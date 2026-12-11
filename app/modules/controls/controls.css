@@ -1,9 +1,10 @@
-/* Bottom edge of the prompt. It sits above the picture, and Wild effects leave
+/* Bottom edge of the prompt. It sits above the picture, and Screen overwrite leaves
    it alone, so Stop can always be reached. */
 
 .bar {
   position: relative;
   z-index: var(--z-controls);
+  container-type: inline-size;
   flex: none;
   display: flex;
   align-items: stretch;
@@ -30,9 +31,9 @@
 .status[data-kind="running"] { color: var(--ink); }
 .status[data-kind="error"] { color: var(--error); }
 
-#mode.is-wild { background: var(--hatch); padding: 0 6px; }
-#mode .mode__label { display: inline-flex; align-items: center; gap: 6px; }
-#mode.is-wild .mode__label { padding: 6px; background: var(--paper); color: var(--ink); }
+#overwrite.is-on { background: var(--hatch); padding: 0 6px; }
+#overwrite .overwrite__label { display: inline-flex; align-items: center; gap: 6px; }
+#overwrite.is-on .overwrite__label { padding: 6px; background: var(--paper); color: var(--ink); }
 
 /* Corners of the screen */
 
@@ -55,7 +56,8 @@
   line-height: calc(var(--hit) - 2 * var(--line));
 }
 
-@media (max-width: 520px) {
+/* Where the window is narrow, the icons do. */
+@container (max-width: 760px) {
   .bar .button__label { display: none; }
   .bar .button { padding: 0 10px; }
 }

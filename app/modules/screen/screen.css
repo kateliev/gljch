@@ -7,9 +7,9 @@
   height: 100vh;
 }
 
-/* Wild: the picture moves on top of the code. Black is see-through. */
-body.is-wild-run #screen {
-  z-index: var(--z-wild);
+/* Screen overwrite: the picture moves on top of the code. Black is see-through. */
+body.is-overwriting #screen {
+  z-index: var(--z-overwrite);
   mix-blend-mode: screen;
   pointer-events: none;
 }

@@ -1,9 +1,10 @@
-// What a program may do to the editor's looks in Wild mode. It is all CSS on
-// one element, and the code text is never touched, so restore() always works.
+// Screen overwrite: while a program runs, its picture covers the code and it may
+// wreck how the editor looks. It is all CSS, and the code text is never touched,
+// so restore() always works. Off, a program cannot do either.
 
 import { $ } from '../../shared/scripts/dom.js';
 
-export function createWild({ editor, crash, onCrashTap }) {
+export function createOverwrite({ editor, crash, onCrashTap }) {
   let isOn = false;
   const timers = new Map();
 
@@ -30,7 +31,7 @@ export function createWild({ editor, crash, onCrashTap }) {
   }
 
   function start() {
-    if (isOn) document.body.classList.add('is-wild-run');
+    if (isOn) document.body.classList.add('is-overwriting');
   }
 
   function restore() {
@@ -39,7 +40,7 @@ export function createWild({ editor, crash, onCrashTap }) {
     editor.classList.remove('is-shaking', 'is-glitching');
     editor.style.rotate = editor.style.filter = editor.style.opacity = '';
     crash.hidden = true;
-    document.body.classList.remove('is-wild-run');
+    document.body.classList.remove('is-overwriting');
   }
 
   function set(on) {

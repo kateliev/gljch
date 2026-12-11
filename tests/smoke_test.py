@@ -75,7 +75,7 @@ class Gljch:
             """() => { const e = document.querySelector('#editor');
                 return { rotate: e.style.rotate, filter: e.style.filter, opacity: e.style.opacity,
                   classes: e.className, crash: !document.querySelector('#crash').hidden,
-                  lifted: document.body.classList.contains('is-wild-run') }; }"""
+                  lifted: document.body.classList.contains('is-overwriting') }; }"""
         )
 
 
@@ -242,17 +242,84 @@ async def loading_an_example_can_be_undone(g):
     equal(await g.code(), "my precious program")
 
 
-# --- Safe and Wild ----------------------------------------------------------
+# --- saving and loading -----------------------------------------------------
 
 @test
-async def safe_ignores_editor_effects(g):
+async def save_and_load_round_trip(g):
+    code = 'print("здравей")\n\tcls()\n'
+    await g.page.evaluate("delete window.showSaveFilePicker")  # its dialog cannot be driven from here
+    await g.page.fill("#code", code)
+    async with g.page.expect_download() as download:
+        await g.page.keyboard.press("Control+s")
+    download = await download.value
+    equal(download.suggested_filename, "name.js")
+    saved = pathlib.Path(await download.path())
+    equal(saved.read_bytes().decode("utf-8"), code)
+
+    await g.page.fill("#code", "something else")
+    await load(g, "mine.js", saved.read_bytes())
+    equal(await g.code(), code)
+    equal(await g.page.input_value("#title"), "mine.js")
+    await g.page.focus("#code")
+    await g.page.keyboard.press("Control+z")
+    equal(await g.code(), "something else")
+
+
+@test
+async def a_saved_program_keeps_its_name(g):
+    await g.page.evaluate("delete window.showSaveFilePicker")
+    await load(g, "mine.js", b"cls()")
+    async with g.page.expect_download() as download:
+        await g.page.click("#save")
+    equal((await download.value).suggested_filename, "mine.js")
+
+
+@test
+async def loading_stops_what_is_running(g):
+    await g.run("while (true) {}")
+    await load(g, "mine.js", b"cls()")
+    assert "loaded" in await g.status(), await g.status()
+
+
+async def load(g, name, data):
+    async with g.page.expect_file_chooser() as chooser:
+        await g.page.click("#load")
+    await (await chooser.value).set_files({"name": name, "mimeType": "text/javascript", "buffer": data})
+    await g.page.wait_for_function("name => document.querySelector('#title').value.endsWith(name)", arg=name)
+
+
+# --- the window -------------------------------------------------------------
+
+@test
+async def the_window_is_960_by_600(g):
+    box = await g.page.locator(".prompt").bounding_box()
+    equal((box["width"], box["height"]), (960, 600))
+
+
+@test
+async def the_bar_fits_at_every_width(g):
+    for width in [340, 375, 700, 800, 1100, 1280, 1920]:
+        await g.page.set_viewport_size({"width": width, "height": 800})
+        for _ in range(2):
+            await g.page.wait_for_timeout(50)
+            run = await g.page.locator("#run").bounding_box()
+            box = await g.page.locator(".prompt").bounding_box()
+            assert run["x"] + run["width"] < box["x"] + box["width"], f"{width}: {run} in {box}"
+            if width >= 1100:
+                await g.page.keyboard.press("F1")  # help open takes room too
+
+
+# --- Screen overwrite -------------------------------------------------------
+
+@test
+async def without_overwrite_effects_are_ignored(g):
     await g.run(WRECK)
     equal(await g.editor_style(), CLEAN)
     await g.esc()
 
 
 @test
-async def wild_wrecks_and_esc_restores(g):
+async def overwrite_wrecks_and_esc_restores(g):
     await g.page.fill("#code", WRECK)
     await g.page.keyboard.press("F2")
     await g.page.keyboard.press("Control+Enter")
@@ -266,7 +333,7 @@ async def wild_wrecks_and_esc_restores(g):
 
 @test
 async def tapping_a_crash_ends_it(g):
-    await g.page.click("#mode")
+    await g.page.click("#overwrite")
     await g.run(WRECK)
     await g.page.click("#crash")
     equal(await g.editor_style(), CLEAN)
@@ -274,7 +341,7 @@ async def tapping_a_crash_ends_it(g):
 
 @test
 async def typing_restores_after_the_program_ends(g):
-    await g.page.click("#mode")
+    await g.page.click("#overwrite")
     await g.run("editor.tilt(9)\neditor.invert()")
     assert (await g.editor_style())["lifted"]
     await g.page.focus("#code")

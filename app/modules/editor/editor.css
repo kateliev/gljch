@@ -1,31 +1,105 @@
 /* A block in the middle of the screen, like a prompt: text left, block centred. */
 
-.stage {
-  height: 100vh;
-  height: 100dvh;
-  padding: 72px var(--edge);
-  display: flex; /* not grid: Safari leaves the block behind when it grows */
-  align-items: center;
-  justify-content: center;
-}
 .stage.is-hidden { visibility: hidden; }
 
+/* Sizes are whole hatching steps and positions whole pixels: anything else shows
+   in the shadow. */
 .prompt {
-  width: min(800px, 100%);
-  max-height: 100%;
+  --room: calc(100vw - var(--help-room, 0px));
+  --w: min(var(--window-w), round(down, var(--room) - 2 * var(--edge), var(--step)));
+  --h: min(var(--window-h), round(down, 100dvh - 192px, var(--step)));
+  position: absolute;
+  left: round(down, (var(--room) - var(--w)) / 2, 1px);
+  top: round(down, (100dvh - var(--h)) / 2, 1px);
+  width: var(--w);
+  height: var(--h);
   display: flex;
   flex-direction: column;
-  box-shadow: var(--block);
+  box-shadow: 0 0 0 var(--shadow-gap) var(--paper);
+}
+
+/* The shadow runs off the corners at 45 degrees, as if the window were a solid
+   block, with a black line between the two. It only covers those edges, because
+   the window is see-through. --end makes room for a whole line at both ends. */
+.prompt::after {
+  --s: var(--shadow);
+  --gap: var(--shadow-gap);
+  --end: 3px;
+  --out: calc(-1 * (var(--s) + var(--gap)));
+  content: "";
+  position: absolute;
+  inset: 0 var(--out) var(--out) 0;
+  background: var(--hatch);
+  clip-path: polygon(
+    calc(100% - var(--s)) calc(var(--gap) - var(--end)),
+    100% calc(var(--gap) + var(--s) - var(--end)),
+    100% 100%,
+    calc(var(--gap) + var(--s) - var(--end)) 100%,
+    calc(var(--gap) - var(--end)) calc(100% - var(--s)),
+    calc(100% - var(--s)) calc(100% - var(--s))
+  );
+  pointer-events: none;
 }
 
 .editor {
   position: relative;
   z-index: var(--z-editor);
-  flex: 0 1 auto;
+  flex: 1;
+  min-height: 0;
   display: flex;
-  min-height: min(22em, 40vh);
   border: var(--border);
   background: rgb(0 0 0 / .78);
+}
+
+/* The ear: the program's name, on a tab that opens into the window. */
+.ear {
+  position: absolute;
+  bottom: 100%;
+  left: calc(-1 * var(--line));
+  max-width: 70%;
+  height: 44px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  border: var(--border);
+  border-bottom: 0;
+  background: var(--paper);
+}
+.ear__name {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: 600 16px/28px var(--font-code);
+  text-overflow: ellipsis;
+}
+.ear__name:hover { box-shadow: 0 var(--line) var(--dim); }
+.ear__name:focus { box-shadow: 0 var(--line) var(--ink); }
+
+/* Its black line and shadow, like the window's. They stop where the window starts. */
+.ear::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * (var(--shadow-gap) + var(--line)));
+  bottom: var(--line);
+  background: var(--paper);
+}
+.ear::after {
+  --s: var(--shadow);
+  --gap: var(--shadow-gap);
+  --end: 3px;
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--line));
+  bottom: calc(var(--gap) + var(--line));
+  left: calc(100% + var(--line) + var(--gap));
+  width: var(--s);
+  background: var(--hatch);
+  background-position: calc(-1 * var(--gap)) 0;
+  clip-path: polygon(0 calc(var(--gap) - var(--end)), 100% calc(var(--gap) + var(--s) - var(--end)), 100% 100%, 0 100%);
 }
 
 .editor__code, .editor__input {

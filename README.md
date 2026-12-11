@@ -22,8 +22,9 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 |---|---|
 | Ctrl+Enter | run |
 | Esc | stop, and put the editor back together |
+| Ctrl+S, Ctrl+O | save the program as a file, load one |
 | F1 | help, reference and examples |
-| F2 | Safe / Wild: in Wild, a program may wreck how the editor looks |
+| F2 | Screen overwrite: a program may draw over the code, and wreck how the editor looks |
 | Ctrl+Shift+H | hide or show the code |
 
 ## Run it on your computer
@@ -55,7 +56,7 @@ app/                    the website: everything in here is published, nothing el
   shared/               resources every module uses
     fonts/  icons/  images/  styles/  scripts/
   modules/              one folder for each part of the page, with its own JS and CSS
-    editor/  screen/  runner/  sound/  wild/  controls/  help/  offline/
+    editor/  screen/  runner/  sound/  overwrite/  files/  controls/  help/  offline/
   machine/              the Web Worker that runs programs
     api/                the commands a program can use
   content/              what the user reads: examples, reference, help
@@ -75,7 +76,7 @@ They only talk through messages, so a program can never freeze the page.
 | use our own interface font | put it in `app/shared/fonts/` and edit `fonts.css` there |
 | use our own raster font | put it in `app/shared/fonts/`, edit `raster.js` there, and set its name in `app/machine/state.js` |
 | use our own icons | edit `app/shared/icons/`; everything else asks for icons by meaning (`data-icon="run"`) |
-| change colours, lines or spacing | edit `app/shared/styles/tokens.css` |
+| change colours, lines, the shadow or the window size | edit `app/shared/styles/tokens.css` |
 | add a command | export a function from a file in `app/machine/api/`, and add a record to `app/content/reference/reference.json` |
 | add an example | add a file to `app/content/examples/`, and list it in `index.json` there |
 | add a module | make a folder in `app/modules/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |

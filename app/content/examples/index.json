@@ -8,6 +8,6 @@
   { "file": "beat.js", "title": "Four on the floor", "note": "A beat with a backdrop that changes on every step. Arrays and % (remainder) keep the count." },
   { "file": "plasma.js", "title": "Plasma", "note": "Three sine waves added together and turned into colour. This is what 1990s demos were made of." },
   { "file": "raw-canvas.js", "title": "No DSL: the raw canvas", "note": "ctx is the browser's own Canvas 2D API. Anything on MDN works here, which is how this grows into real web code." },
-  { "file": "vandal.js", "title": "Vandalise the editor (Wild)", "note": "Switch to Wild first (F2). The program sprays its own source over itself and shakes the code." },
-  { "file": "format-c.js", "title": "FORMAT C: (Wild)", "note": "A fake disaster. Nothing real happens, and Esc brings everything back." }
+  { "file": "vandal.js", "title": "Vandalise the editor (Screen overwrite)", "note": "Turn on Screen overwrite first (F2). The program sprays its own source over itself and shakes the code." },
+  { "file": "format-c.js", "title": "FORMAT C: (Screen overwrite)", "note": "A fake disaster. Nothing real happens, and Esc brings everything back." }
 ]

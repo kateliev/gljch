@@ -48,7 +48,7 @@ export function createHelp(panel, { guide, reference, examples }, { onLoad }) {
     if (!button) return;
     const { tab, load, copy: copyId } = button.dataset;
     if (tab) showTab(tab);
-    else if (load) onLoad(examples[load].code);
+    else if (load) onLoad(examples[load]);
     else if (copyId) copy(button, examples[copyId].code);
     else toggle(false);
   });

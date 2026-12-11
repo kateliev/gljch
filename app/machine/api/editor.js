@@ -1,4 +1,4 @@
-// Wild mode: change how the editor looks. The page ignores these in Safe mode.
+// Change how the editor looks. The page ignores these unless Screen overwrite is on.
 
 import { presentSoon } from '../display.js';
 import { postLimited } from '../post.js';

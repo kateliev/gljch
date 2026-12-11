@@ -1,5 +1,5 @@
-.editor.is-shaking { animation: wild-shake .07s linear infinite; }
-@keyframes wild-shake {
+.editor.is-shaking { animation: overwrite-shake .07s linear infinite; }
+@keyframes overwrite-shake {
   0% { translate: 0 0; }
   25% { translate: -8px 4px; }
   50% { translate: 6px -5px; }
@@ -7,15 +7,15 @@
   100% { translate: 5px 5px; }
 }
 
-.editor.is-glitching { animation: wild-glitch .16s steps(2) infinite; }
-@keyframes wild-glitch {
+.editor.is-glitching { animation: overwrite-glitch .16s steps(2) infinite; }
+@keyframes overwrite-glitch {
   0% { transform: skewX(14deg); clip-path: inset(8% 0 45% 0); }
   50% { transform: skewX(-22deg) translateX(24px); clip-path: inset(52% 0 4% 0); }
   100% { transform: none; clip-path: inset(0 0 68% 0); }
 }
 
 .editor.is-shaking.is-glitching {
-  animation: wild-shake .07s linear infinite, wild-glitch .16s steps(2) infinite;
+  animation: overwrite-shake .07s linear infinite, overwrite-glitch .16s steps(2) infinite;
 }
 
 .crash {
@@ -34,6 +34,6 @@
   color: var(--error);
   font: 600 clamp(15px, 2.2vw, 24px)/1.6 var(--font-code);
   white-space: pre-line;
-  animation: wild-blink 1s steps(1) infinite;
+  animation: overwrite-blink 1s steps(1) infinite;
 }
-@keyframes wild-blink { 50% { border-color: transparent; } }
+@keyframes overwrite-blink { 50% { border-color: transparent; } }

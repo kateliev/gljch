@@ -6,14 +6,15 @@
 const ICONS = {
   run: 'play_arrow',
   stop: 'stop',
-  safe: 'shield',
-  wild: 'bolt',
+  overwrite: 'layers',
   code: 'code',
   fullscreen: 'fullscreen',
   help: 'question_mark',
   close: 'close',
   copy: 'content_copy',
   load: 'input',
+  open: 'folder_open',
+  save: 'save',
 };
 
 export function setIcon(element, name) {

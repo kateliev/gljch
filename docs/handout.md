@@ -33,6 +33,8 @@ archive/raster-v0.1.html    first prototype: 320x200, 16-colour palette, 8x8 tex
 
 Both are self-contained and open straight from disk.
 
+Since then, Safe and Wild mode have become one switch, **Screen overwrite**: off is what this document calls Safe, on is Wild.
+
 ## 4. How the current prototype works
 
 **Layers (bottom to top):** a full-window `<canvas id="screen">`, then the editor (`#ed`), the toolbar, the status pill, the help panel and the fake-crash overlay.
@@ -144,6 +146,13 @@ Work in phases. At the end of each phase, show the owner a running build and wai
 - Jam mode: projector, a 5-minute timer, the keyboard passed on; the next person must change the code, not replace it.
 - Later, an optional shared session (several laptops feeding one wall). Ask before adding anything networked.
 - Interface languages: Bulgarian and English. Code and API stay English.
+
+### TODO: a font of our own
+Possible, if the owner wants it. Building the *interface* from box-drawing characters was tried and dropped in December 2026: font glyphs do not land on whole pixels, so every line looked soft. The interface stays drawn with CSS.
+
+- **Box characters for programs.** Press Start 2P has none, so `print("╔══╗")` falls back to a system font. Draw them on its 8 x 8 grid, so that they stay sharp at multiples of 8. Start from Adobe's recipes (<https://github.com/adobe-type-tools/box-drawing>, MIT) and the owner's FontLab version of the generator.
+- **Interface icons**, to replace Google's in `app/shared/icons/`. Needed now: run, stop, load, save, screen overwrite, hide code, full screen, help, close, copy. The owner's TypeRig Icons has most of them to start from.
+- **How:** Claude drafts in Python and writes a VFJ; the owner polishes it in FontLab, which becomes the master, and exports the WOFF2.
 
 ## 9. Ask the owner; do not decide alone
 - Any change to the non-negotiables in section 2.

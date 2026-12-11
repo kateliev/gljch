@@ -12,7 +12,7 @@
 
 /* Where there is room, the code stays beside the help. */
 @media (min-width: 1100px) {
-  body.is-help-open .stage { padding-right: calc(560px + var(--edge)); }
+  body.is-help-open .stage { --help-room: 560px; }
 }
 
 .help__tabs { display: flex; border-bottom: var(--border); }

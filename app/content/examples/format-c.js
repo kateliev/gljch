@@ -1,4 +1,4 @@
-// Press F2 for Wild, then run.
+// Turn on Screen overwrite (F2), then run.
 cls()
 color("#ff3b3b")
 size(32)

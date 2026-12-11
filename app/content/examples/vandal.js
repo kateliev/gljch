@@ -1,4 +1,4 @@
-// Press F2 for Wild, then run.
+// Turn on Screen overwrite (F2), then run.
 const me = source()
 for (let i = 0; i < 300; i++) {
   color(rnd(360))

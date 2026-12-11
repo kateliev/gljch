@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="modules/screen/screen.css">
   <link rel="stylesheet" href="modules/editor/editor.css">
   <link rel="stylesheet" href="modules/controls/controls.css">
-  <link rel="stylesheet" href="modules/wild/wild.css">
+  <link rel="stylesheet" href="modules/overwrite/overwrite.css">
   <link rel="stylesheet" href="modules/help/help.css">
 
   <script type="module" src="main.js"></script>
@@ -37,14 +37,17 @@
   <main class="stage" id="stage">
     <div class="prompt">
       <div class="editor" id="editor">
+        <div class="ear"><input class="ear__name" id="title" value="my-program.js" maxlength="60" spellcheck="false" autocomplete="off" aria-label="Program name" title="Click to rename"></div>
         <pre class="editor__code" aria-hidden="true"></pre>
         <textarea class="editor__input" id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Code"></textarea>
       </div>
       <div class="bar">
-        <button class="button" id="mode" title="Safe or Wild (F2)" aria-pressed="false"><span class="mode__label"><i data-icon="safe"></i><span class="button__label">safe</span></span></button>
+        <button class="button" id="overwrite" title="Screen overwrite (F2)" aria-label="Screen overwrite" aria-pressed="false"><span class="overwrite__label"><i data-icon="overwrite"></i><span class="button__label">screen overwrite</span></span></button>
         <div class="status" id="status" role="status">ready</div>
-        <button class="button" id="stop" title="Stop (Esc)"><i data-icon="stop"></i><span class="button__label">stop</span></button>
-        <button class="button button--solid" id="run" title="Run (Ctrl+Enter)"><i data-icon="run"></i><span class="button__label">run</span></button>
+        <button class="button" id="load" title="Load a program (Ctrl+O)" aria-label="Load a program"><i data-icon="open"></i><span class="button__label">load</span></button>
+        <button class="button" id="save" title="Save this program (Ctrl+S)" aria-label="Save this program"><i data-icon="save"></i><span class="button__label">save</span></button>
+        <button class="button" id="stop" title="Stop (Esc)" aria-label="Stop"><i data-icon="stop"></i><span class="button__label">stop</span></button>
+        <button class="button button--solid" id="run" title="Run (Ctrl+Enter)" aria-label="Run"><i data-icon="run"></i><span class="button__label">run</span></button>
       </div>
     </div>
   </main>
