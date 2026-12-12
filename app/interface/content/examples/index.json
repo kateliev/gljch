@@ -10,6 +10,7 @@
   { "file": "motion-spray.js", "title": "Motion spray", "note": "Paint with your whole body. motionAt() says how much moves at a spot, motionCenter() where the middle of it is." },
   { "file": "slit-scan.js", "title": "Slit-scan", "note": "Only one column of the camera at a time, side by side, so the picture shows many moments at once." },
   { "file": "swirl.js", "title": "Swirl", "note": "Twist your face around your finger. Every pixel asks: where do I come from?" },
+  { "file": "wall.js", "title": "Spray the real wall", "note": "For a phone. The camera is the wall, your finger is the can, and record(10) makes a clip to show around." },
   { "file": "clap.js", "title": "Clap bursts", "note": "The program listens. beat() is true once for every clap or drum, and mic() says how loud it is." },
   { "file": "pour.js", "title": "Pour", "note": "Sand that runs downhill when you tilt the phone. gravity points down, whichever way you hold it." },
   { "file": "shake.js", "title": "Shake to clear", "note": "shaken() is true once for every shake. On a computer, use the shake button of the pretend phone." },

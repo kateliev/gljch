@@ -1418,6 +1418,77 @@ async def keys_work(g):
     assert await g.page.is_visible(CODE)
 
 
+# --- pictures and clips to keep ---------------------------------------------
+
+@test
+async def snap_offers_a_picture(g):
+    await g.run('cls("red")\ncolor("blue")\nrect(0, 0, 20, 20)\nsnap()\ncls("lime")\nwhile (true) frame()')
+    await g.page.wait_for_selector(".offer__preview img")
+    download = await captured(g, lambda: g.page.click("#offer [data-save]"))
+    equal(download.suggested_filename, "name.png")
+    picture = base64.b64encode(pathlib.Path(await download.path()).read_bytes()).decode()
+    equal(await g.page.evaluate("""async (data) => { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+        const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d'); ctx.drawImage(image, 0, 0);
+        return [image.width, image.height, ...ctx.getImageData(5, 5, 1, 1).data, ...ctx.getImageData(50, 50, 1, 1).data]; }""", picture),
+        [1280, 800, 0, 0, 255, 255, 255, 0, 0, 255])
+    assert not await g.page.is_visible(".offer__file")
+
+
+# What a clip is like inside: its length, size, colour in a corner, and whether it has sound
+LOOK_AT_CLIP = """async () => {
+    const { src } = document.querySelector('.offer__preview video');
+    const bytes = await (await fetch(src)).arrayBuffer();
+    const video = document.createElement('video');
+    video.muted = true;
+    video.src = src;
+    await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = () => reject(new Error('not a video')); });
+    await video.play();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const size = [video.videoWidth, video.videoHeight];
+    const ctx = new OffscreenCanvas(...size).getContext('2d');
+    ctx.drawImage(video, 0, 0);
+    const colour = [...ctx.getImageData(50, 50, 1, 1).data];
+    const audio = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes);
+    return { size, colour, seconds: audio.duration, loud: audio.getChannelData(0).reduce((most, v) => Math.max(most, Math.abs(v)), 0) }; }"""
+
+
+@test
+async def record_offers_a_clip_with_sound(g):
+    await g.run('cls("red")\nframe()\nrecord(2)\nrecord(50)\nwhile (true) { sound(300, 200); cls("red"); frame() }', 1000)
+    assert "recording" in await g.page.inner_text(".offer__recording")
+    await g.page.wait_for_selector(".offer__preview video", timeout=5000)
+    assert not await g.page.is_visible(".offer__recording")
+    assert (await g.status()).startswith("running"), await g.status()
+    clip = await g.page.evaluate(LOOK_AT_CLIP)
+    equal(clip["size"], [1280, 800])
+    assert clip["colour"][0] > 200 and max(clip["colour"][1:3]) < 60, clip
+    assert 1.5 < clip["seconds"] < 3 and clip["loud"] > 0.05, clip
+
+
+@test
+async def stopping_keeps_the_clip_so_far(g):
+    await g.run("record(30)\nwhile (true) { cls(rnd(360)); frame() }", 1500)
+    await g.esc()
+    await g.page.wait_for_selector(".offer__preview video", timeout=3000)
+    download = await captured(g, lambda: g.page.click("#offer [data-save]"))
+    assert re.fullmatch(r"name\.(webm|mp4)", download.suggested_filename), download.suggested_filename
+
+
+@test
+async def sharing_sends_the_file_only_when_asked(g):
+    await g.page.evaluate("""() => { window.shared = [];
+        Object.defineProperty(navigator, 'canShare', { configurable: true, value: ({ files }) => files.length === 1 });
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async ({ files }) => { shared.push(files[0].name, files[0].type); } }); }""")
+    await g.run("for (let i = 0; i < 50; i++) { cls(i); snap(); wait(10) }")
+    await g.ended()
+    await g.page.wait_for_timeout(700)  # the last picture is still on its way
+    equal(await g.page.evaluate("[shared, document.querySelectorAll('.offer__preview > *').length]"), [[], 1])
+    await g.page.click("[data-share]")
+    await g.page.wait_for_timeout(100)
+    equal(await g.page.evaluate("shared"), ["name.png", "image/png"])
+    assert not await g.page.is_visible(".offer__file")
+
+
 # --- on a phone -------------------------------------------------------------
 
 async def fingers(g, count, ms=60, apart=0):

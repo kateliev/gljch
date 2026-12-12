@@ -20,7 +20,8 @@ export function createSensors({ getAudio, onChange }) {
 
   const body = createBody(memory);
   const camera = createCamera(memory);
-  const devices = { camera, mic: createMicrophone(memory, { getAudio }), motion: body };
+  const mic = createMicrophone(memory, { getAudio });
+  const devices = { camera, mic, motion: body };
   const switches = Object.fromEntries(Object.entries(devices).map(([name, { open, close }]) => [name, createSwitch({
     open,
     close,
@@ -116,5 +117,7 @@ export function createSensors({ getAudio, onChange }) {
       setAvailable('motion', true);
     },
     shake: body.shake,
+
+    get micTrack() { return mic.track; },
   };
 }

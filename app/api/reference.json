@@ -64,6 +64,8 @@
   { "name": "beep", "signature": "beep()", "summary": "Beep.", "group": "Sound", "since": "0.1", "verified": false },
   { "name": "sound", "signature": "sound(freq, ms, [wave], [vol])", "summary": "A tone. wave: \"square\", \"sine\", \"sawtooth\", \"triangle\".", "group": "Sound", "since": "0.1", "verified": false },
   { "name": "noise", "signature": "noise(ms, [vol])", "summary": "A burst of noise.", "group": "Sound", "since": "0.1", "verified": false },
+  { "name": "snap", "signature": "snap()", "summary": "Make a picture of the screen. A button appears to save or share it.", "group": "Keep it", "since": "0.2", "verified": false },
+  { "name": "record", "signature": "record(seconds)", "summary": "Record the screen with its sound, up to 60 seconds. The microphone too, if it is on.", "group": "Keep it", "since": "0.2", "verified": false },
   { "name": "W", "signature": "W", "summary": "Screen width in pixels. It changes when the window does.", "group": "Machine", "since": "0.1", "verified": false },
   { "name": "H", "signature": "H", "summary": "Screen height in pixels.", "group": "Machine", "since": "0.1", "verified": false },
   { "name": "resolution", "signature": "resolution(scale)", "summary": "Fewer, bigger pixels: 0.5 is half as many each way, 1 is normal. W and H shrink with it. Faster.", "group": "Machine", "since": "0.2", "verified": false },

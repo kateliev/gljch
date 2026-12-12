@@ -4,12 +4,17 @@ const WAVES = ['square', 'sine', 'sawtooth', 'triangle'];
 
 export function createSound() {
   let audio = null;
+  let output = null; // everything that can be heard goes through here
   const voices = new Set();
 
   // Browsers only allow sound after the user has pressed something.
   function wake() {
     try {
-      audio ??= new AudioContext();
+      if (!audio) {
+        audio = new AudioContext();
+        output = audio.createGain();
+        output.connect(audio.destination);
+      }
       if (audio.state === 'suspended') audio.resume();
     } catch { /* no sound on this machine */ }
     return audio;
@@ -25,7 +30,7 @@ export function createSound() {
     gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
 
     const voice = wave === 'noise' ? noise() : tone(freq, wave);
-    voice.connect(gain).connect(audio.destination);
+    voice.connect(gain).connect(output);
     voice.onended = () => voices.delete(voice);
     voices.add(voice);
     voice.start(start);
@@ -56,5 +61,22 @@ export function createSound() {
     for (const voice of voices) voice.stop();
   }
 
-  return { wake, play, silence };
+  // What can be heard as a track to record, together with the microphone if
+  // there is one. The microphone does not come out of the speakers.
+  function listen(mic) {
+    if (!audio) return null;
+    const ear = audio.createMediaStreamDestination();
+    output.connect(ear);
+    const voice = mic && audio.createMediaStreamSource(new MediaStream([mic]));
+    voice?.connect(ear);
+    return {
+      track: ear.stream.getAudioTracks()[0],
+      stop() {
+        output.disconnect(ear);
+        voice?.disconnect();
+      },
+    };
+  }
+
+  return { wake, play, silence, listen };
 }

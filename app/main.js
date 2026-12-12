@@ -9,6 +9,7 @@ import { capture } from './interface/capture/index.js';
 import { createEditor } from './interface/editor/index.js';
 import { createFiles } from './interface/files/index.js';
 import { createHelp } from './interface/help/index.js';
+import { createRecorder } from './engine/recorder/index.js';
 import { createRunner } from './engine/runner/index.js';
 import { createScreen } from './engine/screen/index.js';
 import { createSensors } from './engine/sensors/index.js';
@@ -16,6 +17,7 @@ import { createSound } from './engine/sound/index.js';
 import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
 import { makeLink, makeShortLink, takeLink } from './interface/link/index.js';
+import { createOffer } from './interface/offer/index.js';
 import { createPhone } from './interface/phone/index.js';
 import { createSend } from './interface/send/index.js';
 import { createSenses } from './interface/senses/index.js';
@@ -23,6 +25,7 @@ import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { goOffline } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
+import { offer as offerTexts } from './interface/content/offer.js';
 import { phone as phoneTexts } from './interface/content/phone.js';
 import { send as sendTexts } from './interface/content/send.js';
 import { permissions } from './interface/content/permissions.js';
@@ -43,6 +46,18 @@ let isTouched = false; // the user has started to do something
 const sound = createSound();
 const sensors = createSensors({ getAudio: () => sound.wake(), onChange: onSense });
 const screen = createScreen($('#screen'), { onResize: sensors.setScreen });
+
+const offer = createOffer($('#offer'), { texts: offerTexts });
+
+const recorder = createRecorder({
+  canvas: $('#screen'),
+  screen,
+  sound,
+  getMic: () => sensors.micTrack,
+  onFile: ({ blob, kind, extension }) => offer.show({ blob, kind, name: `${nameOfPicture()}.${extension}` }),
+  onRecording: offer.showRecording,
+  onProblem: () => setStatus(offerTexts.problem, 'error'),
+});
 
 const editor = createEditor($('#stage'), {
   onInput() {
@@ -71,13 +86,18 @@ const runner = createRunner({
   buffers: sensors.buffers,
   onSound: sound.play,
   onEffect: overwrite.apply,
-  onRequest: sensors.request,
+  onRequest({ name, value }) {
+    if (name === 'snap') recorder.snap();
+    else if (name === 'record') recorder.record(value);
+    else sensors.request({ name, value });
+  },
   onEnd({ reason, kind, message, line, code }) {
     const wasBooting = isBooting;
     const program = running;
     setRunning(null);
     clearTimeout(askingTimer);
     sensors.stop();
+    if (reason !== 'done') recorder.stop(); // a still picture can be recorded, too
     isBooting = false;
     if (reason === 'error') {
       if (!wasBooting) showCode();
@@ -115,6 +135,7 @@ function run({ keepFocus = false } = {}) {
   isTouched = true;
   isBooting = false;
   sound.wake();
+  recorder.stop();
   overwrite.restore();
   overwrite.start();
   setRunning(tabs.current);
@@ -235,8 +256,11 @@ const files = createFiles({
   onProblem: (message) => setStatus(message, 'error'),
 });
 
+// Named after the program that made it
+const nameOfPicture = () => (running ?? tabs.current)?.name.replace(/\.\w+$/, '') ?? 'gljch';
+
 async function captureAll() {
-  const name = `${(running ?? tabs.current)?.name.replace(/\.\w+$/, '') ?? 'gljch'}.png`;
+  const name = `${nameOfPicture()}.png`;
   try {
     download(name, await capture());
     setStatus(`captured ${name}`);

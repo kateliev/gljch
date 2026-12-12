@@ -14,6 +14,7 @@ export * from './camera.js';
 export * from './movement.js';
 export * from './body.js';
 export * from './mic.js';
+export * from './keep.js';
 export * from './program.js';
 export * from './editor.js';
 export * from './ui.js';

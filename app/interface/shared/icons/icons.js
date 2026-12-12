@@ -20,6 +20,7 @@ const ICONS = {
   load: 'input',
   open: 'folder_open',
   save: 'save',
+  share: 'share',
   phone: 'smartphone',
   send: 'qr_code_2',
   shake: 'vibration',
