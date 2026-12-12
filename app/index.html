@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>gljch</title>
   <meta name="description" content="A full-screen live-coding machine. Plain JavaScript, pictures and noise.">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="interface/shared/images/favicon.svg">
+  <link rel="apple-touch-icon" href="interface/shared/images/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +29,7 @@
   <link rel="stylesheet" href="interface/senses/senses.css">
   <link rel="stylesheet" href="interface/simulator/simulator.css">
   <link rel="stylesheet" href="interface/help/help.css">
+  <link rel="stylesheet" href="interface/phone/phone.css">
   <link rel="stylesheet" href="interface/shared/styles/lines.css">
 
   <script type="module" src="main.js"></script>
@@ -69,5 +75,12 @@
   <section class="simulator" id="simulator" aria-label="Pretend phone" hidden></section>
   <aside class="help" id="help" aria-label="Help" hidden></aside>
   <div class="crash" id="crash" hidden><div class="crash__text"></div></div>
+
+  <div class="start" id="start" hidden>
+    <button class="start__button"><span class="start__name"></span><span class="start__label"></span><span class="start__wants"></span><span class="start__hint"></span></button>
+    <button class="start__code"></button>
+  </div>
+  <p class="note" id="note" role="status" hidden></p>
+  <button class="brake" id="brake" hidden><i data-icon="stop"></i></button>
 </body>
 </html>

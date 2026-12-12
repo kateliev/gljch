@@ -2,7 +2,7 @@
 // Their parts do not know about each other; whatever has to happen between two
 // of them happens here.
 
-import { $, device, isTouch } from './interface/shared/scripts/dom.js';
+import { $, device, isPhone, isTouch } from './interface/shared/scripts/dom.js';
 import { drawIcons } from './interface/shared/icons/icons.js';
 import { createControls } from './interface/controls/index.js';
 import { capture } from './interface/capture/index.js';
@@ -16,16 +16,19 @@ import { createSound } from './engine/sound/index.js';
 import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
 import { makeLink, takeLink } from './interface/link/index.js';
+import { createPhone } from './interface/phone/index.js';
 import { createSenses } from './interface/senses/index.js';
 import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { goOffline } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
+import { phone as phoneTexts } from './interface/content/phone.js';
 import { permissions } from './interface/content/permissions.js';
 import { download } from './interface/shared/scripts/download.js';
 import * as api from './api/index.js';
 
 const NARROW = 1100; // below this, help covers the code
+const RUN_HINT = isTouch ? 'press run' : 'ctrl+enter to run';
 const ASKING_MS = 300; // an answer faster than this was not a question
 const RERUN_PAUSE_MS = 100; // at least this long between runs while a number changes
 
@@ -53,9 +56,9 @@ const tabs = createTabs($('#tabs'), {
   onClose(program) {
     isTouched = true;
     if (program === running) stop();
-    controls.setStatus(`closed ${program.name}.`, '', { label: 'bring it back', onClick: bringBack });
+    setStatus(`closed ${program.name}.`, '', { label: 'bring it back', onClick: bringBack });
   },
-  onProblem: (message) => controls.setStatus(message, 'error'),
+  onProblem: (message) => setStatus(message, 'error'),
 });
 
 const overwrite = createOverwrite({ editor: $('#editor'), crash: $('#crash'), onCrashTap: () => stop() });
@@ -75,13 +78,13 @@ const runner = createRunner({
     sensors.stop();
     isBooting = false;
     if (reason === 'error') {
-      editor.show(true);
+      if (!wasBooting) showCode();
       program?.page.markWrong(line, code);
       const where = !program || program === tabs.current ? '' : `${program.name}: `;
       const what = kind === 'syntax' ? 'syntax error' : 'error';
-      controls.setStatus(`${where}${what}${line ? ` on line ${line}` : ''}: ${message}`, 'error');
+      setStatus(`${where}${what}${line ? ` on line ${line}` : ''}: ${message}`, 'error');
     } else if (!wasBooting || reason === 'stopped') {
-      controls.setStatus(reason === 'stopped' ? 'stopped' : 'ready');
+      setStatus(reason === 'stopped' ? 'stopped' : 'ready');
     }
   },
 });
@@ -89,11 +92,24 @@ const runner = createRunner({
 function setRunning(program) {
   running = program;
   tabs.setRunning(program);
+  phone?.setRunning(Boolean(program));
+}
+
+function setStatus(text, kind, button) {
+  controls.setStatus(text, kind, button);
+  if (text !== permissions.running && text !== 'ready') phone?.say(text);
+}
+
+function showCode() {
+  if (phone) phone.showCode();
+  else editor.show(true);
 }
 
 // Runs the tab in front, instead of whatever is running.
 function run({ keepFocus = false } = {}) {
   if (!tabs.current) return; // still starting up
+  // Without shared memory there are no sensors, and wait() would drain the battery.
+  if (phone && !crossOriginIsolated) return showStart();
   isTouched = true;
   isBooting = false;
   sound.wake();
@@ -109,7 +125,8 @@ function run({ keepFocus = false } = {}) {
   if (needs.keys && !keepFocus) document.activeElement?.blur();
   if (needs.motion) simulator?.offer();
   senses.offer({ ...needs, motion: needs.motion && !simulator });
-  return runner.run(code, sensors.start(needs));
+  phone?.showPicture();
+  return runner.run(code, sensors.start(needs).then(() => phone && controls.enterFullscreen()));
 }
 
 // --- camera, microphone and motion
@@ -126,8 +143,8 @@ function onSense(name, now) {
 async function toggleSense(name) {
   const { state, isMuted } = await sensors.toggle(name);
   if (isMuted) return;
-  if (state === 'denied') controls.setStatus(permissions[name].allow[device], 'error');
-  if (state === 'missing') controls.setStatus(permissions[name].missing);
+  if (state === 'denied') setStatus(permissions[name].allow[device], 'error');
+  if (state === 'missing') setStatus(permissions[name].missing);
 }
 
 function showRunning() {
@@ -135,10 +152,10 @@ function showRunning() {
     .filter((name) => sensing[name].state === wanted && !sensing[name].isMuted && !(name === 'motion' && simulator))
     .map((name) => permissions[name].name).join(' and ');
   const denied = named('denied');
-  if (denied) controls.setStatus(permissions.runningWithout(denied), 'running');
-  else controls.setStatus(permissions.running, 'running');
+  if (denied) setStatus(permissions.runningWithout(denied), 'running');
+  else setStatus(permissions.running, 'running');
   clearTimeout(askingTimer);
-  if (named('asking')) askingTimer = setTimeout(() => controls.setStatus(permissions.asking(named('asking')), 'running'), ASKING_MS);
+  if (named('asking')) askingTimer = setTimeout(() => setStatus(permissions.asking(named('asking')), 'running'), ASKING_MS);
 }
 
 // Numbers can change faster than programs start. Each run gets to start before
@@ -164,7 +181,7 @@ function stop() {
   runner.stop();
   sound.silence();
   overwrite.restore();
-  editor.show(true);
+  showCode();
 }
 
 function bringBack() {
@@ -175,10 +192,25 @@ function bringBack() {
 // For news that should not hide that something is running.
 function setRunningStatus(text) {
   if (running) showRunning();
-  else controls.setStatus(text);
+  else setStatus(text);
 }
 
 const senses = createSenses($('#senses'), { texts: permissions, onToggle: toggleSense });
+
+const phone = isPhone ? createPhone({ start: $('#start'), brake: $('#brake'), note: $('#note') }, {
+  texts: phoneTexts,
+  onStart: () => run(),
+  onBrake: () => stop(),
+  onCode: (isVisible) => editor.show(isVisible),
+}) : null;
+
+function showStart() {
+  if (!phone) return;
+  const { name, code } = tabs.current ?? { name: '', code: '' }; // still loading
+  const needs = needsOf(code);
+  const wants = ['camera', 'mic', 'motion'].filter((sense) => needs[sense]).map((sense) => permissions[sense].name);
+  phone.showStart(name.replace(/\.js$/, ''), wants.join(' and '));
+}
 
 // A phone needs no pretend phone.
 const simulator = isTouch ? null : createSimulator($('#simulator'), { onPose: sensors.simulate, onShake: sensors.shake });
@@ -188,22 +220,22 @@ const files = createFiles({
   onLoad(name, code) {
     isTouched = true;
     tabs.openNew({ name, code });
-    setRunningStatus('loaded, ctrl+enter to run');
+    setRunningStatus(`loaded, ${RUN_HINT}`);
   },
   onSave(program, name, code) {
     tabs.setSaved(program, name, code);
-    controls.setStatus(`saved ${name}`);
+    setStatus(`saved ${name}`);
   },
-  onProblem: (message) => controls.setStatus(message, 'error'),
+  onProblem: (message) => setStatus(message, 'error'),
 });
 
 async function captureAll() {
   const name = `${(running ?? tabs.current)?.name.replace(/\.\w+$/, '') ?? 'gljch'}.png`;
   try {
     download(name, await capture());
-    controls.setStatus(`captured ${name}`);
+    setStatus(`captured ${name}`);
   } catch (error) {
-    controls.setStatus(`could not capture: ${error.message}`, 'error');
+    setStatus(`could not capture: ${error.message}`, 'error');
   }
 }
 
@@ -213,10 +245,10 @@ async function copyLink() {
   const link = await makeLink(tabs.current);
   try {
     await navigator.clipboard.writeText(link);
-    controls.setStatus('link copied, send it to somebody');
+    setStatus('link copied, send it to somebody');
   } catch {
     history.replaceState(null, '', link);
-    controls.setStatus('the link is in the address bar, copy it from there');
+    setStatus('the link is in the address bar, copy it from there');
   }
 }
 
@@ -226,10 +258,11 @@ async function openLink() {
     const program = await takeLink();
     if (!program) return false;
     tabs.openNew({ ...program, saved: '' });
-    setRunningStatus('this came in a link, ctrl+enter to run');
+    setRunningStatus(`this came in a link, ${RUN_HINT}`);
+    showStart();
     return true;
   } catch {
-    controls.setStatus('this link is damaged, ask for it again', 'error');
+    setStatus('this link is damaged, ask for it again', 'error');
     return false;
   }
 }
@@ -250,7 +283,7 @@ const controls = createControls({
     overwrite.set(!overwrite.isOn);
     controls.setOverwrite(overwrite.isOn);
   },
-  toggleCode: () => editor.show(!editor.isVisible),
+  toggleCode: () => (phone ? phone.toggleCode() : editor.show(!editor.isVisible)),
   toggleSimulator: () => simulator?.toggle(),
   toggleHelp: () => help?.toggle(),
   capture: captureAll,
@@ -262,7 +295,14 @@ overwrite.set(true); // on from the start: the page shows it pressed
 const wasRestored = tabs.restore();
 const wasLinked = await openLink();
 addEventListener('hashchange', openLink);
-goOffline({ mayReload: () => !isTouched }).catch((error) => console.warn('offline mode:', error));
+showStart();
+const offline = goOffline({ mayReload: () => !isTouched }).catch((error) => console.warn('offline mode:', error));
+
+// The first visit to a phone may have to load twice before anything can run.
+async function getReady() {
+  if (crossOriginIsolated || !(await offline)) phone?.setReady(crossOriginIsolated);
+}
+if (wasRestored || wasLinked) getReady();
 
 let help = null;
 const content = await loadContent();
@@ -271,12 +311,14 @@ help = createHelp($('#help'), { ...content, api }, {
   onLoad(example) {
     isTouched = true;
     tabs.openSample(example);
-    setRunningStatus('loaded, ctrl+enter to run');
+    setRunningStatus(`loaded, ${RUN_HINT}`);
     if (innerWidth < NARROW) help.toggle(false);
   },
 });
 
 if (!wasRestored && !wasLinked) tabs.openSample(content.examples[0]);
+if (phone?.isWaiting) showStart(); // now with a name
+getReady();
 if (!isTouched) {
   isBooting = true;
   runner.run(content.boot);

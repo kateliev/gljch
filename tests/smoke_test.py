@@ -27,6 +27,9 @@ from serve import make_server  # noqa: E402
 EXAMPLES = json.loads((ROOT / "app/interface/content/examples/index.json").read_text("utf-8"))
 SHOTS = ROOT / "tests" / "shots"
 ENGINES = ["chromium", "firefox", "webkit"]
+LAPTOP = {"viewport": {"width": 1280, "height": 800}}
+PHONE = {"viewport": {"width": 390, "height": 844}, "screen": {"width": 390, "height": 844}, "has_touch": True}
+
 # A pretend camera and microphone, and nobody to ask
 LAUNCH = {
     "chromium": {"args": ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]},
@@ -39,17 +42,25 @@ NAME = ".tab.is-open .tab__name"
 
 TESTS = []
 PAGES_TESTS = []
+PHONE_TESTS = []
 
 
 def test(fn):
-    TESTS.append(fn)
+    if fn not in TESTS:
+        TESTS.append(fn)
     return fn
+
+
+def phone_test(fn):
+    """Runs on a small touch screen, held upright."""
+    PHONE_TESTS.append(fn)
+    return test(fn)
 
 
 def pages_test(fn):
     """Runs against a server that behaves like GitHub Pages (no headers)."""
     PAGES_TESTS.append(fn)
-    return fn
+    return test(fn)
 
 
 class Gljch:
@@ -1358,6 +1369,156 @@ async def keys_work(g):
     assert await g.page.is_visible(CODE)
 
 
+# --- on a phone -------------------------------------------------------------
+
+async def fingers(g, count, ms=60, apart=0):
+    """Taps with this many fingers at once."""
+    await g.page.evaluate("""async ([count, ms, apart]) => {
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const send = (type, i) => document.elementFromPoint(100 + i * 60, 400).dispatchEvent(new PointerEvent(type,
+          { pointerId: 50 + i, pointerType: 'touch', isPrimary: i === 0, clientX: 100 + i * 60, clientY: 400, bubbles: true }));
+        for (let i = 0; i < count; i++) { send('pointerdown', i); await wait(apart); }
+        await wait(ms);
+        for (let i = 0; i < count; i++) send('pointerup', i); }""", [count, ms, apart])
+    await g.page.wait_for_timeout(100)
+
+
+async def on_screen(g):
+    return await g.page.evaluate("""() => ['start', 'brake', 'run', 'note'].filter((id) => {
+        const element = document.getElementById(id), { width } = element.getBoundingClientRect();
+        return width && getComputedStyle(element).visibility === 'visible'; })""")
+
+
+async def type_and_play(g, code, ms=600):
+    if "start" in await on_screen(g):
+        await g.page.click(".start__code")
+    await g.run(code, ms)
+
+
+@phone_test
+async def a_phone_starts_with_one_tap(g):
+    equal(await on_screen(g), ["start"])
+    assert "tap to start" in await g.page.inner_text("#start"), await g.page.inner_text("#start")
+    await g.page.click(".start__button")
+    await g.page.wait_for_timeout(500)
+    equal(await on_screen(g), ["brake"])
+    equal(await g.page.evaluate("fullscreens"), 1)
+    equal(await g.page.evaluate("[getComputedStyle(document.querySelector('.top')).display, innerWidth, document.querySelector('#screen').width]"), ["none", 390, 390])
+    await g.page.click("#brake")
+    equal(await on_screen(g), ["run"])
+    equal(await g.status(), "stopped")
+
+
+@phone_test
+async def the_start_screen_says_what_the_program_wants(g):
+    await g.page.click(".start__code")
+    await g.page.fill(CODE, "cam(); beat()")
+    await g.page.reload()
+    await g.page.wait_for_selector(".start.is-ready")
+    text = await g.page.inner_text("#start")
+    assert "the camera and the microphone" in text and "stays on this phone" in text, text
+
+
+@phone_test
+async def the_brake_works_whatever_a_program_does(g):
+    await g.page.evaluate(SPY)
+    for brake in [lambda: g.page.click("#brake"), lambda: fingers(g, 3)]:
+        await type_and_play(g, '''ui.css("--ink", "black"); ui.css("--z-crash", "99999"); ui.fade(0); editor.fade(0); editor.crash("you are lost")
+            while (true) { cam(); cls(rnd(360)); ui.glitch(400) }''', 1200)
+        equal(await live_tracks(g), ["video"])
+        await brake()
+        await g.page.wait_for_timeout(200)
+        equal((await live_tracks(g), await on_screen(g), await g.status()), ([], ["run"], "stopped"))
+        equal(await g.editor_style(), CLEAN)
+
+
+@phone_test
+async def two_fingers_show_the_code_and_hide_it(g):
+    await type_and_play(g, "while (true) frame()")
+    for want in [["run"], ["brake"]]:
+        await fingers(g, 2)
+        equal(await on_screen(g), want)
+    await fingers(g, 2, ms=600)  # holding
+    await fingers(g, 2, apart=200)  # drumming
+    await fingers(g, 1)
+    equal(await on_screen(g), ["brake"])
+    assert (await g.status()).startswith("running"), await g.status()
+
+
+@phone_test
+async def an_error_shows_the_code(g):
+    await type_and_play(g, "cls()\nwait(300)\nfoo()", 1000)
+    equal(await on_screen(g), ["run"])
+    assert "foo" in await g.status(), await g.status()
+
+
+@phone_test
+async def a_no_is_said_over_the_picture(g):
+    await g.page.evaluate(SPY)
+    await g.page.evaluate("window.refuse = ['video']")
+    await type_and_play(g, "while (true) { cam(); frame() }")
+    equal(await on_screen(g), ["brake", "note"])
+    assert "without the camera" in await g.page.inner_text("#note"), await g.page.inner_text("#note")
+
+
+@phone_test
+async def every_finger_is_a_touch(g):
+    if g.engine != "chromium":  # only Chromium can be touched with two fingers from here
+        return
+    session = await g.page.context.new_cdp_session(g.page)
+
+    async def touch(kind, *points):
+        await session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(points)]})
+        await g.page.wait_for_timeout(80)
+    await type_and_play(g, "const seen = []\nwhile (seen.length < 5) { const now = touches.map((t) => [t.id, t.x, t.y].join()).join(' '); if (now !== (seen.at(-1) ?? '')) seen.push(now); wait(5) }\nthrow JSON.stringify([seen, mouse.x])", 400)
+    await touch("touchStart", (100, 200))
+    await touch("touchStart", (100, 200), (300, 500))
+    await touch("touchMove", (120, 220), (300, 500))
+    await touch("touchEnd")
+    await touch("touchStart", (50, 60))
+    await g.page.wait_for_timeout(300)
+    seen, x = json.loads((await g.status()).split(": ", 1)[1])
+    equal([seen[0], seen[1], seen[2], seen[-1], x], ["1,100,200", "1,100,200 2,300,500", "1,120,220 2,300,500", "1,50,60", 50])
+
+
+@phone_test
+async def turning_the_phone_turns_the_screen(g):
+    await type_and_play(g, "const was = orientation\nwhile (orientation === was) frame()\nthrow [was, orientation, W, H]")
+    await g.page.set_viewport_size({"width": 844, "height": 390})
+    await g.page.wait_for_timeout(700)
+    assert (await g.status()).endswith("portrait,landscape,844,390"), await g.status()
+
+
+@phone_test
+async def the_screen_stays_awake_while_a_program_runs(g):
+    await g.page.evaluate("""() => { window.locks = 0;
+        Object.defineProperty(navigator, 'wakeLock', { value: { async request() { locks++; return { async release() { locks--; } }; } } }); }""")
+    await type_and_play(g, "while (true) frame()")
+    equal(await g.page.evaluate("locks"), 1)
+    await g.page.click("#brake")
+    equal(await g.page.evaluate("locks"), 0)
+
+
+@phone_test
+async def everything_fits_on_a_phone(g):
+    await type_and_play(g, "cam(); mic(); tilt.x", 1500)
+    await g.page.click("#brake")
+    for width in [340, 390]:
+        await g.page.set_viewport_size({"width": width, "height": 700})
+        await g.page.wait_for_timeout(50)
+        for box in await g.page.evaluate("[...document.querySelectorAll('.top .button, .bar .button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width).map((b) => [b.left, b.right])"):
+            assert box[0] >= 0 and box[1] <= width, (width, box)
+
+
+@test
+async def it_can_go_on_the_home_screen(g):
+    manifest = await g.page.evaluate("async () => (await fetch(document.querySelector('link[rel=manifest]').href)).json()")
+    equal((manifest["display"], manifest["start_url"]), ("standalone", "./"))
+    for icon in manifest["icons"]:
+        size = await g.page.evaluate("async (src) => { const image = new Image(); image.src = src; await image.decode(); return `${image.width}x${image.height}`; }", icon["src"])
+        equal(size, icon["sizes"])
+
+
 # --- the way GitHub Pages serves it -----------------------------------------
 
 @pages_test
@@ -1378,6 +1539,17 @@ async def pages_becomes_isolated_and_works_offline(g):
     await programs_draw_with_the_raster_font(g)
 
 
+@phone_test
+@pages_test
+async def a_phone_waits_until_programs_can_run(g):
+    await g.page.wait_for_function("crossOriginIsolated", timeout=10000)
+    g.problems.clear()  # as above
+    await g.page.wait_for_selector(".start.is-ready", timeout=10000)
+    await g.page.click(".start__button")
+    await g.page.wait_for_timeout(800)
+    equal(await on_screen(g), ["brake"])
+
+
 # ----------------------------------------------------------------------------
 
 def serve(**options):
@@ -1389,7 +1561,9 @@ def serve(**options):
 async def run_test(browser, engine, fn):
     """Every test has a server and a fresh page of its own, so they cannot meet."""
     server = serve(like_pages=fn in PAGES_TESTS)
-    context = await browser.new_context(viewport={"width": 1280, "height": 800})
+    context = await browser.new_context(**(PHONE | ({"is_mobile": True} if engine != "firefox" else {}) if fn in PHONE_TESTS else LAPTOP))
+    if fn in PHONE_TESTS:  # full screen would be the size of a window that is not there
+        await context.add_init_script("window.fullscreens = 0; Element.prototype.requestFullscreen = async () => { fullscreens++; throw new TypeError('no'); }")
     page = await context.new_page()
     problems = []
     page.on("pageerror", lambda error: problems.append(f"page error: {error}"))
@@ -1436,7 +1610,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     engines = [word for word in args.words if word in ENGINES]
     words = [word for word in args.words if word not in ENGINES]
-    tests = [fn for fn in TESTS + PAGES_TESTS if not words or any(word in fn.__name__ for word in words)]
+    tests = [fn for fn in TESTS if not words or any(word in fn.__name__ for word in words)]
     if not tests:
         parser.error(f"no test has {' or '.join(words)} in its name")
     sys.exit(1 if asyncio.run(main(engines or ["chromium"], tests, max(1, args.jobs))) else 0)

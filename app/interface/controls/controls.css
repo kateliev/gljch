@@ -49,7 +49,8 @@
 
 .top {
   position: fixed;
-  inset: var(--edge) var(--edge) auto;
+  /* clear of a phone's notch */
+  inset: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) auto max(var(--edge), env(safe-area-inset-left));
   z-index: var(--z-controls);
   display: flex;
   justify-content: space-between;

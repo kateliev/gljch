@@ -37,7 +37,8 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
     const id = ++lastRun;
     const next = spare;
     spare = null;
-    const [worker, { image, width, height }] = await Promise.all([next ?? prepare(), screen.snapshot(), ready]);
+    const [worker] = await Promise.all([next ?? prepare(), ready]);
+    const { image, width, height } = await screen.snapshot(); // now: getting ready can change the size
     spare ??= prepare();
     if (id !== lastRun) { // stopped or run again in the meantime
       worker.terminate();

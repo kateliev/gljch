@@ -1,6 +1,9 @@
 // Everything a child reads about the camera, the microphone and the motion
 // sensors. One line each: they go where the status is.
 
+import { isPhone } from '../shared/scripts/dom.js';
+import { phone } from './phone.js';
+
 export const permissions = {
   camera: {
     name: 'the camera',
@@ -30,7 +33,7 @@ export const permissions = {
     },
   },
   asking: (names) => `the browser asks for ${names}. No is fine too`,
-  running: 'running, esc to stop',
+  running: isPhone ? phone.running : 'running, esc to stop',
   runningWithout: (names) => `running without ${names}`,
   buttons: {
     on: (name) => `Programs can use ${name} now. Press to switch it off`,

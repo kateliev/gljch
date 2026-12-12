@@ -60,6 +60,12 @@
   <li>A computer can't be tilted, so it has a pretend phone, with sliders and a shake button. Or hold <kbd>Shift</kbd> and move the mouse.</li>
 </ul>
 
+<h3>On a phone</h3>
+<ul>
+  <li>The picture has the whole screen. The square in the corner is the <b>brake</b>: it stops the program and shows the code. A tap with <b>three fingers</b> does the same, anywhere.</li>
+  <li>A tap with <b>two fingers</b> shows the code while the program runs, and hides it again.</li>
+</ul>
+
 <h3>Under the hood (for the curious)</h3>
 <p>Your code runs in a <b>Web Worker</b>, a separate thread, so a forever loop can't freeze the page. The worker draws on its own hidden canvas and sends a picture to the screen about 60 times a second. Sounds are passed back to the page to play, and Esc simply kills the worker.</p>
 <p>A program stuck in a loop can't be told anything, so what the mouse and the keys do is written down in <b>shared memory</b>: the page writes, your program looks whenever it wants.</p>

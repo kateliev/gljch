@@ -45,3 +45,6 @@
   --z-help: 20;
   --z-crash: 30;
 }
+
+/* Safari zooms in on anything smaller than 16px that is typed into. */
+@media (pointer: coarse) { :root { --code: 16px; } }

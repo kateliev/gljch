@@ -58,6 +58,14 @@ export function createControls(actions) {
     }
   }
 
+  // Only if nobody minds, and if it is possible: it has to follow a tap.
+  async function enterFullscreen() {
+    if (document.fullscreenElement || !document.fullscreenEnabled) return;
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }
+
+  $('#fullscreen').hidden = !document.fullscreenEnabled;
+
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement) return;
     if (!leaving) actions.stop();
@@ -81,5 +89,5 @@ export function createControls(actions) {
     overwrite.setAttribute('aria-pressed', on);
   }
 
-  return { setStatus, setOverwrite };
+  return { setStatus, setOverwrite, enterFullscreen };
 }
