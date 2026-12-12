@@ -4,6 +4,7 @@
 // on, so the very first visit reloads once.
 
 const RELOADED = 'gljch-reloaded';
+const MAX_RELOADS = 2; // after a forced reload (Ctrl+Shift+R), the first one still goes past the service worker
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 
 // alsoKeep: files that are not loaded with the page, but are needed offline
@@ -15,15 +16,15 @@ export async function goOffline({ mayReload, alsoKeep }) {
   if (isLocal && crossOriginIsolated && !serviceWorker.controller) return false; // development server: no caching
 
   await serviceWorker.register('sw.js');
-  if (crossOriginIsolated || sessionStorage.getItem(RELOADED)) {
+  if (crossOriginIsolated) sessionStorage.removeItem(RELOADED); // it worked: next time it may try again
+  const reloads = Number(sessionStorage.getItem(RELOADED));
+  if (crossOriginIsolated || reloads >= MAX_RELOADS) {
     await Promise.allSettled(alsoKeep.map((url) => fetch(url))); // through the service worker, which keeps them
     return false;
   }
-  if (!serviceWorker.controller) {
-    await new Promise((resolve) => serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
-  }
+  await serviceWorker.ready; // not its taking over this page: one that was here before never does that
   if (!mayReload()) return false;
-  sessionStorage.setItem(RELOADED, '1');
+  sessionStorage.setItem(RELOADED, reloads + 1);
   location.reload();
   return true;
 }

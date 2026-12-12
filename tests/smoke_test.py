@@ -15,6 +15,7 @@ import base64
 import hashlib
 import http.server
 import json
+import os
 import pathlib
 import re
 import sys
@@ -337,7 +338,9 @@ async def a_program_sees_the_mouse(g):
         await g.page.mouse.down()
         await g.page.wait_for_timeout(60)
         await g.page.mouse.up()
-    seen = await watch(g, "const now = `${mouse.x} ${mouse.y} ${mouse.down} ${touches.map((t) => [t.id, t.x, t.y])}`; if (now !== seen.at(-1)) seen.push(now)", act)
+    # Twice the same, because the page can be halfway through writing
+    look = "`${mouse.x} ${mouse.y} ${mouse.down} ${touches.map((t) => [t.id, t.x, t.y])}`"
+    seen = await watch(g, f"const now = {look}; wait(3); if (now === {look} && now !== seen.at(-1)) seen.push(now)", act)
     places = [place for place in seen if place.startswith(("100 ", "1200 "))]
     equal(places, ["100 50 false ", "1200 700 false ", "1200 700 true 1,1200,700", "1200 700 false "])
 
@@ -508,6 +511,15 @@ SPY = """() => {
       return stream; }; }"""
 
 
+async def can_hear(g):
+    """Firefox does not start any sound on a machine without a sound device, like GitHub's."""
+    return await g.page.evaluate("""async () => { const audio = new AudioContext();
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        const isRunning = audio.currentTime > 0;
+        await audio.close();
+        return isRunning; }""")
+
+
 async def live_tracks(g):
     return await g.page.evaluate("tracks.filter((track) => track.readyState === 'live').map((track) => track.kind)")
 
@@ -551,7 +563,8 @@ async def a_program_hears(g):
         while (time() < 3) { loudest = Math.max(loudest, mic()); bands = [...fft()].map((v, i) => Math.max(v, bands[i] ?? 0)); wait(5) }
         throw JSON.stringify([loudest, bands.length, Math.max(...bands), has("mic")])""", 4000)
     loudest, count, most, has = json.loads((await g.status()).split(": ", 1)[1])
-    assert 0.05 < loudest <= 1 and 0.2 < most <= 1, (loudest, most)
+    if await can_hear(g):
+        assert 0.05 < loudest <= 1 and 0.2 < most <= 1, (loudest, most)
     equal((count, has), (32, True))
 
 
@@ -1548,7 +1561,9 @@ async def record_offers_a_clip_with_sound(g):
     clip = await g.page.evaluate(LOOK_AT_CLIP)
     equal(clip["size"], [1280, 800])
     assert clip["colour"][0] > 200 and max(clip["colour"][1:3]) < 60, clip
-    assert 1.5 < clip["seconds"] < 3 and clip["loud"] > 0.05, clip
+    assert 1.5 < clip["seconds"] < 3, clip
+    if await can_hear(g):
+        assert clip["loud"] > 0.05, clip
 
 
 @test
@@ -1776,6 +1791,20 @@ async def a_link_survives_loading_twice(g):
     equal(await g.page.input_value(NAME), "sent.js")
 
 
+@phone_test
+@pages_test
+async def a_phone_recovers_from_loading_past_the_service_worker(g):
+    """Then the service worker is there, but never takes over the page by itself."""
+    await g.until("crossOriginIsolated", timeout=10000)
+    if g.engine != "chromium":  # only Chromium can be told to do this from here
+        return
+    await g.page.wait_for_timeout(1000)
+    session = await g.page.context.new_cdp_session(g.page)
+    await session.send("Page.reload", {"ignoreCache": True})
+    await g.page.wait_for_timeout(500)
+    await can_start_after_loading_twice(g)
+
+
 async def can_start_after_loading_twice(g):
     await g.until("crossOriginIsolated", timeout=10000)
     g.problems.clear()  # as above
@@ -1817,6 +1846,8 @@ async def run_test(browser, engine, fn):
     await context.close()
     await offline()
     print(f"{engine:9} {'FAIL' if problems else 'ok  '} {fn.__name__}", *problems, sep="\n          " if problems else " ", flush=True)
+    if problems and "GITHUB_ACTIONS" in os.environ:  # shows on the page of the run, also to those who may not see its log
+        print(f"::error title={engine} {fn.__name__}::" + " ".join(problems)[:500].replace("%", "%25").replace("\n", " "), flush=True)
     return not problems
 
 
