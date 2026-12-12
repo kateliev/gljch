@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from serve import make_server  # noqa: E402
 
-EXAMPLES = json.loads((ROOT / "app/content/examples/index.json").read_text("utf-8"))
+EXAMPLES = json.loads((ROOT / "app/interface/content/examples/index.json").read_text("utf-8"))
 SHOTS = ROOT / "tests" / "shots"
 ENGINES = ["chromium", "firefox", "webkit"]
 JOBS = 4  # tests at once: as many as GitHub's machines have processors
@@ -118,15 +118,15 @@ async def every_example_runs(g):
 
 @test
 async def every_example_file_is_listed(g):
-    files = {path.name for path in (ROOT / "app/content/examples").glob("*.js")}
+    files = {path.name for path in (ROOT / "app/interface/content/examples").glob("*.js")}
     equal({example["file"] for example in EXAMPLES}, files)
 
 
 @test
 async def reference_and_api_agree(g):
-    records = json.loads((ROOT / "app/content/reference/reference.json").read_text("utf-8"))
+    records = json.loads((ROOT / "app/api/reference.json").read_text("utf-8"))
     api = await g.page.evaluate(
-        """async () => { const api = await import('/machine/api/index.js');
+        """async () => { const api = await import('/api/index.js');
             return Object.entries(api).flatMap(([name, value]) =>
               typeof value === 'function' ? [name] : Object.keys(value).map((key) => `${name}.${key}`)); }"""
     )
@@ -138,23 +138,30 @@ async def reference_and_api_agree(g):
 IMPORT = re.compile(r"""^\s*(?:import|export)\s*(?:[\w\s$*{},]+\bfrom\s*)?['"]([^'"]+)|\bimport\(\s*['"]([^'"]+)""", re.M)
 
 
+LAYERS = {"engine": {"engine"}, "api": {"api", "engine"}, "interface": {"interface/shared", "api", "engine"}}
+
+
 def home(path):
-    """The part of app/ a file belongs to: machine, shared, modules/editor..."""
+    """The part of app/ a file belongs to: engine, api, interface/editor..."""
     parts = path.relative_to(ROOT / "app").parts
-    return "/".join(parts[:2] if parts[0] == "modules" else parts[:1])
+    return "/".join(parts[:2] if parts[0] == "interface" else parts[:1])
+
+
+@test
+async def every_folder_is_a_layer(g):
+    equal({path.name for path in (ROOT / "app").iterdir() if path.is_dir()}, set(LAYERS))
 
 
 @test
 async def imports_go_one_way(g):
     """The rules are in docs/handout.md, section 3."""
     wrong, count = [], 0
-    for folder in ["machine", "shared", "content", "modules"]:
-        for path in (ROOT / "app" / folder).rglob("*.js"):
-            allowed = {home(path)} | ({"shared"} if folder == "modules" else set())
+    for layer, uses in LAYERS.items():
+        for path in (ROOT / "app" / layer).rglob("*.js"):
             for match in IMPORT.finditer(path.read_text("utf-8")):
                 count += 1
                 target = match[1] or match[2]
-                if not target.startswith(".") or home((path.parent / target).resolve()) not in allowed:
+                if not target.startswith(".") or home((path.parent / target).resolve()) not in uses | {home(path)}:
                     wrong.append(f"{path.relative_to(ROOT).as_posix()} imports {target}")
     assert count > 30, f"found only {count} imports"
     equal(wrong, [])

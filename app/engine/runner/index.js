@@ -1,0 +1,122 @@
+// Runs programs, one worker each. A spare worker is always kept ready with the
+// fonts loaded, so pressing Run starts at once.
+
+import { loadRasterFonts } from '../fonts/raster.js';
+import { findLooseBracket } from '../javascript.js';
+
+const FONT_TIMEOUT_MS = 2500;
+const SYNTAX_TIMEOUT_MS = 1000;
+
+const messageOf = (event) => event.message || 'the machine did not start, try again';
+const after = (ms, value) => new Promise((resolve) => setTimeout(resolve, ms, value));
+
+// workerUrl: a script that calls startMachine() with the commands programs get.
+// onEnd({ reason: 'done' | 'stopped' | 'error', kind?, message?, line?, code? })
+export function createRunner({ workerUrl, screen, onSound, onEffect, onEnd }) {
+  const fonts = Promise.race([loadRasterFonts(), after(FONT_TIMEOUT_MS, [])]);
+  let spare = prepare();
+  let current = null;
+  let lastRun = 0;
+
+  async function prepare() {
+    const faces = await fonts;
+    const worker = new Worker(workerUrl, { type: 'module' });
+    worker.onerror = (event) => { // while still spare: remember it for when it is needed
+      event.preventDefault();
+      worker.failure = messageOf(event);
+    };
+    worker.postMessage({ type: 'prepare', fonts: faces });
+    return worker;
+  }
+
+  async function run(code) {
+    stop();
+    const id = ++lastRun;
+    const next = spare;
+    spare = null;
+    const [worker, { image, width, height }] = await Promise.all([next ?? prepare(), screen.snapshot()]);
+    spare ??= prepare();
+    if (id !== lastRun) { // stopped or run again in the meantime
+      worker.terminate();
+      image?.close();
+      return;
+    }
+
+    current = worker;
+    worker.onmessage = ({ data }) => {
+      if (worker !== current) return data.image?.close();
+      if (data.type === 'frame') screen.show(data.image);
+      else if (data.type === 'sound') onSound(data);
+      else if (data.type === 'effect') onEffect(data);
+      else if (data.type === 'done') finish({ reason: 'done' });
+      else if (data.type === 'error') fail(data, code);
+    };
+    worker.onerror = (event) => {
+      event.preventDefault();
+      if (worker === current) finish({ reason: 'error', message: messageOf(event) });
+    };
+    if (worker.failure) return finish({ reason: 'error', message: worker.failure });
+    worker.postMessage({ type: 'run', code, width, height, image }, image ? [image] : []);
+  }
+
+  async function fail({ kind, message, line }, code) {
+    if (kind === 'syntax' && !line) {
+      const id = lastRun;
+      kill();
+      line = await findSyntaxError(code);
+      if (id !== lastRun) return;
+    }
+    if (kind === 'syntax') line = pointAtBracket(line, message, code);
+    finish({ reason: 'error', kind, message, line, code });
+  }
+
+  function finish(result) {
+    kill();
+    onEnd(result);
+  }
+
+  function kill() {
+    current?.terminate();
+    current = null;
+  }
+
+  function stop() {
+    lastRun++;
+    kill();
+  }
+
+  return {
+    run,
+    stop() { stop(); onEnd({ reason: 'stopped' }); },
+  };
+}
+
+// new Function() does not say where a syntax error is, but a script file does:
+// load the code as one, inside a function so that none of it runs.
+async function findSyntaxError(code) {
+  const url = URL.createObjectURL(new Blob([`function _() {\n${code}\n}`], { type: 'text/javascript' }));
+  const worker = new Worker(url);
+  const line = await Promise.race([
+    new Promise((resolve) => {
+      worker.onerror = (event) => {
+        event.preventDefault();
+        resolve(event.lineno - 1);
+      };
+    }),
+    after(SYNTAX_TIMEOUT_MS, null),
+  ]);
+  worker.terminate();
+  URL.revokeObjectURL(url);
+  return line > 0 ? line : null;
+}
+
+// A bracket without its other half is noticed late, often past the end of the
+// code. Then the line to look at is the one with the bracket.
+function pointAtBracket(line, message, code) {
+  const last = code.split('\n').length;
+  const loose = findLooseBracket(code);
+  const isLate = !line || line > last || /^missing [)\]}]/i.test(message);
+  const isAfterStray = /[)\]}]/.test(loose?.text) && loose.line < line; // one too many ends the program early
+  if (loose && (isLate || isAfterStray)) return loose.line;
+  return line && Math.min(line, last);
+}

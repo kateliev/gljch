@@ -57,36 +57,40 @@ Add words to run only the tests with those words in their names:
 ```
 app/                    the website: everything in here is published, nothing else is
   index.html            the page
-  main.js               puts the modules together
+  main.js               puts the three layers together
   sw.js                 service worker: offline use, and headers GitHub Pages cannot send
-  shared/               resources every module uses
-    fonts/  icons/  images/  styles/  scripts/
-  modules/              one folder for each part of the page, with its own JS and CSS
-    editor/  tabs/  screen/  runner/  sound/  overwrite/  files/  controls/  help/  offline/
-  machine/              the Web Worker that runs programs
-    api/                the commands a program can use
-  content/              what the user reads: examples, reference, help
+  engine/               1. runs a program, shows its picture, plays its sound
+    machine/            what runs inside the Web Worker
+    runner/  screen/  sound/  fonts/
+  api/                  2. the commands a program can use, and their reference
+  interface/            3. everything around it
+    editor/  tabs/  files/  controls/  help/  overwrite/  offline/
+    content/            what the user reads: examples and help
+    shared/             fonts, icons, images, styles and scripts for all of these
 archive/                the prototypes
 docs/handout.md         the vision, the rules and the roadmap
 tests/                  browser tests
 tools/                  development server
 ```
 
-Two threads: **`modules/`** runs in the page, **`machine/`** runs in a worker.
-They only talk through messages, so a program can never freeze the page.
+Each layer uses only the ones above it in this list: the API is built on the
+engine, the interface on both, and the engine on nothing. A test checks it.
+
+Programs run in a worker (`api/worker.js` starts it), the rest in the page. They
+only talk through messages, so a program can never freeze the page.
 
 ### How to add or change something
 
 | To | Do this |
 |---|---|
-| use our own interface font | put it in `app/shared/fonts/` and edit `fonts.css` there |
-| use our own raster font | put it in `app/shared/fonts/`, edit `raster.js` there, and set its name in `app/machine/state.js` |
-| use our own icons | edit `app/shared/icons/`; everything else asks for icons by meaning (`data-icon="run"`) |
-| change the colours of the code | edit `app/modules/editor/themes/monokai.css`, or copy it and link the copy in `index.html` |
-| change other colours, lines, the shadow or the window size | edit `app/shared/styles/tokens.css` |
-| add a command | export a function from a file in `app/machine/api/`, and add a record to `app/content/reference/reference.json` |
-| add an example | add a file to `app/content/examples/`, and list it in `index.json` there |
-| add a module | make a folder in `app/modules/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |
+| use our own interface font | put it in `app/interface/shared/fonts/` and edit `fonts.css` there |
+| use our own raster font | put it in `app/engine/fonts/`, edit `raster.js` there, and set its name in `app/engine/machine/state.js` |
+| use our own icons | edit `app/interface/shared/icons/`; everything else asks for icons by meaning (`data-icon="run"`) |
+| change the colours of the code | edit `app/interface/editor/themes/monokai.css`, or copy it and link the copy in `index.html` |
+| change other colours, lines, the shadow or the window size | edit `app/interface/shared/styles/tokens.css` |
+| add a command | export a function from a file in `app/api/`, and add a record to `reference.json` there |
+| add an example | add a file to `app/interface/content/examples/`, and list it in `index.json` there |
+| add a part to the interface | make a folder in `app/interface/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |
 
 The tests fail if a command has no reference record, or if an example breaks.
 
@@ -97,7 +101,7 @@ Pages. This must be switched on once: **Settings → Pages → Source → GitHub
 
 ## License
 
-[MIT](LICENSE) © Vassil Kateliev. The examples in `app/content/examples/` are
+[MIT](LICENSE) © Vassil Kateliev. The examples in `app/interface/content/examples/` are
 public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)): copy
 them, change them, sign them. Whatever you make with gljch is yours.
 

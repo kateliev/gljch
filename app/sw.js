@@ -1,4 +1,4 @@
-// Service worker. See modules/offline/index.js for why it exists.
+// Service worker. See interface/offline/index.js for why it exists.
 //
 // It must stay in this folder: a service worker only controls what is below it.
 

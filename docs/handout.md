@@ -41,14 +41,16 @@ gljch is plain JavaScript with shortcuts. It stays in one repository, in three l
 
 | Layer | What it is | Where |
 |---|---|---|
-| **API** | the shortcuts a program can use: `circle`, `write`, `ui.wiggle` | `app/machine/api/` |
-| **Engine** | what runs a program and puts it on the screen | the rest of `app/machine/`, and `runner`, `screen`, `sound` and `overwrite` in `app/modules/` |
-| **App** | everything around it: editor, tabs, files, help, examples | the rest of `app/` |
+| **Engine** | runs a program, shows its picture, plays its sound | `app/engine/` |
+| **API** | the shortcuts a program can use, such as `circle`, `write` and `ui.wiggle`, with their reference | `app/api/` |
+| **Interface** | everything around it: editor, tabs, files, help, examples, and what `editor.*` and `ui.*` do to the page | `app/interface/` |
+
+Only `index.html`, `main.js` and `sw.js` are outside the layers: they put them together.
 
 Rules, so that it can grow without getting out of hand:
 
-1. **Imports go one way.** `machine/` imports only from itself. `shared/` and `content/` do too. A module imports only from itself and `shared/`, never from another module. Only `main.js` knows them all. A test checks this.
-2. **The engine does not know the app.** It gets what it needs as arguments, and reports back through callbacks (`onEnd`, `onSound`, `onEffect`).
+1. **Imports go one way.** The engine imports only from itself. The API imports from the engine, and the interface from both. Inside the interface, a part imports only from itself and `shared/`, never from another part. Only `main.js` knows them all. A test checks this.
+2. **The engine does not know the other two.** It gets what it needs as arguments, even the commands (`api/worker.js` hands them over), and reports back through callbacks (`onEnd`, `onSound`, `onEffect`).
 3. **Command names are a promise.** Adding a command is safe: a program that already uses the name for a variable of its own still works. Renaming or removing one, or changing what its arguments mean, breaks programs people have saved. Ask the owner first, and keep the old name working.
 4. **Few basic commands.** A command without a prefix is for something most programs need. A family of commands gets a prefix, like `editor.` and `ui.`. Anything big is an optional library (phase 6).
 5. **A shortcut stays a shortcut.** It is a short function over what the browser already has, and the raw way stays open beside it (`ctx`, `ui.css`).
@@ -152,7 +154,7 @@ Built in small steps on the textarea, not all at once on CodeMirror 6.
 - Command suggestions while typing, generated from the reference data (phase 4).
 - Tab completion: the rest of a command name, then its arguments.
 - Full code styling: gljch commands told apart from other functions, so that a misspelled command is visible before the program runs; code inside `${ }` in strings.
-- Editor themes the user can swap. Prepared: a theme is one CSS file in `app/modules/editor/themes/` that sets every `--code-…` colour, and `editor.css` has no colours of its own. Still to do:
+- Editor themes the user can swap. Prepared: a theme is one CSS file in `app/interface/editor/themes/` that sets every `--code-…` colour, and `editor.css` has no colours of its own. Still to do:
   - a list of themes (name and file), and a place to choose one; switching changes only which file is linked;
   - remember the choice in localStorage and link it before the first paint, so that the old colours do not flash;
   - keep every theme in the offline cache, not only the one in use;
@@ -200,15 +202,15 @@ Before suggestions and completion, decide with the owner whether to move to Code
 Possible, if the owner wants it. Building the *interface* from box-drawing characters was tried and dropped in December 2026: font glyphs do not land on whole pixels, so every line looked soft. The interface stays drawn with CSS.
 
 - **Box characters for programs.** Press Start 2P has none, so `print("╔══╗")` falls back to a system font. Draw them on its 8 x 8 grid, so that they stay sharp at multiples of 8. Start from Adobe's recipes (<https://github.com/adobe-type-tools/box-drawing>, MIT) and the owner's FontLab version of the generator.
-- **Interface icons**, to replace Google's in `app/shared/icons/`. Needed now: run, stop, load, save, screen overwrite, hide code, full screen, help, close, copy. The owner's TypeRig Icons has most of them to start from.
+- **Interface icons**, to replace Google's in `app/interface/shared/icons/`. Needed now: run, stop, load, save, screen overwrite, hide code, full screen, help, close, copy. The owner's TypeRig Icons has most of them to start from.
 - **How:** Claude drafts in Python and writes a VFJ; the owner polishes it in FontLab, which becomes the master, and exports the WOFF2.
 
 ### TODO: the engine as a package
 Not now: only when a second site or project needs the engine. Until then, keeping to the layers (section 3) is all the preparation it takes. Then:
 
-- Move the engine and the API into one folder of their own, still in this repository. The app becomes its first user.
-- Publish it as plain ES modules; it still needs no build step.
-- To solve: a browser does not start a worker from another site's address; the raster font comes from Google Fonts; `wait()` really sleeps only on a site that sends the COOP/COEP headers; the `editor.*` and `ui.*` effects need our page, so they must be optional; the runner uses `shared/` for fonts and for finding brackets.
+- Publish `app/engine/` and `app/api/` together, as plain ES modules; there is still no build step. The interface is their first user.
+- Offer the engine without our commands too, for someone who wants their own.
+- To solve: a browser does not start a worker from another site's address; the raster font comes from Google Fonts; `wait()` really sleeps only on a site that sends the COOP/COEP headers; the `editor.*` and `ui.*` effects are carried out by our interface, so another page must bring its own or go without.
 
 ## 9. Ask the owner; do not decide alone
 - Any change to the non-negotiables in section 2, or to the rules for the layers in section 3.

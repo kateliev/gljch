@@ -1,0 +1,8 @@
+#screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-screen, -1);
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}

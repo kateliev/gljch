@@ -1,19 +1,20 @@
-// Puts the modules together. Modules do not know about each other; whatever
-// has to happen between two of them happens here.
+// Puts the layers together: the engine, its commands (api/) and the interface.
+// Their parts do not know about each other; whatever has to happen between two
+// of them happens here.
 
-import { $ } from './shared/scripts/dom.js';
-import { drawIcons } from './shared/icons/icons.js';
-import { createControls } from './modules/controls/index.js';
-import { createEditor } from './modules/editor/index.js';
-import { createFiles } from './modules/files/index.js';
-import { createHelp } from './modules/help/index.js';
-import { createRunner } from './modules/runner/index.js';
-import { createScreen } from './modules/screen/index.js';
-import { createSound } from './modules/sound/index.js';
-import { createOverwrite } from './modules/overwrite/index.js';
-import { createTabs } from './modules/tabs/index.js';
-import { goOffline } from './modules/offline/index.js';
-import { loadContent } from './content/index.js';
+import { $ } from './interface/shared/scripts/dom.js';
+import { drawIcons } from './interface/shared/icons/icons.js';
+import { createControls } from './interface/controls/index.js';
+import { createEditor } from './interface/editor/index.js';
+import { createFiles } from './interface/files/index.js';
+import { createHelp } from './interface/help/index.js';
+import { createRunner } from './engine/runner/index.js';
+import { createScreen } from './engine/screen/index.js';
+import { createSound } from './engine/sound/index.js';
+import { createOverwrite } from './interface/overwrite/index.js';
+import { createTabs } from './interface/tabs/index.js';
+import { goOffline } from './interface/offline/index.js';
+import { loadContent } from './interface/content/index.js';
 
 const NARROW = 1100; // below this, help covers the code
 const RERUN_PAUSE_MS = 100; // at least this long between runs while a number changes
@@ -48,6 +49,7 @@ const tabs = createTabs($('#tabs'), {
 const overwrite = createOverwrite({ editor: $('#editor'), crash: $('#crash'), onCrashTap: () => stop() });
 
 const runner = createRunner({
+  workerUrl: new URL('./api/worker.js', import.meta.url),
   screen,
   onSound: sound.play,
   onEffect: overwrite.apply,

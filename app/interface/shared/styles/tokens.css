@@ -1,0 +1,47 @@
+/* Black, white and one red. The code has colours of its own: editor/themes/.
+   All the other colour on screen belongs to the program. */
+
+:root {
+  color-scheme: dark;
+  --ink: #fff;
+  --paper: #000;
+  --dim: #a0a0a0;
+  --error: #ff4438;
+
+  --line: 2px;
+  --rule: var(--ink); /* lines and shadows, which programs may recolour; text stays --ink */
+  --border: var(--line) solid var(--rule);
+  /* 45 degree lines, 3px wide, one every --step. A whole number of pixels, so
+     that every line comes out the same; sizes that should end on a whole line
+     have to be multiples of it. */
+  --step: 8px;
+  --hatch:
+    linear-gradient(135deg,
+      var(--rule) 9.375%, var(--paper) 0 40.625%,
+      var(--rule) 0 59.375%, var(--paper) 0 90.625%,
+      var(--rule) 0)
+    0 0 / var(--step) var(--step);
+
+  --window-w: 960px;
+  --window-h: 600px;
+  --shadow: 8px;
+  --shadow-gap: 0px; /* a black line between a block and its shadow; negative tucks the shadow under the frame */
+  --shadow-start: 14px; /* how far in from the corners the shadow starts */
+
+  --text: 14px;
+  --text-small: 13px;
+  --code: clamp(14px, 1.1vw, 17px);
+  --code-leading: 1.65;
+
+  --hit: 40px;
+  --edge: 16px;
+
+  /* Stacking order. Screen overwrite moves the screen from the
+     bottom to --z-overwrite. */
+  --z-screen: -1;
+  --z-editor: 1;
+  --z-overwrite: 3;
+  --z-controls: 10;
+  --z-help: 20;
+  --z-crash: 30;
+}
