@@ -20,6 +20,7 @@ The owner is a type designer and Python/JS developer. He builds this for his own
 8. **Not school.** No scores, no grades, no points. Lessons are dares, not tests.
 9. **Raw feel over polish** in content, but a modern dark VJ-style interface. No retro-computer cosplay (the raster prototype was rejected for looking too Commodore).
 10. **Static site.** No backend, no accounts. It must work offline once loaded.
+    It lives at <https://gljch.com/>, on GitHub Pages.
 11. **No documentation or release notes** unless the owner asks for them.
 
 ## 3. Where things are now
@@ -45,7 +46,7 @@ gljch is plain JavaScript with shortcuts. It stays in one repository, in three l
 | **API** | the shortcuts a program can use, such as `circle`, `write` and `ui.wiggle`, with their reference | `app/api/` |
 | **Interface** | everything around it: editor, tabs, files, help, examples, and what `editor.*` and `ui.*` do to the page | `app/interface/` |
 
-Only `index.html`, `main.js` and `sw.js` are outside the layers: they put them together.
+Only `index.html`, `start.js`, `main.js` and `sw.js` are outside the layers: they put them together.
 
 Rules, so that it can grow without getting out of hand:
 
@@ -205,7 +206,11 @@ Before suggestions and completion, decide with the owner whether to move to Code
 ### The phone
 **Done** (December 2026): phones run programs full screen, and programs can use the phone's senses. A program gets there as a QR code with all of it inside.
 
+A phone opens with the code and **runs nothing by itself** (the owner's decision, December 2026: the first version had a "tap to start" screen).
+
 How it works, where it is not obvious:
+- **Loading.** The site is more than a hundred small files, so it must not ask the network for each. The service worker collects whole versions (`sw.js`, `tools/files.py`), and the page always opens from the device. A new version changes places with the old one only when a page loads.
+- **Buttons.** What is about the program is at the code window; what is about the whole screen is at the top. On a small screen the top ones become a strip, and the code window takes everything below it.
 - **Permissions.** `needs.js` reads the program's text and finds what it is going to use. Only that is asked for, inside the tap or click that runs it. After a no, the program runs all the same and gets zeros, silence or black; nobody is asked twice unless they press the sensor's button.
 - **Directions.** Everything is turned to the screen as its user sees it: x right, y down, z into the glass. `tilt` comes from where gravity points, not straight from beta and gamma, which jump when a phone stands upright.
 - **Camera pictures have the shape of the screen.** The rest is cut off. So `image(cam(), 0, 0, W, H)` never stretches a face, and `motionCenter()` is the same place on the screen.

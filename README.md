@@ -16,7 +16,7 @@ while (true) {
 Programs run from top to bottom. `while (true)` never freezes the page, nothing
 is cleaned up unless you call `cls()`, and Esc always stops everything.
 
-**Try it:** <https://kateliev.github.io/gljch/>
+**Try it:** <https://gljch.com/>
 
 | Key | |
 |---|---|
@@ -31,14 +31,22 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 | F2 | Screen overwrite: a running program draws over the code, or under it |
 | Ctrl+Shift+H | hide or show the code |
 
+The buttons at the code window are for the program in it: load, save, copy a link,
+send it to a phone, stop, run. The ones at the top of the screen are for everything:
+hide the code, capture the screen, full screen, help.
+
 ## On a phone
 
-A phone runs the same programs, full screen, and lets them use its camera,
-microphone and motion sensors. The button with the QR code sends a program
-there: point the phone's camera at it. The square in the corner stops the
-program, and so does a tap with three fingers; two fingers show the code.
+A phone opens with the code, like a computer, and runs nothing by itself. **Run**
+gives the program the whole screen, with the phone's camera, microphone and motion
+sensors. The square in the corner stops it, and so does a tap with three fingers;
+two fingers show the code while it runs.
 
-Pictures, sounds and movements never leave the device.
+To bring a program from a computer, press **send** there and point the phone's
+camera at the QR code.
+
+Pictures, sounds and movements never leave the device: programs cannot reach the
+network at all.
 
 Phones only allow sensors over https, so `localhost` on a computer is out of
 their reach. With an Android phone on a USB cable, `adb reverse tcp:8000 tcp:8000`
@@ -71,8 +79,9 @@ Add words to run only the tests with those words in their names:
 ```
 app/                    the website: everything in here is published, nothing else is
   index.html            the page
+  start.js              gets the service worker ready, then loads main.js
   main.js               puts the three layers together
-  sw.js                 service worker: offline use, and headers GitHub Pages cannot send
+  sw.js                 service worker: keeps the site on the device, sends the headers GitHub Pages cannot, and keeps programs off the network
   manifest.webmanifest  for a phone's home screen
   engine/               1. runs a program, shows its picture, plays its sound
     machine/            what runs inside the Web Worker
@@ -87,7 +96,7 @@ app/                    the website: everything in here is published, nothing el
 archive/                the prototypes
 docs/handout.md         the vision, the rules and the roadmap
 tests/                  browser tests
-tools/                  development server
+tools/                  development server, and the list of files for the service worker
 ```
 
 Each layer uses only the ones above it in this list: the API is built on the
@@ -119,7 +128,13 @@ The tests fail if a command has no reference record, or if an example breaks.
 ## Publishing
 
 Every push to `main` is tested and, if the tests pass, published to GitHub
-Pages. This must be switched on once: **Settings → Pages → Source → GitHub Actions**.
+Pages, at <https://gljch.com/>. This must be switched on once: **Settings → Pages →
+Source → GitHub Actions**. **Enforce HTTPS** has to be on too, or phones get no sensors.
+
+Whoever has been there before gets the copy on their own device, at once, and the new
+version with the next load; the status line says when it is there. For this, the
+workflow runs `python tools/files.py`, which lists and packs all the files. There is
+nothing to run by hand.
 
 ## License
 
