@@ -6,6 +6,7 @@ import { findLooseBracket } from '../javascript.js';
 
 const FONT_TIMEOUT_MS = 2500;
 const SYNTAX_TIMEOUT_MS = 1000;
+const START_PAUSES_MS = [0, 100, 300, 1000]; // before each try to start a worker
 
 const messageOf = (event) => event.message || 'the machine did not start, try again';
 const after = (ms, value) => new Promise((resolve) => setTimeout(resolve, ms, value));
@@ -22,13 +23,31 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
 
   async function prepare() {
     const faces = await fonts;
-    const worker = new Worker(workerUrl, { type: 'module' });
-    worker.onerror = (event) => { // while still spare: remember it for when it is needed
-      event.preventDefault();
-      worker.failure = messageOf(event);
-    };
+    let worker;
+    for (const pause of START_PAUSES_MS) {
+      if (pause) await after(pause);
+      worker = await startWorker();
+      if (!worker.failure) break;
+      worker.terminate();
+    }
     worker.postMessage({ type: 'prepare', fonts: faces });
     return worker;
+  }
+
+  // Waits until the machine in it says that it is there, so that the next worker
+  // is made after this one and not at the same time. Of two at once, Safari
+  // fetches the imports of the second past the service worker, and then refuses
+  // them because the headers are missing. If it still happens, prepare() tries again.
+  function startWorker() {
+    return new Promise((resolve) => {
+      const worker = new Worker(workerUrl, { type: 'module' });
+      worker.onmessage = () => resolve(worker);
+      worker.onerror = (event) => { // while still spare: remember it for when it is needed
+        event.preventDefault();
+        worker.failure = messageOf(event);
+        resolve(worker);
+      };
+    });
   }
 
   // ready: a promise to wait for before the program starts

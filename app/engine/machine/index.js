@@ -22,6 +22,7 @@ export function startMachine(commands, values = {}) {
     if (data.type === 'prepare') fontsReady = loadFonts(data.fonts);
     else if (data.type === 'run') run(data);
   };
+  post({ type: 'ready' }); // the runner waits for this
 }
 
 // A program may still use the name for something of its own.

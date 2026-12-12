@@ -1912,6 +1912,22 @@ async def pages_becomes_isolated_and_works_offline(g):
 
 
 @pages_test
+async def every_run_starts_on_pages(g):
+    """Safari refuses the second of two workers that are made at the same time."""
+    await g.until("crossOriginIsolated", timeout=10000)
+    g.problems.clear()  # as above
+    for _ in range(3):
+        await g.page.wait_for_selector("[data-load]", state="attached")
+        await g.page.wait_for_timeout(1500)  # the boot picture has used the first worker
+        await g.run("while (true) frame()")
+        assert (await g.status()).startswith("running"), await g.status()
+        await g.page.evaluate("for (let i = 0; i < 3; i++) document.querySelector('#run').click()")
+        await g.page.wait_for_timeout(1500)
+        assert (await g.status()).startswith("running"), await g.status()
+        await g.page.reload()
+
+
+@pages_test
 async def nothing_can_leave_from_pages_either(g):
     await g.until("crossOriginIsolated", timeout=10000)
     g.problems.clear()  # as above
