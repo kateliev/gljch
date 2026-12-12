@@ -3,7 +3,8 @@
 
 const RESIZE_DELAY_MS = 120;
 
-export function createScreen(canvas) {
+// onResize(width, height) is also called at the start.
+export function createScreen(canvas, { onResize }) {
   const ctx = canvas.getContext('2d');
   let pending = null;
 
@@ -25,6 +26,7 @@ export function createScreen(canvas) {
   // A resize stretches the old picture into the new shape.
   function fit() {
     const { innerWidth: width, innerHeight: height } = window;
+    onResize(width, height);
     if (canvas.width === width && canvas.height === height) return;
     const old = document.createElement('canvas');
     old.width = canvas.width;

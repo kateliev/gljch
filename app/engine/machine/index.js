@@ -4,20 +4,31 @@
 // The machine has no commands of its own: api/worker.js starts it with ours.
 
 import { openDisplay, present } from './display.js';
+import { forgetEvents } from './events.js';
 import { post } from './post.js';
 import { state } from './state.js';
+import { createBuffers, openMemory } from '../sensors/layout.js';
 
 const WRAPPER_LINES = 2; // new Function() puts two lines above the code
 
 let fontsReady = Promise.resolve();
 
-// Every command becomes a global in the program.
-export function startMachine(commands) {
+// Every command becomes a global in the program. `values` is an object of
+// getters: names whose value is worked out anew each time they are read.
+export function startMachine(commands, values = {}) {
   Object.assign(self, commands);
+  for (const [name, { get }] of Object.entries(Object.getOwnPropertyDescriptors(values))) addValue(name, get);
   self.onmessage = ({ data }) => {
     if (data.type === 'prepare') fontsReady = loadFonts(data.fonts);
     else if (data.type === 'run') run(data);
   };
+}
+
+// A program may still use the name for something of its own.
+function addValue(name, get) {
+  const common = { configurable: true, enumerable: true };
+  const set = (value) => Object.defineProperty(self, name, { ...common, value, writable: true });
+  Object.defineProperty(self, name, { ...common, get, set });
 }
 
 async function loadFonts(faces) {
@@ -28,8 +39,11 @@ async function loadFonts(faces) {
   }));
 }
 
-async function run({ code, width, height, image }) {
+async function run({ code, width, height, image, buffers }) {
   await fontsReady;
+  state.memory = openMemory(buffers ?? createBuffers());
+  if (!state.memory.screen[0]) state.memory.screen.set([width, height]);
+  forgetEvents('keyPresses', 'taps');
   try {
     openDisplay(width, height, image);
   } catch (error) {
@@ -37,8 +51,6 @@ async function run({ code, width, height, image }) {
     return;
   }
   state.source = code;
-  self.W = width;
-  self.H = height;
   self.ctx = state.ctx;
 
   let program;

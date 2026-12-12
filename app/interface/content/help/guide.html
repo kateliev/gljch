@@ -42,6 +42,13 @@
   <li><code>blend("add")</code> makes overlapping colours glow, VJ-style. <code>fade(0.1)</code> leaves trails.</li>
 </ul>
 
+<h3>Mouse, keys and fingers</h3>
+<ul>
+  <li><code>mouse.x</code>, <code>mouse.y</code> and <code>mouse.down</code>: just look at them inside your loop.</li>
+  <li><code>held("ArrowUp")</code> is true for as long as the key is down. <code>key()</code> gives every press once.</li>
+  <li>While you are typing in the code, the keys belong to the code. Click beside it to give them to the program.</li>
+</ul>
+
 <h3>Under the hood (for the curious)</h3>
 <p>Your code runs in a <b>Web Worker</b>, a separate thread, so a forever loop can't freeze the page. The worker draws on its own hidden canvas and sends a picture to the screen about 60 times a second. Sounds are passed back to the page to play, and Esc simply kills the worker.</p>
-<p><b>Not yet:</b> keyboard and mouse input inside programs.</p>
+<p>A program stuck in a loop can't be told anything, so what the mouse and the keys do is written down in <b>shared memory</b>: the page writes, your program looks whenever it wants.</p>

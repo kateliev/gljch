@@ -129,9 +129,9 @@ async def reference_and_api_agree(g):
     api = await g.page.evaluate(
         """async () => { const api = await import('/api/index.js');
             return Object.entries(api).flatMap(([name, value]) =>
-              typeof value === 'function' ? [name] : Object.keys(value).map((key) => `${name}.${key}`)); }"""
+              typeof value === 'function' ? [name] : Object.keys(value).map((key) => name === 'values' ? key : `${name}.${key}`)); }"""
     )
-    equal(sorted(record["name"] for record in records), sorted([*api, "W", "H", "ctx"]))
+    equal(sorted(record["name"] for record in records), sorted([*api, "ctx"]))
 
 
 @test
@@ -261,6 +261,121 @@ async def wait_really_waits(g):
 async def programs_draw_with_the_raster_font(g):
     await g.run("throw [...fonts].some((f) => /Press Start 2P/.test(f.family) && f.status === 'loaded')")
     assert (await g.status()).endswith("true"), await g.status()
+
+
+# --- mouse, keys and fingers ------------------------------------------------
+
+# Runs until the program has had time to see what happens meanwhile, then says what it saw.
+WATCH = "const seen = []\nconst end = time() + {seconds}\nwhile (time() < end) {{ {look}; wait(5) }}\nthrow JSON.stringify(seen)"
+
+
+async def watch(g, look, act, seconds=1.2):
+    """look: a statement that puts things in `seen`, over and over, while act() goes on."""
+    await g.run(WATCH.format(look=look, seconds=seconds), 250)
+    await act()
+    await g.page.wait_for_function("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
+    return json.loads((await g.status()).split(": ", 1)[1])
+
+
+@test
+async def writer_and_reader_agree_on_the_memory(g):
+    found = await g.page.evaluate("""async () => {
+        const { createBuffers, openMemory } = await import('/engine/sensors/layout.js');
+        const buffers = createBuffers();
+        const [page, program] = [openMemory(buffers), openMemory(buffers)];
+        let n = 0;
+        for (const slots of Object.values(page)) for (let i = 0; i < Math.min(slots.length, 2000); i++) slots[i] = ++n % 200;
+        n = 0;
+        const wrong = [];
+        for (const [name, slots] of Object.entries(program))
+          for (let i = 0; i < Math.min(slots.length, 2000); i++) if (slots[i] !== ++n % 200) wrong.push(`${name}[${i}]`);
+        return { wrong: wrong.slice(0, 9), n, shared: buffers.values instanceof SharedArrayBuffer }; }""")
+    equal(found["wrong"], [])
+    assert found["n"] > 50 and found["shared"], found
+
+
+@test
+async def a_program_sees_the_mouse(g):
+    async def act():
+        await g.page.mouse.move(100, 50)
+        await g.page.wait_for_timeout(60)
+        await g.page.mouse.move(1200, 700)
+        await g.page.wait_for_timeout(60)
+        await g.page.mouse.down()
+        await g.page.wait_for_timeout(60)
+        await g.page.mouse.up()
+    seen = await watch(g, "const now = `${mouse.x} ${mouse.y} ${mouse.down} ${touches.map((t) => [t.id, t.x, t.y])}`; if (now !== seen.at(-1)) seen.push(now)", act)
+    places = [place for place in seen if place.startswith(("100 ", "1200 "))]
+    equal(places, ["100 50 false ", "1200 700 false ", "1200 700 true 1,1200,700", "1200 700 false "])
+
+
+@test
+async def a_program_gets_every_key_once(g):
+    async def act():
+        await g.page.keyboard.press("a")
+        await g.page.wait_for_timeout(40)
+        await g.page.keyboard.press("ArrowLeft")
+        await g.page.wait_for_timeout(40)
+        await g.page.keyboard.press("Space")
+    code = "const k = key(); if (k) seen.push(k)"
+    equal(await watch(g, code, act), ["a", "ArrowLeft", " "])
+
+
+@test
+async def a_held_key_is_held_until_it_is_let_go(g):
+    async def act():
+        await g.page.keyboard.down("ArrowUp")
+        await g.page.keyboard.down("W")
+        await g.page.wait_for_timeout(100)
+        await g.page.keyboard.up("ArrowUp")
+        await g.page.wait_for_timeout(100)
+        await g.page.keyboard.up("W")
+    seen = await watch(g, "const now = `${held('ArrowUp')} ${held('w')} ${held('x')}`; if (now !== seen.at(-1)) seen.push(now)", act)
+    equal([seen[0], *seen[-3:]], ["false false false", "true true false", "false true false", "false false false"])
+
+
+@test
+async def letters_typed_in_the_code_are_not_for_the_program(g):
+    async def act():
+        await g.page.focus(CODE)
+        await g.page.keyboard.press("End")
+        await g.page.keyboard.type("//x")
+    equal(await watch(g, "const k = key(); if (k) seen.push(k)", act), [])
+
+
+@test
+async def a_tap_comes_once_and_holding_is_no_tap(g):
+    async def act():
+        for pause in [0, 500]:
+            await g.page.mouse.move(40, 400)
+            await g.page.mouse.down()
+            await g.page.wait_for_timeout(pause)
+            await g.page.mouse.up()
+            await g.page.wait_for_timeout(60)
+        await g.page.click("#overwrite")  # that is for the button
+    equal(await watch(g, "if (tapped()) seen.push(1)", act, 1.6), [1])
+
+
+@test
+async def a_program_may_use_our_names_for_itself(g):
+    await g.run("let mouse = 1\nlet key = 2\ntouches = 3\nW = 4\nthrow mouse + key + touches + W")
+    assert (await g.status()).endswith(": 10"), await g.status()
+
+
+@test
+async def the_screen_changes_its_shape_under_a_running_program(g):
+    await g.run('cls("red")\ncolor("blue")\nctx.globalAlpha = 0.5\nwhile (W === 1280) frame()\nthrow [W, H, ctx.globalAlpha, ctx.canvas.width]')
+    await g.page.set_viewport_size({"width": 600, "height": 900})
+    await g.page.wait_for_timeout(600)
+    assert (await g.status()).endswith(": 600,900,0.5,600"), await g.status()
+    equal(await g.pixel(590, 890), [255, 0, 0, 255])
+
+
+@test
+async def resolution_makes_fewer_pixels(g):
+    await g.run('cls("red")\nresolution(0.25)\ncolor("blue")\nrect(0, 0, W / 2, H)\nthrow [W, H]')
+    assert (await g.status()).endswith(": 320,200"), await g.status()
+    equal([await g.pixel(600, 5), await g.pixel(700, 5)], [[0, 0, 255, 255], [255, 0, 0, 255]])
 
 
 # --- the editor -------------------------------------------------------------

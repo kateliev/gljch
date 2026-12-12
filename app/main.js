@@ -11,14 +11,16 @@ import { createFiles } from './interface/files/index.js';
 import { createHelp } from './interface/help/index.js';
 import { createRunner } from './engine/runner/index.js';
 import { createScreen } from './engine/screen/index.js';
+import { createSensors } from './engine/sensors/index.js';
 import { createSound } from './engine/sound/index.js';
+import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
 import { makeLink, takeLink } from './interface/link/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { goOffline } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
 import { download } from './interface/shared/scripts/download.js';
-import * as commands from './api/index.js';
+import * as api from './api/index.js';
 
 const NARROW = 1100; // below this, help covers the code
 const RERUN_PAUSE_MS = 100; // at least this long between runs while a number changes
@@ -28,7 +30,8 @@ let live = null; // the program that was run last, until Esc: it runs again when
 let isBooting = false;
 let isTouched = false; // the user has started to do something
 
-const screen = createScreen($('#screen'));
+const sensors = createSensors();
+const screen = createScreen($('#screen'), { onResize: sensors.setScreen });
 const sound = createSound();
 
 const editor = createEditor($('#stage'), {
@@ -55,12 +58,14 @@ const overwrite = createOverwrite({ editor: $('#editor'), crash: $('#crash'), on
 const runner = createRunner({
   workerUrl: new URL('./api/worker.js', import.meta.url),
   screen,
+  buffers: sensors.buffers,
   onSound: sound.play,
   onEffect: overwrite.apply,
   onEnd({ reason, kind, message, line, code }) {
     const wasBooting = isBooting;
     const program = running;
     setRunning(null);
+    sensors.stop();
     isBooting = false;
     if (reason === 'error') {
       editor.show(true);
@@ -80,7 +85,7 @@ function setRunning(program) {
 }
 
 // Runs the tab in front, instead of whatever is running.
-function run() {
+function run({ keepFocus = false } = {}) {
   if (!tabs.current) return; // still starting up
   isTouched = true;
   isBooting = false;
@@ -91,7 +96,11 @@ function run() {
   live = running;
   running.page.markWrong(null);
   controls.setStatus('running, esc to stop', 'running');
-  return runner.run(running.code);
+  const { code } = running;
+  // Keys go to whatever was clicked last: the code, or the run button.
+  if (needsOf(code).keys && !keepFocus) document.activeElement?.blur();
+  sensors.start();
+  return runner.run(code);
 }
 
 // Numbers can change faster than programs start. Each run gets to start before
@@ -105,7 +114,7 @@ async function rerun() {
   isRerunning = true;
   while (wantsRerun && live && live === tabs.current) {
     wantsRerun = false;
-    await run();
+    await run({ keepFocus: true });
     await new Promise((resolve) => setTimeout(resolve, RERUN_PAUSE_MS));
   }
   isRerunning = false;
@@ -182,7 +191,7 @@ async function openLink() {
 }
 
 const controls = createControls({
-  run,
+  run: () => run(),
   stop,
   save() {
     if (!tabs.current) return; // still starting up
@@ -213,7 +222,7 @@ goOffline({ mayReload: () => !isTouched }).catch((error) => console.warn('offlin
 let help = null;
 const content = await loadContent();
 
-help = createHelp($('#help'), { ...content, commands }, {
+help = createHelp($('#help'), { ...content, api }, {
   onLoad(example) {
     isTouched = true;
     tabs.openSample(example);

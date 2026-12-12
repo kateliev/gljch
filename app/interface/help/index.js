@@ -7,7 +7,7 @@ import { addResizing } from './resize.js';
 const TABS = [['guide', 'guide'], ['reference', 'reference'], ['examples', 'examples']];
 const COPIED_MS = 1500;
 
-export function createHelp(panel, { guide, reference, examples, commands }, { onLoad }) {
+export function createHelp(panel, { guide, reference, examples, api }, { onLoad }) {
   panel.innerHTML = `
     <div class="help__grip" role="separator" aria-orientation="vertical" aria-label="Help width" title="Drag to resize, double-click for the usual width" tabindex="0"></div>
     <div class="help__tabs ears" role="tablist">
@@ -17,7 +17,7 @@ export function createHelp(panel, { guide, reference, examples, commands }, { on
     <div class="help__page">
       <div class="help__pages">
         <section role="tabpanel" id="page-guide" aria-labelledby="tab-guide">${guide}</section>
-        <section role="tabpanel" id="page-reference" aria-labelledby="tab-reference">${referencePage(reference, commands)}</section>
+        <section role="tabpanel" id="page-reference" aria-labelledby="tab-reference">${referencePage(reference, api)}</section>
         <section role="tabpanel" id="page-examples" aria-labelledby="tab-examples">${examplesPage(examples)}</section>
       </div>
     </div>`;
@@ -72,19 +72,23 @@ export function createHelp(panel, { guide, reference, examples, commands }, { on
 
 // The command as it is written in api/, always the real thing. Only the command
 // itself: the helpers it calls are one level too deep.
-function sourceOf(name, commands) {
-  const command = name.split('.').reduce((group, key) => group?.[key], commands);
+function sourceOf(name, api) {
+  const path = name.split('.');
+  const key = path.pop();
+  const group = path.length ? api[path[0]] : api;
+  const { get, value } = Object.getOwnPropertyDescriptor(group, key) ?? Object.getOwnPropertyDescriptor(api.values, key) ?? {};
+  const command = get ?? value;
   return typeof command === 'function' ? String(command) : null;
 }
 
-function referencePage(records, commands) {
+function referencePage(records, api) {
   const groups = new Map();
   for (const record of records) {
     if (!groups.has(record.group)) groups.set(record.group, []);
     groups.get(record.group).push(record);
   }
   const row = ({ name, signature, summary }) => {
-    const source = sourceOf(name, commands);
+    const source = sourceOf(name, api);
     return `<code>${escapeHtml(signature)}</code><span>${escapeHtml(summary)}${source ? ` <button class="peek" data-peek aria-expanded="false" aria-label="Peek inside ${escapeHtml(name)}">peek</button>` : ''}</span>`
       + (source ? `<div class="listing" hidden><pre>${escapeHtml(source)}</pre></div>` : '');
   };

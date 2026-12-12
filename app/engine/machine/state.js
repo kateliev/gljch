@@ -14,5 +14,7 @@ export const state = {
   x: 0,
   y: 0,
   source: '',
+  scale: 1, // how many of its pixels make one of the screen's
+  memory: null, // what the sensors say: sensors/layout.js
   startedAt: 0,
 };

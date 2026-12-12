@@ -11,8 +11,9 @@ const messageOf = (event) => event.message || 'the machine did not start, try ag
 const after = (ms, value) => new Promise((resolve) => setTimeout(resolve, ms, value));
 
 // workerUrl: a script that calls startMachine() with the commands programs get.
+// buffers: the memory it shares with the sensors, or null
 // onEnd({ reason: 'done' | 'stopped' | 'error', kind?, message?, line?, code? })
-export function createRunner({ workerUrl, screen, onSound, onEffect, onEnd }) {
+export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, onEnd }) {
   const fonts = Promise.race([loadRasterFonts(), after(FONT_TIMEOUT_MS, [])]);
   let spare = prepare();
   let current = null;
@@ -56,7 +57,7 @@ export function createRunner({ workerUrl, screen, onSound, onEffect, onEnd }) {
       if (worker === current) finish({ reason: 'error', message: messageOf(event) });
     };
     if (worker.failure) return finish({ reason: 'error', message: worker.failure });
-    worker.postMessage({ type: 'run', code, width, height, image }, image ? [image] : []);
+    worker.postMessage({ type: 'run', code, width, height, image, buffers }, image ? [image] : []);
   }
 
   async function fail({ kind, message, line }, code) {

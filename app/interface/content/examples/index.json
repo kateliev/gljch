@@ -4,6 +4,8 @@
   { "file": "orbit.js", "title": "Orbit", "note": "Twelve lights circling with trails. blend(\"add\") makes overlaps glow; fade() is what leaves the trails." },
   { "file": "maze.js", "title": "10 PRINT maze", "note": "A famous one-line program from 1982, at full screen: each cell gets a random diagonal." },
   { "file": "spray.js", "title": "Spray can", "note": "Your own function: spray() throws 40 dots around a point. Change the radius, the colour, the path." },
+  { "file": "draw.js", "title": "Draw with the mouse", "note": "Hold the button down, or use a finger. mouse.x, mouse.y and mouse.down are always up to date." },
+  { "file": "arrows.js", "title": "Drive a dot", "note": "Steer with the arrow keys. held() asks whether a key is down; key() gives every press once." },
   { "file": "starburst.js", "title": "Starburst with sound", "note": "A for loop draws 120 lines from the centre; each one beeps a little higher." },
   { "file": "beat.js", "title": "Four on the floor", "note": "A beat with a backdrop that changes on every step. Arrays and % (remainder) keep the count." },
   { "file": "plasma.js", "title": "Plasma", "note": "Three sine waves added together and turned into colour. This is what 1990s demos were made of." },

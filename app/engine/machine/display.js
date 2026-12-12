@@ -5,12 +5,19 @@
 
 import { state } from './state.js';
 import { post } from './post.js';
+import { happened, forgetEvents } from './events.js';
 
 const FRAME_MS = 16;   // automatic frames, at most one per this long
 const MIN_GAP_MS = 8;  // frames from wait(), at most one per this long
 const QUIET_MS = 100;  // after a wait(), automatic frames stay off this long
 
 const sleeper = self.crossOriginIsolated ? new Int32Array(new SharedArrayBuffer(4)) : null;
+
+// What a canvas forgets when its size changes
+const SETTINGS = ['fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'lineDashOffset',
+  'globalAlpha', 'globalCompositeOperation', 'font', 'textAlign', 'textBaseline', 'direction', 'filter',
+  'shadowBlur', 'shadowColor', 'shadowOffsetX', 'shadowOffsetY', 'imageSmoothingEnabled', 'imageSmoothingQuality'];
+const SMALLEST_SCALE = 0.02;
 
 let out, outCtx;
 let lastFrame = -Infinity;
@@ -32,6 +39,44 @@ export function openDisplay(width, height, previous) {
     previous.close();
   }
   ctx.lineWidth = 2;
+  forgetEvents('screenChanges');
+}
+
+// The window may change its shape while the program runs: a phone gets turned.
+function followScreen() {
+  if (happened('screenChanges')) fit();
+}
+
+export function setResolution(scale) {
+  state.scale = Math.min(1, Math.max(SMALLEST_SCALE, Number(scale) || 1));
+  fit();
+}
+
+// The old picture is stretched into the new size, and ctx stays as it was.
+function fit() {
+  const { canvas, ctx, memory, scale } = state;
+  const [screenWidth, screenHeight] = memory.screen;
+  const width = Math.max(1, Math.round(screenWidth * scale));
+  const height = Math.max(1, Math.round(screenHeight * scale));
+  if (width === state.W && height === state.H) return;
+
+  outCtx.drawImage(canvas, 0, 0);
+  const settings = SETTINGS.map((name) => [name, ctx[name]]);
+  const dash = ctx.getLineDash();
+  const transform = ctx.getTransform();
+  canvas.width = width;
+  canvas.height = height;
+  ctx.drawImage(out, 0, 0, width, height);
+  ctx.setTransform(transform);
+  ctx.setLineDash(dash);
+  for (const [name, value] of settings) if (value !== undefined) ctx[name] = value;
+
+  out.width = width;
+  out.height = height;
+  state.x *= width / state.W;
+  state.y *= height / state.H;
+  state.W = width;
+  state.H = height;
 }
 
 // Copying to `out` first is needed: transferToImageBitmap() empties its canvas.
@@ -51,7 +96,10 @@ export function presentSoon() {
 // finished; showing half-drawn ones in between would flicker.
 export function autoPresent() {
   const now = performance.now();
-  if (now - lastFrame >= FRAME_MS && now - lastWait >= QUIET_MS) present();
+  if (now - lastFrame >= FRAME_MS && now - lastWait >= QUIET_MS) {
+    present();
+    followScreen();
+  }
 }
 
 export function presentAndWait(ms) {
@@ -63,6 +111,7 @@ export function presentAndWait(ms) {
     present();
   }
   sleep(end - performance.now());
+  followScreen();
   lastWait = performance.now();
 }
 
