@@ -206,13 +206,15 @@ Before suggestions and completion, decide with the owner whether to move to Code
 - Interface languages: Bulgarian and English. Code and API stay English.
 
 ### The phone
-**Done** (December 2026): phones run programs full screen, and programs can use the phone's senses. A program gets there as a QR code with all of it inside.
+**Done** (December 2026): phones run programs, and programs can use the phone's senses. A program gets there as a QR code with all of it inside.
 
 A phone opens with the code and **runs nothing by itself** (the owner's decision, December 2026: the first version had a "tap to start" screen).
 
 How it works, where it is not obvious:
 - **Loading.** The site is more than a hundred small files, so it must not ask the network for each. The service worker collects whole versions (`sw.js`, `tools/files.py`), and the page always opens from the device. A new version changes places with the old one only when a page loads.
-- **Buttons.** What is about the program is at the code window; what is about the whole screen is at the top. On a small screen the top ones become a strip, and the code window takes everything below it.
+- **Buttons.** What is about the program is at the code window; what is about the whole screen is at the top. On a small screen (the owner's layout, December 2026) both are bars with a frame and a hatched shadow, one at the top and one at the bottom. Between them are the tabs, as rectangles, and the code, which has no frame. A button is never narrower than it is high. Paint covers the tabs and the code, never the bars. A phone 360px wide has room for the logo and six buttons, so full screen, the camera and the microphone are behind an options button there (`controls/options.css`); on a big screen the same buttons are in the masthead.
+- **Running hides nothing** (the owner's decision, December 2026). Phones used to hide the code and go to full screen on every Run. Now they work like computers: Screen overwrite decides what is covered, and only the button goes to full screen. While paint is over the code, all fingers belong to the program (`phone.css`).
+- **Turning.** There is no button for it, because phones have one. A program can ask with `orientationLock()`. Browsers allow that only in full screen, so the status line offers it; iPhones never allow it.
 - **Permissions.** `needs.js` reads the program's text and finds what it is going to use. Only that is asked for, inside the tap or click that runs it. After a no, the program runs all the same and gets zeros, silence or black; nobody is asked twice unless they press the sensor's button.
 - **Directions.** Everything is turned to the screen as its user sees it: x right, y down, z into the glass. `tilt` comes from where gravity points, not straight from beta and gamma, which jump when a phone stands upright.
 - **Camera pictures have the shape of the screen.** The rest is cut off. So `image(cam(), 0, 0, W, H)` never stretches a face, and `motionCenter()` is the same place on the screen.
@@ -237,6 +239,13 @@ Not now: only when a second site or project needs the engine. Until then, keepin
 - Publish `app/engine/` and `app/api/` together, as plain ES modules; there is still no build step. The interface is their first user.
 - Offer the engine without our commands too, for someone who wants their own.
 - To solve: a browser does not start a worker from another site's address; the raster font comes from Google Fonts; `wait()` really sleeps only on a site that sends the COOP/COEP headers; the `editor.*` and `ui.*` effects are carried out by our interface, so another page must bring its own or go without.
+
+### TODO: filled buttons that wobble too
+Not now (the owner's decision, December 2026). `ui.color()` recolours the filled buttons, through `--fill`, but `ui.wiggle()`, `ui.glitch()`, `ui.blur()` and `ui.fade()` change only the lines and shadows. A CSS filter changes everything inside its element, and a fill is the background of the same element as its label.
+
+- **How:** draw each fill on a layer of its own behind the label, as `lines.css` does for the lines, and put `--ui-filter` on that layer.
+- **Leave `ui.fade()` out.** The label is black, and so is the page behind the fill: at `ui.fade(0)` the label would be gone.
+- To check: the labels stay readable with strong wiggle, glitch and blur, for the same reason.
 
 ## 9. Ask the owner; do not decide alone
 - Any change to the non-negotiables in section 2, or to the rules for the layers in section 3.

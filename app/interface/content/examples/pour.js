@@ -1,5 +1,6 @@
 // Tilt the phone and the sand runs downhill.
 // On a computer, hold Shift and move the mouse.
+orientationLock() // or the screen turns with the phone
 const s = 12
 const grains = []
 const taken = new Set()

@@ -14,14 +14,20 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.button:hover, .button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.button[aria-selected="true"] { background: var(--fill); color: var(--paper); }
 .button:active { translate: 2px 2px; }
 .button:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
 
 .button--icon { padding: 0; width: var(--hit); }
 
-.button--solid { background: var(--ink); color: var(--paper); }
-.button--solid:hover { background: var(--paper); color: var(--ink); }
+.button--solid { background: var(--fill); color: var(--paper); }
+
+/* A touch screen keeps :hover after the finger is gone, and the button looks pressed. */
+@media (hover: hover) {
+  .button:hover { background: var(--fill); color: var(--paper); }
+  .button--solid:hover { background: var(--paper); color: var(--ink); }
+}
+@media (hover: none) { .button:active { background: var(--dim); color: var(--paper); } }
 
 /* Neighbours share one line. */
 .button-row { display: flex; }

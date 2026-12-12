@@ -18,6 +18,7 @@ import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
 import { makeLink, makeShortLink, takeLink } from './interface/link/index.js';
 import { createOffer } from './interface/offer/index.js';
+import { createOrientation } from './interface/phone/orientation.js';
 import { createPhone } from './interface/phone/index.js';
 import { createSend } from './interface/send/index.js';
 import { createSenses } from './interface/senses/index.js';
@@ -88,6 +89,7 @@ const runner = createRunner({
   onRequest({ name, value }) {
     if (name === 'snap') recorder.snap();
     else if (name === 'record') recorder.record(value);
+    else if (name === 'orientation') orientation.ask(value);
     else sensors.request({ name, value });
   },
   onEnd({ reason, kind, message, line, code }) {
@@ -96,11 +98,12 @@ const runner = createRunner({
     setRunning(null);
     clearTimeout(askingTimer);
     sensors.stop();
+    orientation.letGo();
     if (reason !== 'done') recorder.stop(); // a still picture can be recorded, too
     isBooting = false;
     if (reason === 'error') {
       overwrite.setUnder(true); // or nobody could read it
-      if (!wasBooting) showCode();
+      if (!wasBooting) editor.show(true);
       program?.page.markWrong(line, code);
       const where = !program || program === tabs.current ? '' : `${program.name}: `;
       const what = kind === 'syntax' ? 'syntax error' : 'error';
@@ -120,12 +123,6 @@ function setRunning(program) {
 
 function setStatus(text, kind, button) {
   controls.setStatus(text, kind, button);
-  if (text !== permissions.running && text !== 'ready') phone?.say(text);
-}
-
-function showCode() {
-  if (phone) phone.showCode();
-  else editor.show(true);
 }
 
 // Runs the tab in front, instead of whatever is running.
@@ -137,6 +134,7 @@ function run({ keepFocus = false } = {}) {
   isBooting = false;
   sound.wake();
   recorder.stop();
+  orientation.letGo();
   overwrite.restore();
   overwrite.start();
   setRunning(tabs.current);
@@ -146,11 +144,10 @@ function run({ keepFocus = false } = {}) {
   const { code } = running;
   // Keys go to whatever was clicked last: the code, or the run button.
   const needs = needsOf(code);
-  if (needs.keys && !keepFocus) document.activeElement?.blur();
+  if ((needs.keys || phone) && !keepFocus) document.activeElement?.blur(); // on a phone, the keyboard goes away
   if (needs.motion) simulator?.offer();
-  senses.offer({ ...needs, motion: needs.motion && !simulator });
-  phone?.showPicture();
-  return runner.run(code, sensors.start(needs).then(() => phone && controls.enterFullscreen()));
+  if (phone) help?.toggle(false); // it would hide the picture
+  return runner.run(code, sensors.start(needs));
 }
 
 // --- camera, microphone and motion
@@ -206,7 +203,7 @@ function stop() {
   runner.stop();
   sound.silence();
   overwrite.restore();
-  showCode();
+  editor.show(true);
 }
 
 function bringBack() {
@@ -222,13 +219,21 @@ function setRunningStatus(text) {
 
 const senses = createSenses($('#senses'), { texts: permissions, onToggle: toggleSense });
 
-const phone = isPhone ? createPhone({ note: $('#note') }, {
+const phone = isPhone ? createPhone({
   onBrake: () => stop(),
-  onCode(isVisible) {
-    editor.show(isVisible);
-    overwrite.setUnder(isVisible);
-  },
+  onPeek() { if (running || overwrite.canCover) toggleCode(); },
 }) : null;
+
+// Computers are not turned, so there is nothing to say about it.
+const orientation = createOrientation({
+  onAnswer(answer) {
+    if (!running || !isTouch) return;
+    const { needsFullscreen, goFullscreen, impossible } = phoneTexts.turning;
+    if (answer === 'locked') showRunning();
+    else if (answer === 'impossible') setStatus(impossible, 'running');
+    else setStatus(needsFullscreen, 'running', { label: goFullscreen, onClick: () => controls.toggleFullscreen() });
+  },
+});
 
 const send = createSend($('#send-panel'), { texts: sendTexts, onCopy: copy });
 
@@ -301,7 +306,6 @@ async function openLink() {
 // Where a program can cover the code, this lifts the code out of the paint and
 // lets it sink again. Elsewhere it hides the code and shows it.
 function toggleCode() {
-  if (phone) return phone.toggleCode();
   if (!overwrite.canCover) return editor.show(!editor.isVisible);
   const isSeen = editor.isVisible && overwrite.isUnder;
   editor.show(true);

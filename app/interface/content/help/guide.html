@@ -36,7 +36,7 @@
 <p>It starts on. <b>On:</b> your program paints over everything, like on the one screen of an old computer: the code, the buttons, the window itself. Where it paints nothing, nothing changes. <code>cls()</code> buries it all. Only the top of the screen stays, so you can still capture the mess. <b>Off:</b> the program paints behind the code, and you can read it all the time.</p>
 <p>Buried, and want to see the code? Press <b>&lt;&gt;</b> at the top: the code comes up and the program keeps running. Press it again, and it sinks. <kbd>Esc</kbd> stops the program and brings everything back.</p>
 <h3>Wreck the editor</h3>
-<p>The <code>editor.</code> commands shake, tilt, invert, glitch, fade or "crash" the code window, with Screen overwrite on or off. The <code>ui.</code> commands change the lines and shadows of the whole interface (colour, thickness, blur, wobble, glitches, the hatching), but never its text. A program can never change your actual code text, so Esc always brings it back.</p>
+<p>The <code>editor.</code> commands shake, tilt, invert, glitch, fade or "crash" the code window, with Screen overwrite on or off. The <code>ui.</code> commands change the lines and shadows of the whole interface (colour, thickness, blur, wobble, glitches, the hatching), but never its text. <code>ui.color()</code> recolours the filled buttons too. A program can never change your actual code text, so Esc always brings it back.</p>
 
 <h3>The screen</h3>
 <ul>
@@ -67,8 +67,10 @@
 <ul>
   <li><b>Send</b>, below the code, shows your program as a QR code: point the phone's camera at it. The whole program is inside, and goes through no server.</li>
   <li>Nothing runs until you press <b>Run</b>.</li>
-  <li>The picture has the whole screen. The <b>gljch</b> logo in the corner stops the program and shows the code. A tap with <b>three fingers</b> does the same, anywhere.</li>
-  <li>A tap with <b>two fingers</b> shows the code while the program runs, and hides it again.</li>
+  <li>The picture is behind the code, or over it with Screen overwrite. The bars at the top and at the bottom always stay. The last button at the top opens the options: full screen, the camera and the microphone.</li>
+  <li>The <b>gljch</b> logo stops the program and brings the code back. A tap with <b>three fingers</b> does the same, anywhere.</li>
+  <li>A tap with <b>two fingers</b> shows the code while the program runs, and hides it again. So does <b>&lt;&gt;</b>.</li>
+  <li><code>orientationLock()</code> keeps the screen from turning when you tilt the phone. Android does it only in full screen. On an iPhone, use the phone's own lock.</li>
   <li>On an iPhone, the browser keeps its bars. For the whole screen, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
 </ul>
 

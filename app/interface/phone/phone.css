@@ -1,20 +1,5 @@
-/* While the picture has the screen, everything else is gone, and every finger
-   belongs to the program: no scrolling, zooming, selecting or pulling to reload. */
-body.is-playing { touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-body.is-playing :is(.top, .help) { display: none; }
-
-.note {
-  position: fixed;
-  z-index: 2147483646;
-  left: calc(112px + env(safe-area-inset-left)); /* beside the logo */
-  right: max(12px, env(safe-area-inset-right));
-  top: max(16px, env(safe-area-inset-top));
-  width: fit-content;
-  margin: 0;
-  padding: 10px 12px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--text-small);
-  line-height: 1.5;
-  pointer-events: none;
-}
+/* While a program runs and paints over the code, every finger belongs to it: no
+   typing, scrolling, zooming, selecting or pulling to reload. The masthead and
+   the bar at the bottom still work, and <> brings the code back. */
+body.is-playing:is(.is-overwriting, :has(.stage.is-hidden)) { touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body.is-playing.is-overwriting :is(.editor, .tabs__row) { pointer-events: none; }

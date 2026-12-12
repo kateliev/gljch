@@ -1,4 +1,4 @@
-// The ui commands change the lines and shadows, never the text. Esc puts them back.
+// The ui commands change the lines, shadows and filled buttons, never the text. Esc puts them back.
 let t = 0
 
 while (true) {

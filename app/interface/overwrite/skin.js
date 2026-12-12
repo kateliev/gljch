@@ -1,6 +1,7 @@
-// What programs can do to the interface's lines and shadows: ui.color(),
-// ui.wiggle() and the rest. Everything is a CSS custom property on the page, or
-// an SVG filter that those lines use (shared/styles/lines.css). Text is never
+// What programs can do to the interface's lines and shadows: ui.color() (filled
+// buttons follow it, through --fill), ui.wiggle() and the rest. Everything is a
+// CSS custom property on the page, or an SVG filter that those lines use
+// (shared/styles/lines.css). Text is never
 // touched, and reset() takes it all back.
 
 const SVG = 'http://www.w3.org/2000/svg';

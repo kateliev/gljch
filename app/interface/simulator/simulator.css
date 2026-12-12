@@ -3,26 +3,41 @@
 .simulator {
   position: fixed;
   z-index: var(--z-masthead); /* it is for the program that runs, so the paint leaves it alone */
-  bottom: var(--edge);
-  left: 50%;
-  translate: -50%;
+  bottom: calc(var(--edge) + 8px); /* the shadow */
+  inset-inline: 0;
+  margin: 0 auto; /* not translate: the hatching needs whole pixels */
+  width: fit-content;
   display: flex;
   align-items: center;
   gap: 16px;
-  max-width: calc(100vw - 2 * var(--edge));
+  height: 48px;
+  max-width: calc(100vw - 2 * var(--edge) - 8px);
   padding: 0 0 0 16px;
   border: var(--border);
   background: var(--paper);
   font-size: var(--text-small);
 }
-.simulator .button { align-self: stretch; min-height: 48px; border-width: 0; border-left: var(--border); }
+.simulator .button { align-self: stretch; border-width: 0; border-left: var(--border); }
 .simulator .button + .button { margin-left: -16px; }
+.simulator .button--icon { flex: none; width: 46px; } /* a square, and the line at its side */
 .simulator .button:active { translate: none; }
+.simulator .button:focus-visible { outline-offset: -8px; }
 
 .simulator__slider { display: flex; align-items: center; gap: 8px; color: var(--dim); white-space: nowrap; }
-.simulator__slider input { width: 110px; flex-shrink: 1; accent-color: var(--ink); }
+
+/* A line with a block on it. Every browser wants its own names for the parts,
+   and drops a rule that has another one's in it. */
+.simulator__slider input { flex-shrink: 1; width: 110px; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; }
+.simulator__slider input::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+.simulator__slider input::-moz-range-track { height: 2px; background: var(--ink); }
+.simulator__slider input::-webkit-slider-thumb { appearance: none; width: 10px; height: 20px; margin-top: -9px; border: 0; border-radius: 0; background: var(--ink); }
+.simulator__slider input::-moz-range-thumb { width: 10px; height: 20px; border: 0; border-radius: 0; background: var(--ink); }
+.simulator__slider input:focus-visible { outline: var(--line) solid var(--ink); outline-offset: -6px; }
 
 .simulator__room { perspective: 120px; }
 .simulator__phone { width: 18px; height: 32px; border: var(--line) solid var(--ink); border-bottom-width: 5px; }
 
 @media (max-width: 900px) { .simulator__slider { font-size: 0; gap: 0; } }
+
+/* Above the bar at the bottom */
+@media (max-width: 700px), (max-height: 560px) { .simulator { bottom: 112px; } }

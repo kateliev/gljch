@@ -1,4 +1,4 @@
-// Change the interface's lines and shadows, never its text. Esc puts
+// Change the interface's lines, shadows and filled buttons, never its text. Esc puts
 // everything back.
 
 import { postLimited } from '../engine/machine/post.js';

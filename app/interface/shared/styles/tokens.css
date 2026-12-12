@@ -10,6 +10,7 @@
 
   --line: 2px;
   --rule: var(--ink); /* lines and shadows, which programs may recolour; text stays --ink */
+  --fill: var(--rule); /* behind a button that is solid, switched on or under the mouse; its label is --paper */
   --border: var(--line) solid var(--rule);
   /* 45 degree lines, 3px wide, one every --step. A whole number of pixels, so
      that every line comes out the same; sizes that should end on a whole line
@@ -35,10 +36,12 @@
 
   --hit: 40px;
   --edge: 16px;
-  --masthead: 56px; /* what the corners take at the top of the screen */
+  --masthead-h: 40px;
+  --masthead: 64px; /* what it takes at the top of the screen, with its shadow */
 
   /* Stacking order. Screen overwrite moves the paint from the bottom to
-     --z-overwrite: over the code window, under the masthead and what it opens. */
+     --z-overwrite: over the code window, under the masthead and what it opens. On a small
+     screen the bar with the run button is as high as the masthead. */
   --z-screen: -1;
   --z-editor: 1;
   --z-controls: 10;
@@ -52,5 +55,15 @@
 @media (pointer: coarse) { :root { --code: 16px; } }
 
 @media (max-width: 700px), (max-height: 560px) {
-  :root { --edge: 8px; --masthead: calc(44px + env(safe-area-inset-top)); }
+  :root {
+    --edge: 8px;
+    /* Two bars, at the top and at the bottom, each with its shadow: 8px more on
+       the right and below. Clear of a phone's notch; whole hatching steps wide. */
+    --bar-side: max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right));
+    --bar-w: round(down, 100vw - 2 * var(--bar-side) - 8px, var(--step));
+    --bar-x: round(down, (100vw - var(--bar-w) - 8px) / 2, 1px);
+    --bar-top: max(var(--edge), env(safe-area-inset-top));
+    --masthead-h: 48px;
+    --masthead: calc(var(--bar-top) + 56px);
+  }
 }

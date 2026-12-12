@@ -3,7 +3,9 @@
 
 /* A hatched shadow off the right and bottom, starting --shadow-start in from
    the corners, with square ends: a drop shadow. Only those edges are drawn, so the block itself
-   may be see-through. Needs a position other than static. */
+   may be see-through. Needs a position other than static. A block with a border
+   of its own says how thick it is in --frame, or the shadow covers it. */
+:is(.top, .bar, .options, .simulator, .send__window) { --frame: var(--line); }
 .shadow { box-shadow: 0 0 0 var(--shadow-gap) var(--paper); }
 .shadow::after {
   --s: var(--shadow);
@@ -11,8 +13,10 @@
   --out: calc(-1 * (var(--s) + var(--gap)));
   content: "";
   position: absolute;
-  inset: 0 var(--out) var(--out) 0;
+  --in: calc(-1 * var(--frame, 0px));
+  inset: var(--in) calc(var(--out) + var(--in)) calc(var(--out) + var(--in)) var(--in);
   background: var(--hatch);
+  background-position: 100% 100%; /* whole lines at the corner, whatever the size */
   clip-path: polygon(
     calc(100% - var(--s)) calc(var(--gap) + var(--shadow-start)),
     100% calc(var(--gap) + var(--shadow-start)),
@@ -60,10 +64,19 @@
   cursor: pointer;
 }
 .ear + .ear { margin-left: calc(-1 * var(--line)); }
-.ear:hover { color: var(--ink); }
+/* Like .button. The open one has nothing to be pressed for. */
+@media (hover: hover) { .ear:not(.is-open):hover { background: var(--fill); color: var(--paper); } }
+@media (hover: none) { .ear:not(.is-open):active { background: var(--dim); color: var(--paper); } }
 .ear:focus-visible { outline: var(--line) solid var(--ink); outline-offset: -8px; }
 .ear.is-open { border-bottom: 0; padding-bottom: var(--line); color: var(--ink); cursor: default; }
+.ear.is-open::before { bottom: 0; } /* no line there, so the ones at the sides (lines.css) end with the tab */
 
 /* A square one, for + and the like */
 .ear--square { width: 44px; justify-content: center; padding: 0; color: var(--ink); }
-.ear--square:hover { background: var(--ink); color: var(--paper); }
+
+/* On a small screen nothing stands on anything: tabs are rectangles in a row. */
+@media (max-width: 700px), (max-height: 560px) {
+  .ears::before, .ears::after { content: none; }
+  .ear.is-open::before { bottom: calc(-1 * var(--line)); }
+  .ear.is-open { padding-bottom: 0; border: var(--border); background: var(--fill); color: var(--paper); }
+}

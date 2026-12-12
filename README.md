@@ -1,7 +1,7 @@
 # gljch
 
-A full-screen live-coding machine in the browser. You write plain JavaScript,
-and it takes over the screen with pictures and noise.
+A full-screen live-coding machine in the browser, on a computer and on a phone. You
+write plain JavaScript, and it takes over the screen with pictures and noise.
 
 ```js
 const name = "YOUR NAME "
@@ -18,6 +18,15 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 
 **Try it:** <https://gljch.com/>
 
+## About the name
+
+It was supposed to be **gljtch**: "glitch", with a j for JavaScript - very clever, right?
+Well, then a typo ate the t, and nobody noticed until it was too late. So a tool for
+breaking things was broken before it had a single line of code. We could have fixed it,
+but it was the first bug that did exactly what the product promises, so we shipped it.
+
+## Keys and buttons
+
 | Key | |
 |---|---|
 | Ctrl+Enter | run |
@@ -32,16 +41,54 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 | Ctrl+Shift+H | hide or show the code |
 
 The buttons at the code window are for the program in it: load, save, copy a link,
-send it to a phone, stop, run. The ones at the top of the screen are for everything:
-show the code, capture the screen, full screen, help. The logo is the stop button,
-on every device, and no program can cover it.
+send it to a phone, stop, run. The masthead at the top is for everything: show the
+code, capture the screen, a pretend phone to tilt and shake, full screen, the camera
+and the microphone on or off, help. The logo is the stop button, on every device, and
+no program can cover it.
 
 ## On a phone
 
-A phone opens with the code, like a computer, and runs nothing by itself. **Run**
-gives the program the whole screen, with the phone's camera, microphone and motion
-sensors. The logo in the corner stops it, and so does a tap with three fingers;
-two fingers show the code while it runs.
+The whole of gljch works on a phone: write a program there, run it, change it and keep
+it in tabs. And a program can use what a phone has and a computer has not:
+
+```js
+orientationLock()
+
+while (true) {
+  fade(0.1)
+  color(time() * 60)
+  circle(W / 2 + tilt.x * W / 2, H / 2 + tilt.y * H / 2, 20 + mic() * 200)
+  if (shaken()) cls()
+  frame()
+}
+```
+
+| | |
+|---|---|
+| Fingers | `touches`, `tapped()`, and `mouse` for the first one |
+| How it is held and moved | `tilt`, `gravity`, `accel`, `heading`, `shaken()` |
+| Camera | `cam()`, `camPixels()`, `camColor()`, `torch()` |
+| Movement in front of the camera | `motion()`, `motionAt()`, `motionCenter()` |
+| Microphone | `mic()`, `beat()`, `fft()`, `bass()`, `mid()`, `treble()` |
+| The phone itself | `vibrate()`, `orientation`, `orientationLock()` |
+| Something to show around | `snap()`, `record()` |
+
+All of them are in the reference (help, the **?** button), and the examples use most of
+them. The browser asks before a program gets the camera or the microphone. After a no,
+the program still runs, with black or silence.
+
+From top to bottom there are the masthead, the tabs, the code, and a bar with the
+status and the buttons for the program. The last button of the masthead opens the
+options: full screen, the camera, the microphone.
+
+- Nothing runs until you press **run**. The picture is behind the code, or over it with
+  Screen overwrite; the two bars always stay.
+- The logo stops the program. So does a tap with three fingers.
+- `<>` shows the code while the program runs, and hides it again. So does a tap with
+  two fingers.
+- `orientationLock()` keeps the screen from turning. Android allows it only in full
+  screen, and an iPhone never: use the phone's own lock there.
+- On an iPhone, **Share**, then **Add to Home Screen** gives gljch the whole screen.
 
 To bring a program from a computer, press **send** there and point the phone's
 camera at the QR code.
@@ -74,6 +121,9 @@ python tests/smoke_test.py chromium firefox
 
 Add words to run only the tests with those words in their names:
 `python tests/smoke_test.py bracket tab`.
+
+While something is being made, `python tests/quick.py` says in a few seconds whether it
+runs at all, as a phone and as a laptop.
 
 ## Where things are
 

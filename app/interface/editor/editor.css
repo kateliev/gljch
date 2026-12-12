@@ -8,24 +8,28 @@
 .prompt {
   --room: calc(100vw - var(--help-room, 0px));
   --w: min(var(--window-w), round(down, var(--room) - 2 * var(--edge), var(--step)));
-  --above: calc(var(--masthead) + 44px); /* the corners of the screen, and the tabs */
-  --h: min(var(--window-h), round(down, 100dvh - 2 * var(--above), var(--step)));
+  --above: calc(var(--masthead) + 44px); /* and the tabs */
+  --below: 84px; /* the pretend phone */
+  --h: min(var(--window-h), round(down, 100dvh - var(--above) - var(--below), var(--step)));
   position: absolute;
   left: round(down, (var(--room) - var(--w)) / 2, 1px);
-  top: round(down, (100dvh - var(--h)) / 2, 1px);
+  top: max(var(--above), round(down, (100dvh - var(--h)) / 2, 1px));
   width: var(--w);
   height: var(--h);
   display: flex;
   flex-direction: column;
 }
-/* A small screen has none to spare: the window takes everything below the strip. */
+/* A small screen has none to spare: there is no window. The code has everything
+   between the tabs and the bar at the bottom, from edge to edge. */
 @media (max-width: 700px), (max-height: 560px) {
   .prompt {
-    --above: calc(var(--masthead) + 52px); /* with a gap */
-    --below: calc(16px + env(safe-area-inset-bottom)); /* the shadow, and a gap */
-    --h: round(down, 100dvh - var(--above) - var(--below), var(--step));
-    top: var(--above);
+    --above: calc(var(--masthead) + 52px); /* the tabs, and a gap */
+    --below: calc(8px + max(var(--edge), env(safe-area-inset-bottom))); /* the bar's shadow, and a gap */
+    inset: var(--above) 0 auto;
+    width: auto;
+    height: calc(100dvh - var(--above) - var(--below));
   }
+  .prompt.shadow::after { content: none; }
 }
 
 .editor {
@@ -99,3 +103,11 @@
   scrollbar-color: var(--code-text) transparent;
 }
 .editor__input::selection { background: var(--code-selection); color: var(--code-selection-text); }
+
+@media (max-width: 700px), (max-height: 560px) {
+  .editor { border: 0; background: none; }
+  .prompt .editor::before { content: none; } /* or it makes the page wider than the phone */
+  .editor__page { inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .editor__code, .editor__input, .editor__numbers { --gutter: calc(var(--digits, 2) * 1ch + 16px); padding: 8px; }
+  .editor__numbers { padding-left: 0; }
+}

@@ -24,3 +24,8 @@
 
 .offer__recording { padding: 8px 12px; background: var(--paper); }
 .offer__recording::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--error); }
+
+/* Above the bar at the bottom */
+@media (max-width: 700px), (max-height: 560px) {
+  .offer { bottom: calc(104px + max(var(--edge), env(safe-area-inset-bottom))); }
+}

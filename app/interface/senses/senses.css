@@ -1,6 +1,3 @@
-.senses { margin-left: auto; margin-right: 12px; }
-.senses:not(:has(.sense:not([hidden]))) { display: none; }
+.senses { display: contents; } /* buttons of the masthead like the others */
 
-.sense { color: var(--dim); }
-.sense[data-look="on"] { background: var(--ink); color: var(--paper); }
 .sense[data-look="denied"] { color: var(--error); }

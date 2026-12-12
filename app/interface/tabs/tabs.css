@@ -52,7 +52,13 @@
   color: inherit;
   cursor: pointer;
 }
-.tab__close:hover, .tab__close:focus-visible { outline: 0; background: var(--ink); color: var(--paper); }
+.tab__close:focus-visible { outline: 0; background: var(--fill); color: var(--paper); }
+@media (hover: hover) {
+  .tab__close:hover { background: var(--fill); color: var(--paper); }
+  /* In a tab that is filled itself, the other way round */
+  .tab:not(.is-open):hover .tab__running { color: inherit; }
+  .tab:not(.is-open):hover .tab__close:hover { background: var(--paper); color: var(--ink); }
+}
 
 /* The arrows sit over the ends of the strip, with the same black line, and the
    shadow on the right one. */
@@ -76,4 +82,15 @@
   background: var(--hatch);
   background-position: calc(-1 * var(--gap)) 0;
   clip-path: polygon(0 calc(var(--gap) + var(--shadow-start)), 100% calc(var(--gap) + var(--shadow-start)), 100% 100%, 0 100%);
+}
+
+/* On a small screen: a row of rectangles under the masthead, as wide as it. */
+@media (max-width: 700px), (max-height: 560px) {
+  .tabs { left: var(--bar-x); max-width: var(--bar-w); padding: 0; }
+  .tab { padding-left: 14px; }
+  .tab.is-open :is(.tab__running, .tab__close) { color: inherit; }
+  .tab.is-open .tab__name:is(:hover, :focus) { box-shadow: 0 var(--line) currentcolor; }
+  .tabs__more--back { left: var(--bar-x); }
+  .tabs__more--next { right: calc(100vw - var(--bar-x) - var(--bar-w)); }
+  .tabs__more--next::after { content: none; }
 }

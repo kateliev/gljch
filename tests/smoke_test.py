@@ -541,7 +541,7 @@ async def the_microphone_is_on_only_while_a_program_needs_it(g):
     await g.run("// mic()\nlet mid = 'fft()'\nwhile (true) frame()", 300)  # it only looks like it
     equal(await g.page.evaluate("asked"), [])
     await g.run("while (true) { mic(); frame() }")
-    equal((await live_tracks(g), await g.page.get_attribute("#senses .sense:not([hidden])", "data-look")), (["audio"], "on"))
+    equal((await live_tracks(g), await g.page.get_attribute("#senses .sense:last-child", "data-look")), (["audio"], "on"))
     await g.esc()
     equal(await live_tracks(g), [])
     await g.run("mic(); wait(500)", 300)
@@ -832,11 +832,11 @@ async def a_program_cannot_change_the_code(g):
 
 @test
 async def the_code_block_is_centred(g):
-    for width, height in [(1280, 800), (900, 700)]:
+    for width, height, left, top in [(1280, 1000, 160, 200), (1280, 800, 160, 108), (900, 800, 18, 108)]:  # or as low as the masthead and the tabs need
         await g.page.set_viewport_size({"width": width, "height": height})
+        await g.page.wait_for_timeout(50)
         box = await g.page.locator(".prompt").bounding_box()
-        assert abs(box["x"] + box["width"] / 2 - width / 2) < 2, box
-        assert abs(box["y"] + box["height"] / 2 - height / 2) < 2, box
+        equal((box["x"], box["y"]), (left, top))
 
 
 @test
@@ -1429,7 +1429,7 @@ async def seen(g, *places):
 
 
 RED, BLUE, BLACK, WHITE = [255, 0, 0], [0, 0, 255], [0, 0, 0], [255, 255, 255]
-FRAME, BAR = (161, 400), (600, 699)  # the line on the left of the code window, and the one under its buttons
+FRAME, BAR = (161, 400), (600, 707)  # the line on the left of the code window, and the one under its buttons
 
 
 @test
@@ -1466,7 +1466,7 @@ async def without_overwrite_the_paint_is_behind(g):
 async def the_masthead_stays_on_top(g):
     await g.run("cls('red')\nwhile (true) { cls('red'); frame() }")
     box = await g.page.locator("#capture").bounding_box()
-    edge = (int(box["x"]), int(box["y"]) + 20)
+    edge = (int(box["x"]) - 1, int(box["y"]) + 20)  # the line at its left
     equal(await seen(g, edge), [WHITE])
     await g.page.click("#show-code")  # up, and down again, and the program does not notice
     equal(await seen(g, FRAME), [WHITE])
@@ -1483,7 +1483,7 @@ async def the_logo_stops_whatever_a_program_does(g):
     for code in ["while (true) cls(rnd(360))", WRECK, 'ui.css("--ink", "#000"); ui.css("--z-overwrite", "99999999999"); ui.css("--font-code", "none")\nwhile (true) { cls(); frame() }']:
         await g.run(code)
         assert "is-running" in await g.page.get_attribute("#logo", "class")
-        equal(await seen(g, (17, 30)), [WHITE])  # its line
+        equal(await seen(g, (22, 30)), [WHITE])  # it is filled
         await g.page.click("#logo")
         equal((await g.status(), await g.editor_style()), ("stopped", CLEAN))
         equal(await seen(g, FRAME), [WHITE])
@@ -1694,9 +1694,17 @@ async def fingers(g, count, ms=60, apart=0):
 
 
 async def on_screen(g):
-    return await g.page.evaluate("""() => ['logo', 'run', 'note'].filter((id) => {
+    return await g.page.evaluate("""() => ['logo', 'show-code', 'run'].filter((id) => {
         const element = document.getElementById(id), { width } = element.getBoundingClientRect();
         return width && getComputedStyle(element).visibility === 'visible'; })""")
+
+
+ALL = ["logo", "show-code", "run"]
+
+
+async def is_covered(g):
+    """Whether what the program paints is over the code."""
+    return await g.page.evaluate("document.body.classList.contains('is-overwriting')")
 
 
 async def type_and_play(g, code, ms=600):
@@ -1705,15 +1713,57 @@ async def type_and_play(g, code, ms=600):
 
 @phone_test
 async def a_phone_opens_with_the_code_and_runs_nothing(g):
-    equal((await on_screen(g), await g.status()), (["logo", "run"], "ready"))
-    equal(await g.pixel(195, 780), [0, 0, 0, 0])  # not even the first picture
-    await g.page.click("#run")
-    await g.page.wait_for_timeout(500)
-    equal(await on_screen(g), ["logo"])
-    equal(await g.page.evaluate("fullscreens"), 1)
-    equal(await g.page.evaluate("[getComputedStyle(document.querySelector('.top')).display, innerWidth, document.querySelector('#screen').width]"), ["none", 390, 390])
+    equal((await on_screen(g), await g.status(), await is_covered(g)), (ALL, "ready", False))
+    equal(await g.pixel(195, 600), [0, 0, 0, 0])  # not even the first picture
+
+
+@phone_test
+async def running_hides_nothing_on_a_phone(g):
+    await type_and_play(g, "while (true) { color('red'); rect(0, 0, W, 400); frame() }")
+    equal((await on_screen(g), await g.page.is_visible("#editor"), await g.page.evaluate("fullscreens")), (ALL, True, 0))
+    equal(await seen(g, (380, 300), (380, 600), (200, 9)), [RED, BLACK, WHITE])  # the paint, what it left alone, the masthead's frame
+    await g.page.click("#overwrite")
+    equal(await is_covered(g), False)
     await g.page.click("#logo")
-    equal((await on_screen(g), await g.status()), (["logo", "run"], "stopped"))
+    equal((await on_screen(g), await g.status()), (ALL, "stopped"))
+
+
+@phone_test
+async def fingers_belong_to_the_program_that_covers_the_code(g):
+    target = "document.elementFromPoint(200, 400).className"
+    await type_and_play(g, "while (true) frame()")
+    assert "editor" not in await g.page.evaluate(target)
+    await g.page.click("#show-code")
+    equal(await g.page.evaluate(target), "editor__input")
+    await g.page.click("#show-code")
+    await g.page.click("#logo")
+    equal(await g.page.evaluate(target), "editor__input")
+
+
+@phone_test
+async def the_page_is_as_wide_as_the_phone(g):
+    for ids in [[], ["#open-help"], ["#open-help", "#open-options"]]:
+        for id in ids:
+            await g.page.click(id)
+        equal(await g.page.evaluate("[document.documentElement.scrollWidth, document.querySelector('#screen').width]"), [390, 390])
+
+
+@phone_test
+async def a_program_can_lock_the_orientation(g):
+    await g.page.evaluate("""() => { window.asked = []; window.isAllowed = false;
+        Object.assign(screen.orientation, { async lock(way) { asked.push(way); if (!isAllowed) throw new DOMException('no', 'SecurityError'); }, unlock() { asked.push('unlock'); } });
+        Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true }); }""")
+    await type_and_play(g, "while (true) { orientationLock('landscape'); frame() }")
+    equal(await g.page.evaluate("[asked, fullscreens]"), [["landscape"], 0])
+    await g.page.click(".status__button")
+    equal(await g.page.evaluate("fullscreens"), 1)  # only now
+    await g.page.evaluate("""() => { isAllowed = true;
+        Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: document.body });
+        document.dispatchEvent(new Event('fullscreenchange')); }""")
+    await g.page.wait_for_timeout(100)
+    assert not await g.page.is_visible(".status__button"), await g.status()
+    await g.page.click("#logo")
+    equal(await g.page.evaluate("asked"), ["landscape", "landscape", "unlock"])
 
 
 @phone_test
@@ -1725,37 +1775,36 @@ async def the_brake_works_whatever_a_program_does(g):
         equal(await live_tracks(g), ["video"])
         await brake()
         await g.page.wait_for_timeout(200)
-        equal((await live_tracks(g), await on_screen(g), await g.status()), ([], ["logo", "run"], "stopped"))
+        equal((await live_tracks(g), await on_screen(g), await g.status()), ([], ALL, "stopped"))
         equal(await g.editor_style(), CLEAN)
 
 
 @phone_test
 async def two_fingers_show_the_code_and_hide_it(g):
     await type_and_play(g, "while (true) frame()")
-    for want in [["logo", "run"], ["logo"]]:
+    for want in [False, True]:
         await fingers(g, 2)
-        equal(await on_screen(g), want)
+        equal(await is_covered(g), want)
     await fingers(g, 2, ms=600)  # holding
     await fingers(g, 2, apart=200)  # drumming
     await fingers(g, 1)
-    equal(await on_screen(g), ["logo"])
+    equal(await is_covered(g), True)
     assert (await g.status()).startswith("running"), await g.status()
 
 
 @phone_test
 async def an_error_shows_the_code(g):
     await type_and_play(g, "cls()\nwait(300)\nfoo()", 1000)
-    equal(await on_screen(g), ["logo", "run"])
+    equal((await on_screen(g), await is_covered(g)), (ALL, False))
     assert "foo" in await g.status(), await g.status()
 
 
 @phone_test
-async def a_no_is_said_over_the_picture(g):
+async def a_no_is_said_in_the_status(g):
     await g.page.evaluate(SPY)
     await g.page.evaluate("window.refuse = ['video']")
     await type_and_play(g, "while (true) { cam(); frame() }")
-    equal(await on_screen(g), ["logo", "note"])
-    assert "without the camera" in await g.page.inner_text("#note"), await g.page.inner_text("#note")
+    assert "without the camera" in await g.status(), await g.status()
 
 
 @phone_test
@@ -1798,17 +1847,20 @@ async def the_screen_stays_awake_while_a_program_runs(g):
 
 @phone_test
 async def nothing_overlaps_on_a_small_screen(g):
-    await type_and_play(g, "cam(); mic(); tilt.x\nthrow 'a long message '.repeat(9)", 1500)  # so that every button is there
+    await type_and_play(g, "throw 'a long message '.repeat(9)")
+    await g.page.click("#open-options")
     for width, height in [(340, 560), (360, 640), (390, 664), (390, 844), (430, 932), (844, 390), (667, 320)]:
         await g.page.set_viewport_size({"width": width, "height": height})
         await g.page.wait_for_timeout(50)
         found = await g.page.evaluate("""() => {
             const box = (element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
             return { top: box(document.querySelector('.top')), tabs: box(document.querySelector('.tab')), window: box(document.querySelector('.prompt')),
-              editor: box(document.querySelector('.editor')),
+              editor: box(document.querySelector('.editor')), bar: box(document.querySelector('.bar')),
               buttons: [...document.querySelectorAll('.top .button, .bar .button, #logo')].map(box).filter((b) => b.right > b.left) }; }""")
         assert found["top"]["bottom"] <= found["tabs"]["top"], (width, height, found["top"], found["tabs"])
-        assert found["window"]["bottom"] + 8 <= height and found["window"]["right"] + 8 <= width, (width, height, found["window"])
+        for bar in ("top", "bar"):  # with their shadows
+            assert found[bar]["bottom"] + 8 <= height and found[bar]["right"] + 8 <= width, (width, height, found[bar])
+        assert found["editor"]["bottom"] <= found["bar"]["top"], (width, height, found["editor"], found["bar"])
         assert found["editor"]["bottom"] - found["editor"]["top"] > 80, (width, height, found["editor"])
         for one in found["buttons"]:
             assert one["left"] >= 0 and one["right"] <= width and one["bottom"] <= height, (width, height, one)
@@ -1819,7 +1871,7 @@ async def nothing_overlaps_on_a_small_screen(g):
 @test
 async def what_is_for_the_code_is_at_the_code(g):
     equal(await g.page.evaluate("['.bar', '.top'].map((place) => [...document.querySelectorAll(`${place} .button:not(.sense)`)].map((button) => button.id))"),
-          [["overwrite", "load", "save", "link", "send", "stop", "run"], ["show-code", "capture", "open-simulator", "fullscreen", "open-help"]])
+          [["overwrite", "load", "save", "link", "send", "stop", "run"], ["show-code", "capture", "open-simulator", "fullscreen", "open-help", "open-options"]])
 
 
 @test
@@ -1936,7 +1988,7 @@ async def can_start_after_loading_twice(g):
     await g.page.wait_for_selector("[data-load]", state="attached")
     await g.page.click("#run")
     await g.page.wait_for_timeout(800)
-    equal(await on_screen(g), ["logo"])
+    assert (await g.status()).startswith(("running", "ready")), await g.status()
 
 
 # ----------------------------------------------------------------------------

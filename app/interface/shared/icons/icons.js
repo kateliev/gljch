@@ -1,7 +1,7 @@
 // Icons by meaning. The rest of the app writes <i data-icon="run"></i> and never
 // names a Google icon, so swapping in our own set only touches this folder.
 //
-// Google's set: https://fonts.google.com/icons (Material Symbols, Sharp)
+// Google's set: https://fonts.google.com/icons (Material Symbols, Outlined)
 
 const ICONS = {
   run: 'play_arrow',
@@ -10,6 +10,7 @@ const ICONS = {
   code: 'code',
   fullscreen: 'fullscreen',
   help: 'question_mark',
+  options: 'tune',
   capture: 'photo_camera',
   link: 'link',
   close: 'close',
@@ -22,14 +23,12 @@ const ICONS = {
   save: 'save',
   share: 'share',
   phone: 'smartphone',
-  send: 'qr_code_2',
+  send: 'send_to_mobile',
   shake: 'vibration',
   camera: 'videocam',
   'camera-off': 'videocam_off',
   mic: 'mic',
   'mic-off': 'mic_off',
-  motion: 'screen_rotation',
-  'motion-off': 'screen_lock_rotation',
 };
 
 export function setIcon(element, name) {
@@ -47,6 +46,6 @@ export function drawIcons(root = document) {
 const sheet = document.createElement('link');
 sheet.rel = 'stylesheet';
 sheet.crossOrigin = 'anonymous';
-sheet.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,0,0'
+sheet.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0'
   + `&icon_names=${[...new Set(Object.values(ICONS))].sort().join(',')}&display=block`;
 document.head.append(sheet);

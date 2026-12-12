@@ -20,6 +20,20 @@ export function createControls(actions) {
   $('#send').onclick = actions.sendToPhone;
   $('#fullscreen').onclick = toggleFullscreen;
 
+  // On a small screen some buttons are behind this one: options.css. A press
+  // anywhere else puts them away again.
+  const options = $('#options');
+  const opener = $('#open-options');
+
+  function toggleOptions(open) {
+    opener.setAttribute('aria-expanded', options.classList.toggle('is-open', open));
+  }
+
+  opener.onclick = () => toggleOptions();
+  addEventListener('pointerdown', ({ target }) => {
+    if (!target.closest?.('#options, #open-options')) toggleOptions(false);
+  }, { capture: true, passive: true });
+
   addEventListener('keydown', (event) => {
     const ctrl = event.ctrlKey || event.metaKey;
     let action = null;
@@ -60,12 +74,6 @@ export function createControls(actions) {
     }
   }
 
-  // Only if nobody minds, and if it is possible: it has to follow a tap.
-  async function enterFullscreen() {
-    if (document.fullscreenElement || !document.fullscreenEnabled) return;
-    await document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-  }
-
   $('#fullscreen').hidden = !document.fullscreenEnabled;
 
   document.addEventListener('fullscreenchange', () => {
@@ -96,5 +104,5 @@ export function createControls(actions) {
     $('#logo').classList.toggle('is-running', isRunning);
   }
 
-  return { setStatus, setRunning, setOverwrite, enterFullscreen };
+  return { setStatus, setRunning, setOverwrite, toggleFullscreen };
 }

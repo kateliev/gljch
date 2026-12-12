@@ -7,7 +7,8 @@
 // computer: the paint replaces whatever is there, and nothing is mixed. Only the
 // masthead and what opens from it stay on top.
 //
-// ui.* commands change only the lines and shadows of the whole interface: skin.js.
+// ui.* commands change only the lines, shadows and filled buttons of the whole
+// interface: skin.js.
 
 import { $ } from '../shared/scripts/dom.js';
 import { createSkin } from './skin.js';

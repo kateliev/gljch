@@ -37,9 +37,9 @@
 .help__grip:is(:hover, :focus-visible, .is-dragging)::after { opacity: 1; }
 .help__grip:focus-visible { outline: 0; }
 
-.help__tabs { z-index: 1; margin-bottom: calc(-1 * var(--line)); }
-.help__tabs::before, .help__tabs::after { content: none; }
-.help__close { margin-left: auto; }
+/* No wider than its tabs: the shadow is at the last one, which closes the help. */
+.help__tabs { z-index: 1; align-self: flex-start; margin-bottom: calc(-1 * var(--line)); }
+.help__tabs::before { content: none; }
 
 .help__page {
   position: relative;
@@ -76,4 +76,15 @@
   .reference { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .reference span { margin-bottom: 10px; }
   .help__tabs .ear:not(.ear--square) { padding: 0 10px; }
+}
+
+/* On a small screen it takes the place of the code: the masthead and the bar at
+   the bottom stay on top of it. */
+@media (max-width: 700px), (max-height: 560px) {
+  .help { inset: 0; width: auto; z-index: calc(var(--z-masthead) - 1); padding-top: calc(var(--masthead) + 8px); }
+  .help__grip { display: none; }
+  .help__tabs { width: var(--bar-w); margin: 0 0 0 var(--bar-x); }
+  .help__page { border: 0; }
+  .help .help__page::before { content: none; } /* or it makes the page wider than the phone */
+  .help__pages { padding: 8px calc(var(--bar-side) + 8px) calc(120px + env(safe-area-inset-bottom)); }
 }

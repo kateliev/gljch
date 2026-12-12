@@ -1,0 +1,25 @@
+/* What is pressed only now and then: full screen, the camera, the microphone.
+   Where there is room, they are buttons of the masthead like the others. On a
+   small screen they are behind the options button, in a bar of their own under
+   the masthead. */
+
+.options { display: contents; border: 0; }
+.options::after { content: none; }
+.top #open-options { display: none; }
+
+@media (max-width: 700px), (max-height: 560px) {
+  .top #open-options { display: inline-flex; }
+
+  .options:not(.is-open) { display: none; }
+  .options {
+    position: fixed;
+    top: calc(var(--masthead) + 8px);
+    left: var(--bar-x);
+    display: flex;
+    height: var(--masthead-h);
+    border: var(--border);
+    background: var(--paper);
+  }
+  .options::after { content: ""; }
+  .options .sense:last-child { margin-right: calc(-1 * var(--line)); } /* its line is on the frame */
+}

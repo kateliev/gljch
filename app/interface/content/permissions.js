@@ -25,12 +25,6 @@ export const permissions = {
   },
   motion: {
     name: 'the motion sensors',
-    missing: 'no motion sensors here',
-    allow: {
-      computer: 'the motion sensors are blocked: click the icon before the address and allow them',
-      android: 'the motion sensors are blocked: tap the icon before the address, then Permissions',
-      iphone: 'the motion sensors are blocked: close Safari completely, and open this page again',
-    },
   },
   asking: (names) => `the browser asks for ${names}. No is fine too`,
   running: isPhone ? phone.running : 'running, esc to stop',

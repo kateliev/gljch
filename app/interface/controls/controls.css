@@ -1,5 +1,6 @@
 /* Bottom edge of the prompt. Screen overwrite covers it like the rest of the
-   window; the logo is the way out that never goes away: logo.css. */
+   window, but not on a small screen; the logo is the way out that never goes
+   away: logo.css. */
 
 .bar {
   position: relative;
@@ -41,24 +42,35 @@
 .status[data-kind="running"] { color: var(--ink); }
 .status[data-kind="error"] { color: var(--error); }
 
+/* The window's shadow is enough. On a small screen the bar has one: below. */
+.bar::after { content: none; }
+
 /* On looks pressed, like a button held down. */
-#overwrite.is-on { background: var(--ink); color: var(--paper); }
+#overwrite.is-on { background: var(--fill); color: var(--paper); }
 #overwrite .overwrite__label { display: inline-flex; align-items: center; gap: 6px; }
 
-/* Corners of the screen. Nothing covers them, so that the mess can be captured. */
+/* The masthead: one block with the logo and all the buttons about the screen.
+   Nothing covers it, so that the mess can be captured. Every button is a square
+   with a line at its right, the logo is two of them, and the masthead ends where
+   its buttons do; the last line falls on the frame. */
 
 .top {
   position: fixed;
   /* clear of a phone's notch */
-  inset: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) auto max(var(--edge), env(safe-area-inset-left));
+  top: max(var(--edge), env(safe-area-inset-top));
+  left: max(var(--edge), env(safe-area-inset-left));
   z-index: var(--z-masthead);
-  border: 0; /* or lines.css draws one around it */
   display: flex;
-  justify-content: flex-end; /* the logo is on the left */
-  align-items: center;
-  pointer-events: none;
+  height: var(--masthead-h);
+  padding-left: 76px; /* the logo: logo.css */
+  border: var(--border);
+  background: var(--paper);
 }
-.top > * { pointer-events: auto; }
+.top .button { flex: none; width: calc(var(--masthead-h) - var(--line)); min-width: 0; min-height: 0; border-width: 0; border-right: var(--border); }
+.top .button + .button { margin-left: 0; }
+.top .button:active { translate: none; }
+.top .button:focus-visible { outline-offset: -8px; }
+.top nav { margin-right: calc(-1 * var(--line)); }
 
 /* Where the window is narrow, the icons do. */
 @container (max-width: 860px) {
@@ -66,24 +78,36 @@
   .bar .button { padding: 0 10px; }
 }
 
-/* On a small screen the corners become one strip along the top, and the code
-   window starts below it: --masthead is how much it takes. */
+/* On a small screen both are bars with a frame and a shadow: one at the top, one
+   at the bottom, and the code between them. They always stay, whatever a program
+   paints. All buttons are squares: 46px with the line at the side. */
 @media (max-width: 700px), (max-height: 560px) {
+  .bar::after { content: ""; }
+  .bar .button:focus-visible { outline-offset: -8px; }
+
   .top {
-    inset: 0 0 auto;
-    height: var(--masthead);
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 calc(92px + env(safe-area-inset-left)); /* room for the logo */
-    border: 0;
-    border-bottom: var(--border);
-    background: var(--paper);
+    top: var(--bar-top);
+    left: var(--bar-x);
+    padding-left: 92px;
   }
-  .top .button { flex: 0 1 44px; width: auto; min-width: 0; min-height: calc(var(--masthead) - env(safe-area-inset-top) - var(--line)); border-width: 0; border-left: var(--border); }
-  .top .button + .button { margin-left: 0; }
-  .top .button:active { translate: none; }
-  .senses { margin-right: 0; }
 
   /* What the program says, and below it everything that can be done with it */
-  .bar { flex-wrap: wrap; }
-  .bar .status { order: -1; flex: 1 0 100%; padding: 6px 12px; border-left: 0; line-height: 20px; white-space: normal; max-height: 72px; overflow-y: auto; }
-  .bar .button { flex: 1; padding: 0; border-top: var(--border); }
+  .bar {
+    z-index: var(--z-masthead);
+    flex-wrap: wrap;
+    width: min(var(--bar-w), 324px); /* seven buttons and the frame */
+    margin: 8px 0 0 var(--bar-x);
+    border: var(--border);
+    visibility: visible; /* also when the code is hidden */
+  }
+  .bar .status { order: -1; flex: 1 0 100%; padding: 3px 12px; border-left: 0; line-height: 24px; white-space: normal; max-height: 78px; overflow-y: auto; }
+  .bar .button { flex: none; width: 46px; min-width: 0; min-height: 46px; padding: 0; border-top: var(--border); }
+  .bar .button:first-child { width: 44px; } /* no line at its side */
+}
+
+/* A phone on its side has room beside the buttons, and none above them. */
+@media (max-height: 560px) and (min-width: 600px) {
+  .bar { flex-wrap: nowrap; width: var(--bar-w); }
+  .bar .status { order: 0; flex: 1 1 0; padding: 0 14px; border-left: var(--border); line-height: 44px; white-space: nowrap; overflow: hidden; }
+  .bar .button:is(*, :first-child) { width: auto; min-height: 44px; padding: 0 12px; border-top: 0; }
 }
