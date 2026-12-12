@@ -37,6 +37,21 @@ export function createSensors({ getAudio, onChange }) {
 
   listenToInput(memory, { isRunning: () => isRunning });
 
+  let helper = null; // finds movement in the camera's pictures
+
+  function startMovement(isNeeded) {
+    if (!isNeeded || !crossOriginIsolated) return stopMovement();
+    if (helper) return;
+    helper = new Worker(new URL('./movement-worker.js', import.meta.url), { type: 'module' });
+    helper.postMessage(buffers);
+  }
+
+  function stopMovement() {
+    helper?.terminate();
+    helper = null;
+    for (const name of ['movement', 'movementCenter', 'movementGrid']) memory[name].fill(0);
+  }
+
   // What programs can ask for while they run
   const requests = {
     vibrate: (pattern) => navigator.vibrate?.(pattern),
@@ -63,6 +78,7 @@ export function createSensors({ getAudio, onChange }) {
     async start(needs) {
       isRunning = true;
       needed = needs;
+      startMovement(needs.movement);
       const configured = needs.camera && camera.configure({ facing: needs.facing, w: USUAL_CAMERA_WIDTH });
       const answers = Object.entries(switches).map(([name, device]) => (needs[name] ? device.start() : device.stop()));
       await Promise.all([configured, ...answers]);
@@ -87,6 +103,7 @@ export function createSensors({ getAudio, onChange }) {
     stop() {
       isRunning = false;
       for (const device of Object.values(switches)) device.stop();
+      stopMovement();
       if (hasTouch) navigator.vibrate?.(0);
     },
 

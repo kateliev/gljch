@@ -657,6 +657,50 @@ async def swapping_the_camera_for_another_program_leaves_none_on(g):
     equal(await live_tracks(g), [])
 
 
+@test
+async def movement_is_found_where_it_is(g):
+    found = await g.page.evaluate("""async () => {
+        const { createMovementFinder } = await import('/engine/sensors/movement.js');
+        const { createBuffers, openMemory } = await import('/engine/sensors/layout.js');
+        const memory = openMemory(createBuffers());
+        const look = createMovementFinder(memory);
+        const [w, h] = [320, 200];
+        const picture = (box, light = 0) => Uint8ClampedArray.from({ length: w * h * 4 }, (_, i) => {
+          const x = (i >> 2) % w, y = Math.floor((i >> 2) / w);
+          return 80 + light + ((x * 7 + y * 13) % 5) + (box && Math.abs(x - box[0]) < 20 && Math.abs(y - box[1]) < 20 ? 120 : 0); });
+        const now = () => [memory.movement[0], ...memory.movementCenter];
+        const steps = [];
+        const show = (...args) => { look(picture(...args), w, h); steps.push(now()); };
+        show(); show(); show(null, 40); // the first one, the same again, a lamp goes on
+        show([240, 50], 40); show([240, 50], 40);
+        const spot = memory.movementGrid[6 * 32 + 24], elsewhere = memory.movementGrid[18 * 32 + 5];
+        for (let i = 0; i < 12; i++) look(picture([240, 50], 40), w, h);
+        steps.push(now());
+        const big = picture([100, 100]);
+        const start = performance.now();
+        for (let i = 0; i < 50; i++) look(big, w, h);
+        return { steps, spot, elsewhere, ms: (performance.now() - start) / 50 }; }""")
+    steps = found["steps"]
+    equal([step[0] for step in steps[:3]], [0, 0, 0])
+    for step in steps[3:5]:
+        assert step[0] > 0.02 and abs(step[1] - 0.75) < 0.04 and abs(step[2] - 0.25) < 0.04 and step[3] == 1, steps
+    equal(steps[5][3], 0)  # still again
+    assert found["spot"] > 0.3 and found["elsewhere"] == 0, found
+    print(f"{'':14} finding movement takes {found['ms']:.2f} ms a picture")
+
+
+@test
+async def a_program_sees_movement(g):
+    if g.engine == "firefox":  # its pretend camera shows one even colour
+        return
+    await g.run("""let most = 0, middle = null
+        while (time() < 2.5) { most = Math.max(most, motion()); middle = motionCenter() ?? middle; frame() }
+        throw JSON.stringify([most > 0.02, middle?.x > 0 && middle.x < W, motionGrid.length === gridW * gridH, motionAt(9, 9)])""", 4500)
+    equal(json.loads((await g.status()).split(": ", 1)[1])[:3], [True, True, True])
+    await g.page.wait_for_timeout(3000)  # Chromium needs 2 s to end a worker that sleeps
+    assert not [worker.url for worker in g.page.workers if "movement" in worker.url]
+
+
 # --- the editor -------------------------------------------------------------
 
 @test

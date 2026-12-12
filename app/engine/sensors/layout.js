@@ -11,6 +11,8 @@
 export const MAX_TOUCHES = 10;
 export const MAX_KEYS = 16;
 export const BANDS = 32;
+export const GRID_W = 32;
+export const GRID_H = 24;
 
 // Camera pictures are as wide as a program asks, up to this, and have the shape
 // of the screen.
@@ -65,6 +67,11 @@ const FRACTIONS = {
   // The microphone, 0..1
   loudness: 1,
   bands: BANDS, // how loud each pitch is, from low to high
+
+  // What moves in front of the camera, 0..1
+  movement: 1,
+  movementCenter: 3, // x, y, and 1 if anything moves at all
+  movementGrid: GRID_W * GRID_H,
 };
 
 const count = (slots) => Object.values(slots).reduce((sum, length) => sum + length, 0);

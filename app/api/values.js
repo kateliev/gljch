@@ -2,6 +2,7 @@
 
 import { pictureSize } from '../engine/machine/camera.js';
 import { state } from '../engine/machine/state.js';
+import { GRID_H, GRID_W } from '../engine/sensors/layout.js';
 
 export const values = {
   get W() { return state.W; },
@@ -9,6 +10,9 @@ export const values = {
   get orientation() { return state.W > state.H ? 'landscape' : 'portrait'; },
   get camW() { return pictureSize().w; },
   get camH() { return pictureSize().h; },
+  get motionGrid() { return Float32Array.from(state.memory.movementGrid); },
+  get gridW() { return GRID_W; },
+  get gridH() { return GRID_H; },
   get heading() { return state.memory.heading[0]; },
   get touches() {
     const { touchIds, touches } = state.memory;

@@ -4,15 +4,17 @@
 import { tokenize } from '../javascript.js';
 
 // The commands that need something. One with () counts only when it is called.
+const MOVEMENT = ['motion()', 'motionAt()', 'motionCenter()', 'motionGrid'];
 const WORDS = {
-  camera: ['camera()', 'cam()', 'camPixels()', 'camColor()', 'camW', 'camH', 'torch()'],
+  camera: ['camera()', 'cam()', 'camPixels()', 'camColor()', 'camW', 'camH', 'torch()', ...MOVEMENT],
+  movement: MOVEMENT, // in front of the camera; `motion` is the phone's own
   mic: ['mic()', 'fft()', 'bass()', 'mid()', 'treble()', 'beat()'],
   motion: ['tilt', 'heading', 'accel', 'gravity', 'shaken()'],
   keys: ['key()', 'held()'],
 };
 const MAKERS = ['let', 'const', 'var', 'function', 'class'];
 
-// { camera: false, facing: 'user', mic: false, motion: false, keys: true }
+// { camera: false, facing: 'user', movement: false, mic: false, motion: false, keys: true }
 export function needsOf(code) {
   const tokens = tokenize(code).filter(({ kind }) => kind !== 'space' && kind !== 'comment');
   const found = new Set();

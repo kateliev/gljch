@@ -52,6 +52,7 @@
 <h3>The phone</h3>
 <ul>
   <li><code>image(cam(), 0, 0, W, H)</code> fills the screen with what the camera sees. <code>camPixels()</code> gives it to you as numbers.</li>
+  <li><code>motionCenter()</code> is where something moves in front of the camera. Wave, and it follows.</li>
   <li><code>tilt.x</code> and <code>tilt.y</code> say how the phone leans, from -1 to 1. <code>gravity</code> points to where things fall.</li>
   <li><code>shaken()</code> is true once for every shake.</li>
   <li><code>mic()</code> says how loud it is around you, and <code>beat()</code> is true once for every clap. The browser asks you first. If you say no, the program still runs, and hears nothing.</li>
