@@ -22,9 +22,22 @@ jobs:
       - run: playwright install --with-deps chromium firefox
       - run: python tests/smoke_test.py chromium firefox
 
-  deploy:
+  # A job of its own, and a pause before the next one: for some seconds after the
+  # upload GitHub may not find it yet (github.com/actions/deploy-pages/issues/451).
+  # Also, only this way can a failed deploy be run again without a second upload.
+  pack:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/files.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app
+
+  deploy:
+    needs: pack
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -36,11 +49,7 @@ jobs:
     concurrency:
       group: pages
     steps:
-      - uses: actions/checkout@v7
-      - run: python3 tools/files.py
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: app
+      - run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v5
