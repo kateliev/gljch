@@ -1,0 +1,37 @@
+/* The logo is the stop button, on every device and whatever a program does. So
+   nothing in here comes from a custom property: programs can change all of those
+   with ui.css(). Its line is its own, and not one of shared/styles/lines.css. */
+
+.logo {
+  position: fixed;
+  z-index: 2147483647; /* the highest there is, and it comes last on the page */
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  font: 600 14px/1 "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.logo:hover, .logo:active { background: #fff; color: #000; }
+.logo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Something is running, and this stops it. */
+.logo.is-running::before { content: ""; width: 10px; height: 10px; background: currentcolor; }
+
+/* On a small screen it is the start of the strip, unless a picture has it all. */
+@media (max-width: 700px), (max-height: 560px) {
+  body:not(.is-playing) .logo {
+    top: env(safe-area-inset-top);
+    left: env(safe-area-inset-left);
+    height: 42px;
+    border-color: transparent;
+  }
+}

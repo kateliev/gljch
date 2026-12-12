@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="interface/editor/editor.css">
   <link rel="stylesheet" href="interface/tabs/tabs.css">
   <link rel="stylesheet" href="interface/controls/controls.css">
+  <link rel="stylesheet" href="interface/controls/logo.css">
   <link rel="stylesheet" href="interface/overwrite/overwrite.css">
   <link rel="stylesheet" href="interface/senses/senses.css">
   <link rel="stylesheet" href="interface/simulator/simulator.css">
@@ -40,9 +41,9 @@
 </head>
 <body>
   <canvas id="screen"></canvas>
+  <canvas id="paint"></canvas>
 
   <header class="top">
-    <b class="logo">gljch</b>
     <div class="button-row senses" id="senses" role="group" aria-label="What programs can use"></div>
     <nav class="button-row">
       <button class="button button--icon" id="show-code" title="Hide or show the code (Ctrl+Shift+H)" aria-label="Hide or show the code"><i data-icon="code"></i></button>
@@ -65,7 +66,7 @@
         <button class="ear ear--square tabs__more tabs__more--next" title="More tabs" aria-label="More tabs" hidden><i data-icon="next"></i></button>
       </div>
       <div class="bar">
-        <button class="button is-on" id="overwrite" title="Screen overwrite: a running program draws over the code (F2)" aria-label="Screen overwrite" aria-pressed="true"><span class="overwrite__label"><i data-icon="overwrite"></i><span class="button__label">overwrite</span></span></button>
+        <button class="button is-on" id="overwrite" title="Screen overwrite: what a program paints goes over everything but the top of the screen (F2)" aria-label="Screen overwrite" aria-pressed="true"><span class="overwrite__label"><i data-icon="overwrite"></i><span class="button__label">overwrite</span></span></button>
         <div class="status" id="status" role="status">loading...</div>
         <button class="button" id="load" title="Load a program (Ctrl+O)" aria-label="Load a program"><i data-icon="open"></i><span class="button__label">load</span></button>
         <button class="button" id="save" title="Save this program (Ctrl+S)" aria-label="Save this program"><i data-icon="save"></i><span class="button__label">save</span></button>
@@ -84,6 +85,6 @@
 
   <div class="offer" id="offer"></div>
   <p class="note" id="note" role="status" hidden></p>
-  <button class="brake" id="brake" hidden><i data-icon="stop"></i></button>
+  <button class="logo" id="logo" title="Stop (Esc)" aria-label="gljch: stop, and show the code">gljch</button>
 </body>
 </html>

@@ -3,33 +3,12 @@
 body.is-playing { touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 body.is-playing :is(.top, .help) { display: none; }
 
-/* Nothing in here comes from a custom property: a program can change all of
-   those with ui.css(), and the brake has to stay where it is. */
-.brake {
-  position: fixed;
-  z-index: 2147483647; /* the highest there is, and it comes last on the page */
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-content: center;
-  padding: 0;
-  border: 2px solid #fff;
-  border-radius: 0;
-  background: #000;
-  color: #fff;
-  opacity: .7;
-  touch-action: manipulation;
-}
-.brake:active { opacity: 1; background: #fff; color: #000; }
-
 .note {
   position: fixed;
   z-index: 2147483646;
-  left: max(12px, env(safe-area-inset-left));
-  right: 72px;
-  top: max(12px, env(safe-area-inset-top));
+  left: calc(112px + env(safe-area-inset-left)); /* beside the logo */
+  right: max(12px, env(safe-area-inset-right));
+  top: max(16px, env(safe-area-inset-top));
   width: fit-content;
   margin: 0;
   padding: 10px 12px;

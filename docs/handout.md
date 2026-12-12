@@ -36,6 +36,8 @@ Both are self-contained and open straight from disk.
 
 Since then, Safe and Wild mode have become one switch, **Screen overwrite**: off is what this document calls Safe, on is Wild. Later the Safe/Wild split went away: `editor.*` and `ui.*` effects always apply, and the switch decides only whether the program's picture is drawn over the code or under it. The editor has tabs, each a program of its own; the open ones are remembered in localStorage, which a running program cannot reach (that is why it is not IndexedDB, see rule 6). Programs can be saved to files and loaded back. The rest of phase 3 is still open.
 
+**Overwrite really overwrites** (the owner's decision, December 2026). It used to be blended over the code, which only tinted the dark places. Now it works like the one text screen of an Apple II: what a program paints replaces whatever is there, black included, and what it does not paint stays. For that, a program starts on a clear canvas (`#paint`), and the pictures of earlier programs are on another one (`#screen`), behind the interface; Esc, or the next run, moves the paint there. So `blend()` mixes only with what the same run has painted. The masthead stays on top, with capture and show code. **The logo is the stop button on every device**, above everything, and takes nothing from custom properties, because `ui.css()` can change those.
+
 ### The three layers
 
 gljch is plain JavaScript with shortcuts. It stays in one repository, in three layers:
@@ -215,7 +217,6 @@ How it works, where it is not obvious:
 - **Directions.** Everything is turned to the screen as its user sees it: x right, y down, z into the glass. `tilt` comes from where gravity points, not straight from beta and gamma, which jump when a phone stands upright.
 - **Camera pictures have the shape of the screen.** The rest is cut off. So `image(cam(), 0, 0, W, H)` never stretches a face, and `motionCenter()` is the same place on the screen.
 - **Nothing leaves.** A program can come from a stranger's link and see through the camera. So programs cannot reach the network at all: the worker they run in gets a content security policy (`app/sw.js`, and the development server), and the page has one in `index.html`, because an address in `ui.css()` would be a way out too. Anything new that loads from another host has to be added there. Libraries (phase 6) will have to go through the page.
-- **The brake** takes nothing from custom properties, because `ui.css()` can change those.
 
 Still to do:
 - **Try it on a real Android phone and a real iPhone.** Nothing of it has been yet; the tests use pretend sensors.

@@ -13,7 +13,7 @@ const TYPES = /^Apple/.test(navigator.vendor)
 // getMic(): the microphone's track, if it is on
 // onFile({ blob, kind: 'picture' or 'clip', extension })
 // onRecording(seconds left), and null when it is over
-export function createRecorder({ canvas, screen, sound, getMic, onFile, onRecording, onProblem }) {
+export function createRecorder({ screen, sound, getMic, onFile, onRecording, onProblem }) {
   let isSnapping = false;
   let recorder = null;
   let timer = 0;
@@ -22,11 +22,9 @@ export function createRecorder({ canvas, screen, sound, getMic, onFile, onRecord
     if (isSnapping) return; // a program can ask all the time
     isSnapping = true;
     try {
-      const { image } = await screen.snapshot();
-      const paper = new OffscreenCanvas(image.width, image.height);
-      paper.getContext('2d').drawImage(image, 0, 0);
-      image.close();
-      onFile({ blob: await paper.convertToBlob({ type: 'image/png' }), kind: 'picture', extension: 'png' });
+      const picture = screen.picture();
+      const blob = await new Promise((resolve) => picture.toBlob(resolve, 'image/png'));
+      if (blob) onFile({ blob, kind: 'picture', extension: 'png' });
     } catch (error) {
       onProblem(error);
     } finally {
@@ -38,9 +36,11 @@ export function createRecorder({ canvas, screen, sound, getMic, onFile, onRecord
     if (recorder) return;
     const length = Math.min(MAX_SECONDS, Math.max(1, Number(seconds) || 5));
     let hearing = null;
+    let film = null;
     try {
       const mimeType = TYPES.find((type) => MediaRecorder.isTypeSupported(type));
-      const stream = canvas.captureStream(FRAMES);
+      film = screen.film(FRAMES);
+      const { stream } = film;
       hearing = sound.listen(getMic());
       if (hearing) stream.addTrack(hearing.track);
       const pieces = [];
@@ -48,6 +48,7 @@ export function createRecorder({ canvas, screen, sound, getMic, onFile, onRecord
       recorder.ondataavailable = ({ data }) => pieces.push(data);
       recorder.onstop = () => {
         hearing?.stop();
+        film.stop();
         for (const track of stream.getTracks()) track.stop();
         recorder = null;
         onRecording(null);
@@ -59,6 +60,7 @@ export function createRecorder({ canvas, screen, sound, getMic, onFile, onRecord
     } catch (error) {
       recorder = null;
       hearing?.stop();
+      film?.stop();
       onProblem(error);
     }
   }

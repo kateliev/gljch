@@ -1,5 +1,5 @@
-/* Bottom edge of the prompt. It sits above the picture, and Screen overwrite leaves
-   it alone, so Stop can always be reached. */
+/* Bottom edge of the prompt. Screen overwrite covers it like the rest of the
+   window; the logo is the way out that never goes away: logo.css. */
 
 .bar {
   position: relative;
@@ -45,28 +45,20 @@
 #overwrite.is-on { background: var(--ink); color: var(--paper); }
 #overwrite .overwrite__label { display: inline-flex; align-items: center; gap: 6px; }
 
-/* Corners of the screen */
+/* Corners of the screen. Nothing covers them, so that the mess can be captured. */
 
 .top {
   position: fixed;
   /* clear of a phone's notch */
   inset: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) auto max(var(--edge), env(safe-area-inset-left));
-  z-index: var(--z-controls);
+  z-index: var(--z-masthead);
   border: 0; /* or lines.css draws one around it */
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end; /* the logo is on the left */
   align-items: center;
   pointer-events: none;
 }
 .top > * { pointer-events: auto; }
-
-.logo {
-  padding: 0 12px;
-  border: var(--border);
-  background: var(--paper);
-  font-weight: 600;
-  line-height: calc(var(--hit) - 2 * var(--line));
-}
 
 /* Where the window is narrow, the icons do. */
 @container (max-width: 860px) {
@@ -80,13 +72,12 @@
   .top {
     inset: 0 0 auto;
     height: var(--masthead);
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 calc(92px + env(safe-area-inset-left)); /* room for the logo */
     border: 0;
     border-bottom: var(--border);
     background: var(--paper);
   }
-  .logo { border-width: 0; }
-  .top .button { min-height: calc(var(--masthead) - env(safe-area-inset-top) - var(--line)); border-width: 0; border-left: var(--border); }
+  .top .button { flex: 0 1 44px; width: auto; min-width: 0; min-height: calc(var(--masthead) - env(safe-area-inset-top) - var(--line)); border-width: 0; border-left: var(--border); }
   .top .button + .button { margin-left: 0; }
   .top .button:active { translate: none; }
   .senses { margin-right: 0; }

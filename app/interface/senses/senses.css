@@ -4,6 +4,3 @@
 .sense { color: var(--dim); }
 .sense[data-look="on"] { background: var(--ink); color: var(--paper); }
 .sense[data-look="denied"] { color: var(--error); }
-
-/* On a narrow screen there is room for buttons only. */
-@media (max-width: 400px) { .top:has(.sense:not([hidden])) .logo { display: none; } }

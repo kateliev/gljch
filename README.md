@@ -28,18 +28,19 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 | Alt+C | capture everything on the screen, effects included, as a PNG |
 | Alt+N, Alt+W, Alt+1 to Alt+9 | new tab, close it, go to a tab |
 | F1 | help, reference and examples |
-| F2 | Screen overwrite: a running program draws over the code, or under it |
+| F2 | Screen overwrite: a running program paints over everything but the top of the screen, or behind the code |
 | Ctrl+Shift+H | hide or show the code |
 
 The buttons at the code window are for the program in it: load, save, copy a link,
 send it to a phone, stop, run. The ones at the top of the screen are for everything:
-hide the code, capture the screen, full screen, help.
+show the code, capture the screen, full screen, help. The logo is the stop button,
+on every device, and no program can cover it.
 
 ## On a phone
 
 A phone opens with the code, like a computer, and runs nothing by itself. **Run**
 gives the program the whole screen, with the phone's camera, microphone and motion
-sensors. The square in the corner stops it, and so does a tap with three fingers;
+sensors. The logo in the corner stops it, and so does a tap with three fingers;
 two fingers show the code while it runs.
 
 To bring a program from a computer, press **send** there and point the phone's

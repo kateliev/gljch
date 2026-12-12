@@ -2,7 +2,7 @@
 
 .simulator {
   position: fixed;
-  z-index: var(--z-controls);
+  z-index: var(--z-masthead); /* it is for the program that runs, so the paint leaves it alone */
   bottom: var(--edge);
   left: 50%;
   translate: -50%;

@@ -1,8 +1,9 @@
-#screen {
+#screen, #paint {
   position: fixed;
   inset: 0;
   z-index: var(--z-screen, -1);
   display: block;
   width: 100%; /* not vw and vh: on a phone those count the browser's own bars */
   height: 100%;
+  pointer-events: none; /* whatever is covered can still be pressed */
 }

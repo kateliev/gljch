@@ -37,12 +37,13 @@
   --edge: 16px;
   --masthead: 56px; /* what the corners take at the top of the screen */
 
-  /* Stacking order. Screen overwrite moves the screen from the
-     bottom to --z-overwrite. */
+  /* Stacking order. Screen overwrite moves the paint from the bottom to
+     --z-overwrite: over the code window, under the masthead and what it opens. */
   --z-screen: -1;
   --z-editor: 1;
-  --z-overwrite: 3;
   --z-controls: 10;
+  --z-overwrite: 15;
+  --z-masthead: 18;
   --z-help: 20;
   --z-crash: 30;
 }

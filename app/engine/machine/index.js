@@ -39,13 +39,13 @@ async function loadFonts(faces) {
   }));
 }
 
-async function run({ code, width, height, image, buffers }) {
+async function run({ code, width, height, buffers }) {
   await fontsReady;
   state.memory = openMemory(buffers ?? createBuffers());
   if (!state.memory.screen[0]) state.memory.screen.set([width, height]);
   forgetEvents('keyPresses', 'taps', 'shakes', 'beats');
   try {
-    openDisplay(width, height, image);
+    openDisplay(width, height);
   } catch (error) {
     post({ type: 'error', kind: 'machine', message: `this browser is too old for gljch (${error.message})` });
     return;

@@ -38,11 +38,10 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
     const next = spare;
     spare = null;
     const [worker] = await Promise.all([next ?? prepare(), ready]);
-    const { image, width, height } = await screen.snapshot(); // now: getting ready can change the size
+    const { width, height } = screen.size(); // now: getting ready can change it
     spare ??= prepare();
     if (id !== lastRun) { // stopped or run again in the meantime
       worker.terminate();
-      image?.close();
       return;
     }
 
@@ -61,7 +60,7 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
       if (worker === current) finish({ reason: 'error', message: messageOf(event) });
     };
     if (worker.failure) return finish({ reason: 'error', message: worker.failure });
-    worker.postMessage({ type: 'run', code, width, height, image, buffers }, image ? [image] : []);
+    worker.postMessage({ type: 'run', code, width, height, buffers });
   }
 
   async function fail({ kind, message, line }, code) {

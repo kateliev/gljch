@@ -23,7 +23,9 @@ let out, outCtx;
 let lastFrame = -Infinity;
 let lastWait = -Infinity;
 
-export function openDisplay(width, height, previous) {
+// The canvas starts clear, and not black: what the program does not paint stays
+// as it was on the page.
+export function openDisplay(width, height) {
   state.W = width;
   state.H = height;
   state.canvas = new OffscreenCanvas(width, height);
@@ -31,14 +33,7 @@ export function openDisplay(width, height, previous) {
   out = new OffscreenCanvas(width, height);
   outCtx = out.getContext('2d');
 
-  const { ctx } = state;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, width, height);
-  if (previous) {
-    ctx.drawImage(previous, 0, 0, width, height);
-    previous.close();
-  }
-  ctx.lineWidth = 2;
+  state.ctx.lineWidth = 2;
   forgetEvents('screenChanges');
 }
 

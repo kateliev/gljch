@@ -8,6 +8,7 @@ export function createControls(actions) {
 
   $('#run').onclick = actions.run;
   $('#stop').onclick = actions.stop;
+  $('#logo').onclick = actions.stop;
   $('#save').onclick = actions.save;
   $('#load').onclick = actions.load;
   overwrite.onclick = actions.toggleOverwrite;
@@ -90,5 +91,10 @@ export function createControls(actions) {
     overwrite.setAttribute('aria-pressed', on);
   }
 
-  return { setStatus, setOverwrite, enterFullscreen };
+  // The logo shows that it can stop something.
+  function setRunning(isRunning) {
+    $('#logo').classList.toggle('is-running', isRunning);
+  }
+
+  return { setStatus, setRunning, setOverwrite, enterFullscreen };
 }

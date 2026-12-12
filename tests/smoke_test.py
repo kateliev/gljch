@@ -69,6 +69,12 @@ def pages_test(fn):
     return test(fn)
 
 
+# What is at a spot of the picture: both its layers, without the interface
+LOOK = """([x, y]) => { const look = (x, y) => { const ctx = new OffscreenCanvas(1, 1).getContext('2d');
+    for (const id of ['screen', 'paint']) ctx.drawImage(document.getElementById(id), -x, -y);
+    return [...ctx.getImageData(0, 0, 1, 1).data]; }; return """
+
+
 class Gljch:
     """The page, as a user sees it."""
 
@@ -115,7 +121,7 @@ class Gljch:
 
     async def pixel(self, x, y):
         return await self.page.evaluate(
-            "([x, y]) => [...document.querySelector('#screen').getContext('2d').getImageData(x, y, 1, 1).data]",
+            LOOK + "look(x, y); }",
             [x, y],
         )
 
@@ -276,7 +282,7 @@ async def animation_does_not_flicker(g):
     # A finished picture is white at the corner. Black would be a half-drawn one.
     await g.run('while (true) { cls(); for (let i = 0; i < 3000; i++) plot(400, 400); color("white"); rect(0, 0, 20, 20); color("red"); frame() }')
     dark = await g.page.evaluate(
-        """async () => { const ctx = document.querySelector('#screen').getContext('2d'); let dark = 0;
+        """async () => { const ctx = document.querySelector('#paint').getContext('2d'); let dark = 0;
             for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame);
               if (ctx.getImageData(5, 5, 1, 1).data[0] < 255) dark++; } return dark; }"""
     )
@@ -306,7 +312,7 @@ WATCH = "cls('#010203')\nframe()\nconst seen = []\nconst end = time() + {seconds
 async def watch(g, look, act, seconds=2):
     """look: a statement that puts things in `seen`, over and over, while act() goes on."""
     await g.run(WATCH.format(look=look, seconds=seconds), 0)
-    await g.until("[...document.querySelector('#screen').getContext('2d').getImageData(9, 9, 1, 1).data].join() === '1,2,3,255'")
+    await g.until("[...document.querySelector('#paint').getContext('2d').getImageData(9, 9, 1, 1).data].join() === '1,2,3,255'")
     await g.page.wait_for_timeout(80)  # one look before anything happens
     await act()
     await g.until("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
@@ -1410,6 +1416,86 @@ async def a_program_too_big_for_a_qr_code_says_so(g):
 
 # --- Screen overwrite -------------------------------------------------------
 
+async def seen(g, *places):
+    """The colours on the glass, the interface included, as a user sees them."""
+    picture = base64.b64encode(await g.page.screenshot()).decode()
+    return await g.page.evaluate("""async ([data, places]) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        return places.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3)); }""", [picture, places])
+
+
+RED, BLUE, BLACK, WHITE = [255, 0, 0], [0, 0, 255], [0, 0, 0], [255, 255, 255]
+FRAME, BAR = (161, 400), (600, 699)  # the line on the left of the code window, and the one under its buttons
+
+
+@test
+async def paint_replaces_whatever_is_there(g):
+    equal(await seen(g, FRAME, BAR), [WHITE, WHITE])
+    await g.run("color('red'); rect(0, 300, 400, 200)\nwhile (true) frame()")
+    equal(await seen(g, FRAME, (300, 450), BAR), [RED, RED, WHITE])  # only where it paints
+    await g.page.evaluate("document.querySelector('.is-open .editor__input').value += ' '")
+    await g.run("cls()\nwhile (true) frame()")
+    equal(await seen(g, FRAME, BAR), [BLACK, BLACK])  # black is a colour like any other
+    await g.esc()
+    equal(await seen(g, FRAME, BAR, (5, 795)), [WHITE, WHITE, BLACK])
+
+
+@test
+async def earlier_pictures_stay_behind_the_code(g):
+    await g.run("cls('red')")
+    await g.ended()
+    equal(await seen(g, FRAME, (5, 795)), [RED, RED])  # the mess stays on top until somebody wants the code
+    await g.run("color('blue'); rect(0, 700, 99, 99)\nwhile (true) frame()")
+    equal(await seen(g, FRAME, (5, 795), (1200, 400)), [WHITE, BLUE, RED])
+
+
+@test
+async def without_overwrite_the_paint_is_behind(g):
+    await g.page.click("#overwrite")
+    await g.run("cls('red')\nwhile (true) frame()")
+    equal(await seen(g, FRAME, BAR, (5, 795)), [WHITE, WHITE, RED])
+    await g.page.keyboard.press("F2")
+    equal(await seen(g, FRAME, BAR), [RED, RED])
+
+
+@test
+async def the_masthead_stays_on_top(g):
+    await g.run("cls('red')\nwhile (true) { cls('red'); frame() }")
+    box = await g.page.locator("#capture").bounding_box()
+    edge = (int(box["x"]), int(box["y"]) + 20)
+    equal(await seen(g, edge), [WHITE])
+    await g.page.click("#show-code")  # up, and down again, and the program does not notice
+    equal(await seen(g, FRAME), [WHITE])
+    await g.page.click("#show-code")
+    equal(await seen(g, FRAME), [RED])
+    assert (await g.status()).startswith("running"), await g.status()
+    await captured(g, lambda: g.page.click("#capture"))
+    await g.page.click("#open-help")
+    equal(await seen(g, (1200, 700)), [BLACK])
+
+
+@test
+async def the_logo_stops_whatever_a_program_does(g):
+    for code in ["while (true) cls(rnd(360))", WRECK, 'ui.css("--ink", "#000"); ui.css("--z-overwrite", "99999999999"); ui.css("--font-code", "none")\nwhile (true) { cls(); frame() }']:
+        await g.run(code)
+        assert "is-running" in await g.page.get_attribute("#logo", "class")
+        equal(await seen(g, (17, 30)), [WHITE])  # its line
+        await g.page.click("#logo")
+        equal((await g.status(), await g.editor_style()), ("stopped", CLEAN))
+        equal(await seen(g, FRAME), [WHITE])
+        assert "is-running" not in await g.page.get_attribute("#logo", "class")
+
+
+@test
+async def an_error_can_be_read(g):
+    await g.run("cls('red')\nwait(200)\nfoo()", 900)
+    equal(await seen(g, FRAME, (5, 795)), [WHITE, RED])
+
+
 @test
 async def screen_overwrite_starts_on(g):
     equal(await g.page.get_attribute("#overwrite", "aria-pressed"), "true")
@@ -1608,7 +1694,7 @@ async def fingers(g, count, ms=60, apart=0):
 
 
 async def on_screen(g):
-    return await g.page.evaluate("""() => ['brake', 'run', 'note'].filter((id) => {
+    return await g.page.evaluate("""() => ['logo', 'run', 'note'].filter((id) => {
         const element = document.getElementById(id), { width } = element.getBoundingClientRect();
         return width && getComputedStyle(element).visibility === 'visible'; })""")
 
@@ -1619,47 +1705,47 @@ async def type_and_play(g, code, ms=600):
 
 @phone_test
 async def a_phone_opens_with_the_code_and_runs_nothing(g):
-    equal((await on_screen(g), await g.status()), (["run"], "ready"))
+    equal((await on_screen(g), await g.status()), (["logo", "run"], "ready"))
     equal(await g.pixel(195, 780), [0, 0, 0, 0])  # not even the first picture
     await g.page.click("#run")
     await g.page.wait_for_timeout(500)
-    equal(await on_screen(g), ["brake"])
+    equal(await on_screen(g), ["logo"])
     equal(await g.page.evaluate("fullscreens"), 1)
     equal(await g.page.evaluate("[getComputedStyle(document.querySelector('.top')).display, innerWidth, document.querySelector('#screen').width]"), ["none", 390, 390])
-    await g.page.click("#brake")
-    equal((await on_screen(g), await g.status()), (["run"], "stopped"))
+    await g.page.click("#logo")
+    equal((await on_screen(g), await g.status()), (["logo", "run"], "stopped"))
 
 
 @phone_test
 async def the_brake_works_whatever_a_program_does(g):
     await g.page.evaluate(SPY)
-    for brake in [lambda: g.page.click("#brake"), lambda: fingers(g, 3)]:
+    for brake in [lambda: g.page.click("#logo"), lambda: fingers(g, 3)]:
         await type_and_play(g, '''ui.css("--ink", "black"); ui.css("--z-crash", "99999"); ui.fade(0); editor.fade(0); editor.crash("you are lost")
             while (true) { cam(); cls(rnd(360)); ui.glitch(400) }''', 1200)
         equal(await live_tracks(g), ["video"])
         await brake()
         await g.page.wait_for_timeout(200)
-        equal((await live_tracks(g), await on_screen(g), await g.status()), ([], ["run"], "stopped"))
+        equal((await live_tracks(g), await on_screen(g), await g.status()), ([], ["logo", "run"], "stopped"))
         equal(await g.editor_style(), CLEAN)
 
 
 @phone_test
 async def two_fingers_show_the_code_and_hide_it(g):
     await type_and_play(g, "while (true) frame()")
-    for want in [["run"], ["brake"]]:
+    for want in [["logo", "run"], ["logo"]]:
         await fingers(g, 2)
         equal(await on_screen(g), want)
     await fingers(g, 2, ms=600)  # holding
     await fingers(g, 2, apart=200)  # drumming
     await fingers(g, 1)
-    equal(await on_screen(g), ["brake"])
+    equal(await on_screen(g), ["logo"])
     assert (await g.status()).startswith("running"), await g.status()
 
 
 @phone_test
 async def an_error_shows_the_code(g):
     await type_and_play(g, "cls()\nwait(300)\nfoo()", 1000)
-    equal(await on_screen(g), ["run"])
+    equal(await on_screen(g), ["logo", "run"])
     assert "foo" in await g.status(), await g.status()
 
 
@@ -1668,7 +1754,7 @@ async def a_no_is_said_over_the_picture(g):
     await g.page.evaluate(SPY)
     await g.page.evaluate("window.refuse = ['video']")
     await type_and_play(g, "while (true) { cam(); frame() }")
-    equal(await on_screen(g), ["brake", "note"])
+    equal(await on_screen(g), ["logo", "note"])
     assert "without the camera" in await g.page.inner_text("#note"), await g.page.inner_text("#note")
 
 
@@ -1706,7 +1792,7 @@ async def the_screen_stays_awake_while_a_program_runs(g):
         Object.defineProperty(navigator, 'wakeLock', { value: { async request() { locks++; return { async release() { locks--; } }; } } }); }""")
     await type_and_play(g, "while (true) frame()")
     equal(await g.page.evaluate("locks"), 1)
-    await g.page.click("#brake")
+    await g.page.click("#logo")
     equal(await g.page.evaluate("locks"), 0)
 
 
@@ -1720,7 +1806,7 @@ async def nothing_overlaps_on_a_small_screen(g):
             const box = (element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
             return { top: box(document.querySelector('.top')), tabs: box(document.querySelector('.tab')), window: box(document.querySelector('.prompt')),
               editor: box(document.querySelector('.editor')),
-              buttons: [...document.querySelectorAll('.top .button, .bar .button')].map(box).filter((b) => b.right > b.left) }; }""")
+              buttons: [...document.querySelectorAll('.top .button, .bar .button, #logo')].map(box).filter((b) => b.right > b.left) }; }""")
         assert found["top"]["bottom"] <= found["tabs"]["top"], (width, height, found["top"], found["tabs"])
         assert found["window"]["bottom"] + 8 <= height and found["window"]["right"] + 8 <= width, (width, height, found["window"])
         assert found["editor"]["bottom"] - found["editor"]["top"] > 80, (width, height, found["editor"])
@@ -1850,7 +1936,7 @@ async def can_start_after_loading_twice(g):
     await g.page.wait_for_selector("[data-load]", state="attached")
     await g.page.click("#run")
     await g.page.wait_for_timeout(800)
-    equal(await on_screen(g), ["brake"])
+    equal(await on_screen(g), ["logo"])
 
 
 # ----------------------------------------------------------------------------

@@ -1,9 +1,5 @@
-/* Screen overwrite: the picture moves on top of the code. Black is see-through. */
-body.is-overwriting #screen {
-  z-index: var(--z-overwrite);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
+/* Screen overwrite: the paint goes over the interface. */
+body.is-overwriting #paint { z-index: var(--z-overwrite); }
 
 .editor.is-shaking { animation: overwrite-shake .07s linear infinite; }
 @keyframes overwrite-shake {

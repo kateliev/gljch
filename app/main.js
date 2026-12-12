@@ -45,12 +45,11 @@ let isTouched = false; // the user has started to do something
 
 const sound = createSound();
 const sensors = createSensors({ getAudio: () => sound.wake(), onChange: onSense });
-const screen = createScreen($('#screen'), { onResize: sensors.setScreen });
+const screen = createScreen({ lower: $('#screen'), upper: $('#paint') }, { onResize: sensors.setScreen });
 
 const offer = createOffer($('#offer'), { texts: offerTexts });
 
 const recorder = createRecorder({
-  canvas: $('#screen'),
   screen,
   sound,
   getMic: () => sensors.micTrack,
@@ -78,7 +77,7 @@ const tabs = createTabs($('#tabs'), {
   onProblem: (message) => setStatus(message, 'error'),
 });
 
-const overwrite = createOverwrite({ editor: $('#editor'), crash: $('#crash'), onCrashTap: () => stop() });
+const overwrite = createOverwrite({ editor: $('#editor'), crash: $('#crash'), onCrashTap: () => stop(), onSettle: screen.settle });
 
 const runner = createRunner({
   workerUrl: new URL('./api/worker.js', import.meta.url),
@@ -100,6 +99,7 @@ const runner = createRunner({
     if (reason !== 'done') recorder.stop(); // a still picture can be recorded, too
     isBooting = false;
     if (reason === 'error') {
+      overwrite.setUnder(true); // or nobody could read it
       if (!wasBooting) showCode();
       program?.page.markWrong(line, code);
       const where = !program || program === tabs.current ? '' : `${program.name}: `;
@@ -114,6 +114,7 @@ const runner = createRunner({
 function setRunning(program) {
   running = program;
   tabs.setRunning(program);
+  controls.setRunning(Boolean(program));
   phone?.setRunning(Boolean(program));
 }
 
@@ -221,10 +222,12 @@ function setRunningStatus(text) {
 
 const senses = createSenses($('#senses'), { texts: permissions, onToggle: toggleSense });
 
-const phone = isPhone ? createPhone({ brake: $('#brake'), note: $('#note') }, {
-  texts: phoneTexts,
+const phone = isPhone ? createPhone({ note: $('#note') }, {
   onBrake: () => stop(),
-  onCode: (isVisible) => editor.show(isVisible),
+  onCode(isVisible) {
+    editor.show(isVisible);
+    overwrite.setUnder(isVisible);
+  },
 }) : null;
 
 const send = createSend($('#send-panel'), { texts: sendTexts, onCopy: copy });
@@ -295,6 +298,16 @@ async function openLink() {
   }
 }
 
+// Where a program can cover the code, this lifts the code out of the paint and
+// lets it sink again. Elsewhere it hides the code and shows it.
+function toggleCode() {
+  if (phone) return phone.toggleCode();
+  if (!overwrite.canCover) return editor.show(!editor.isVisible);
+  const isSeen = editor.isVisible && overwrite.isUnder;
+  editor.show(true);
+  overwrite.setUnder(!isSeen);
+}
+
 const controls = createControls({
   run: () => run(),
   stop,
@@ -311,7 +324,7 @@ const controls = createControls({
     overwrite.set(!overwrite.isOn);
     controls.setOverwrite(overwrite.isOn);
   },
-  toggleCode: () => (phone ? phone.toggleCode() : editor.show(!editor.isVisible)),
+  toggleCode,
   toggleSimulator: () => simulator?.toggle(),
   toggleHelp: () => help?.toggle(),
   capture: captureAll,
