@@ -72,8 +72,8 @@ export function listenToInput(memory, { isRunning }) {
     hold(event);
     memory.lastKey[0] = key;
     Atomics.add(memory.keyPresses, 0, 1);
-    // Or Space presses a button, and Firefox starts to search.
-    if (isRunning() && event.key !== 'Tab') event.preventDefault();
+    // Or the page scrolls, and Firefox starts to search.
+    if (isRunning() && event.key !== 'Tab' && !event.target.closest?.(REACTS)) event.preventDefault();
   });
   addEventListener('keyup', (event) => {
     const slot = keys.get(event.code);

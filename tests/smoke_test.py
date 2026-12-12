@@ -290,6 +290,7 @@ async def watch(g, look, act, seconds=2):
     """look: a statement that puts things in `seen`, over and over, while act() goes on."""
     await g.run(WATCH.format(look=look, seconds=seconds), 0)
     await g.page.wait_for_function("[...document.querySelector('#screen').getContext('2d').getImageData(9, 9, 1, 1).data].join() === '1,2,3,255'")
+    await g.page.wait_for_timeout(80)  # one look before anything happens
     await act()
     await g.page.wait_for_function("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
     return json.loads((await g.status()).split(": ", 1)[1])
@@ -516,6 +517,22 @@ async def the_microphone_is_on_only_while_a_program_needs_it(g):
 
 
 @test
+async def the_text_of_a_program_says_what_it_needs(g):
+    for code, want in [
+        ("print(`loud: ${mic()} ${1}`)", ["mic"]),
+        ("image(cam(), 0, 0)", ["camera"]),
+        ("if (motionCenter()) cls()", ["camera", "movement"]),
+        ("rect(tilt.x, gravity.y, 1, 1)", ["motion"]),
+        ("editor.tilt(5); thing.mic(); // cam()", []),
+        ("let beat = 0; function mid(a) { return a }; mid(beat); const heading = 1", []),
+        ("'mic()' + `cam()`", []),
+        ("while (held('a')) {", ["keys"]),
+    ]:
+        needs = await g.page.evaluate("async (code) => (await import('/engine/sensors/needs.js')).needsOf(code)", code)
+        equal((code, sorted(name for name, is_needed in needs.items() if is_needed is True)), (code, want))
+
+
+@test
 async def a_program_hears(g):
     await g.run("""let loudest = 0, bands = []
         while (time() < 3) { loudest = Math.max(loudest, mic()); bands = [...fft()].map((v, i) => Math.max(v, bands[i] ?? 0)); wait(5) }
@@ -653,6 +670,21 @@ async def camera_and_microphone_are_one_question(g):
 
 
 @test
+async def esc_before_the_first_picture_turns_the_camera_off(g):
+    await g.page.evaluate(SPY)
+    await g.page.evaluate("HTMLVideoElement.prototype.requestVideoFrameCallback = () => {}")  # so that none ever comes
+    await g.run("while (true) { cam(); mic(); frame() }", 500)
+    equal(sorted(await live_tracks(g)), ["audio", "video"])
+    await g.esc()
+    equal(await live_tracks(g), [])
+    await g.page.click("#run")  # and at once again
+    await g.page.wait_for_timeout(500)
+    equal(sorted(await live_tracks(g)), ["audio", "video"])
+    await g.esc()
+    equal(await live_tracks(g), [])
+
+
+@test
 async def swapping_the_camera_for_another_program_leaves_none_on(g):
     await g.page.evaluate(SPY)
     for code in ['camera({ facing: "environment" }); while (true) { cam(); frame() }', "while (true) { cam(); frame() }", "while (true) frame()"]:
@@ -698,7 +730,7 @@ async def movement_is_found_where_it_is(g):
         assert step[0] > 0.02 and abs(step[1] - 0.75) < 0.04 and abs(step[2] - 0.25) < 0.04 and step[3] == 1, steps
     equal(steps[5][3], 0)  # still again
     assert found["spot"] > 0.3 and found["elsewhere"] == 0, found
-    print(f"{'':14} finding movement takes {found['ms']:.2f} ms a picture")
+    assert found["ms"] < 10, found  # really under 1; but a busy machine is no reason to fail
 
 
 @test
@@ -1649,6 +1681,7 @@ async def pages_becomes_isolated_and_works_offline(g):
     await g.page.wait_for_timeout(1500)
     await g.run('cls("red")')
     equal(await g.pixel(5, 5), [255, 0, 0, 255])
+    assert await g.page.evaluate("async () => Boolean(await caches.match(new URL('engine/sensors/movement-worker.js', location)))")
     await g.offline()
     await g.page.reload()
     await g.page.wait_for_selector("[data-load]", state="attached")

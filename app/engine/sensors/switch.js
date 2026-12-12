@@ -2,14 +2,15 @@
 // sensors. It is on only while a program that needs it is running.
 //
 // open(onLost) may take as long as somebody thinks about the browser's question,
-// and the program may be over by then. It calls onLost() if the sensor goes away.
+// and the program may be over by then: after a close(), an open() that is still
+// under way has to leave everything off. It calls onLost() if the sensor goes away.
 
 // States: off, asking, on, denied (somebody said no), missing (there is none).
 export function createSwitch({ open, close, onChange }) {
   let state = 'off';
-  let isWanted = false;
   let isMuted = false; // switched off by hand
   let opening = null;
+  let lastAsk = 0;
 
   function become(next) {
     state = next;
@@ -17,17 +18,16 @@ export function createSwitch({ open, close, onChange }) {
   }
 
   async function ask() {
+    const id = ++lastAsk;
     become('asking');
+    let answer = 'on';
     try {
       await open(lose);
-      if (isWanted) return become('on');
-      close();
-      become('off');
     } catch (error) {
-      become(error.name === 'NotAllowedError' || error.name === 'SecurityError' ? 'denied' : 'missing');
-    } finally {
-      opening = null;
+      answer = error.name === 'NotAllowedError' || error.name === 'SecurityError' ? 'denied' : 'missing';
     }
+    // Stopped in the meantime. A no still counts.
+    if (id === lastAsk || (answer === 'denied' && state === 'off')) become(answer);
   }
 
   function lose() {
@@ -40,15 +40,14 @@ export function createSwitch({ open, close, onChange }) {
   // itself: only if somebody presses the button.
   function start({ askAgain = false } = {}) {
     if (isMuted || (state === 'denied' && !askAgain)) return null;
-    isWanted = true;
     if (state === 'on') return null;
-    opening ??= ask();
+    if (state !== 'asking') opening = ask();
     return opening;
   }
 
   function stop() {
-    isWanted = false;
-    if (state !== 'on') return;
+    if (state !== 'on' && state !== 'asking') return;
+    lastAsk++;
     close();
     become('off');
   }

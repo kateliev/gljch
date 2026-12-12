@@ -174,8 +174,8 @@ function showRunning() {
   const named = (wanted) => Object.keys(sensing)
     .filter((name) => sensing[name].state === wanted && !sensing[name].isMuted && !(name === 'motion' && simulator))
     .map((name) => permissions[name].name).join(' and ');
-  const denied = named('denied');
-  if (denied) setStatus(permissions.runningWithout(denied), 'running');
+  const without = [named('denied'), named('missing')].filter(Boolean).join(' and ');
+  if (without) setStatus(permissions.runningWithout(without), 'running');
   else setStatus(permissions.running, 'running');
   clearTimeout(askingTimer);
   if (named('asking')) askingTimer = setTimeout(() => setStatus(permissions.asking(named('asking')), 'running'), ASKING_MS);
@@ -336,7 +336,7 @@ const wasRestored = tabs.restore();
 const wasLinked = await openLink();
 addEventListener('hashchange', openLink);
 showStart();
-const offline = goOffline({ mayReload: () => !isTouched }).catch((error) => console.warn('offline mode:', error));
+const offline = goOffline({ mayReload: () => !isTouched, alsoKeep: sensors.files }).catch((error) => console.warn('offline mode:', error));
 
 // The first visit to a phone may have to load twice before anything can run.
 async function getReady() {

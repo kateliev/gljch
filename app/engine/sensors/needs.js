@@ -14,9 +14,18 @@ const WORDS = {
 };
 const MAKERS = ['let', 'const', 'var', 'function', 'class'];
 
+// Also what is inside ${ } in strings
+function meaningful(code) {
+  return tokenize(code).flatMap((token) => {
+    if (token.kind === 'space' || token.kind === 'comment') return [];
+    if (token.kind !== 'string' || token.text[0] !== '`') return [token];
+    return [token, ...[...token.text.matchAll(/\$\{([^`}]*)/g)].flatMap(([, inside]) => meaningful(`;${inside};`))];
+  });
+}
+
 // { camera: false, facing: 'user', movement: false, mic: false, motion: false, keys: true }
 export function needsOf(code) {
-  const tokens = tokenize(code).filter(({ kind }) => kind !== 'space' && kind !== 'comment');
+  const tokens = meaningful(code);
   const found = new Set();
   const own = new Set(); // a program may use any of these names for something else
   tokens.forEach(({ kind, text }, i) => {

@@ -45,6 +45,7 @@ export function createBody(memory) {
   let pose = null; // what the simulator says, where there are no sensors
   let onFirst = null;
   let isAbsent = false;
+  let lastOpening = 0;
 
   const angle = () => screen.orientation?.angle ?? window.orientation ?? 0;
 
@@ -85,14 +86,17 @@ export function createBody(memory) {
   // Only inside a tap or a click: some browsers ask. Fails if the answer is no.
   async function open() {
     if (isAbsent) throw new DOMException('no motion sensors', 'NotFoundError');
+    const id = ++lastOpening;
     const answers = await Promise.all(EVENTS.map((event) => event?.requestPermission?.() ?? 'granted'));
     if (answers.includes('denied')) throw new DOMException('not allowed', 'NotAllowedError');
+    if (id !== lastOpening) return; // too late: closed
     addEventListener('deviceorientation', onOrientation);
     addEventListener('devicemotion', onMotion);
     const isThere = await new Promise((resolve) => {
       onFirst = () => resolve(true);
       setTimeout(resolve, FIRST_EVENT_MS, false);
     });
+    if (id !== lastOpening) return;
     onFirst = null;
     if (!isThere) {
       isAbsent = !answers.includes('prompt'); // nobody has decided yet
@@ -102,6 +106,9 @@ export function createBody(memory) {
   }
 
   function close() {
+    lastOpening++;
+    onFirst?.();
+    onFirst = null;
     removeEventListener('deviceorientation', onOrientation);
     removeEventListener('devicemotion', onMotion);
     hasOrientation = false;

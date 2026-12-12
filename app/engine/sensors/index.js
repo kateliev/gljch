@@ -118,6 +118,9 @@ export function createSensors({ getAudio, onChange }) {
     },
     shake: body.shake,
 
+    // Loaded only when a program needs them
+    files: ['./movement-worker.js', './movement.js'].map((path) => new URL(path, import.meta.url).href),
+
     get micTrack() { return mic.track; },
   };
 }

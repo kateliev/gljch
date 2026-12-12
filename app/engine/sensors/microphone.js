@@ -47,9 +47,13 @@ export function createMicrophone(memory, { getAudio }) {
   let track = null;
   let source = null;
   let timer = 0;
+  let lastOpening = 0;
 
   async function open(onLost) {
-    track = await askFor('audio', RAW);
+    const id = ++lastOpening;
+    const next = await askFor('audio', RAW);
+    if (id !== lastOpening) return next.stop(); // too late: closed
+    track = next;
     track.onended = onLost; // unplugged, or no longer allowed
     const audio = getAudio();
     const ear = new AnalyserNode(audio, { fftSize: 2048, smoothingTimeConstant: 0, minDecibels: -85, maxDecibels: -20 });
@@ -83,6 +87,7 @@ export function createMicrophone(memory, { getAudio }) {
   }
 
   function close() {
+    lastOpening++;
     cancelAnimationFrame(timer);
     source?.disconnect();
     if (track) track.onended = null;

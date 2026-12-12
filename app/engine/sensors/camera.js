@@ -25,17 +25,22 @@ export function createCamera(memory) {
   let timer = 0;
   let lastGrab = 0;
   let isFresh = true; // whether the video has a picture we have not seen
-  let onPicture = null;
+  let waiting = []; // for the next picture
   let lastOpening = 0;
+  let isOpen = false; // or about to be
 
   async function open(onLost) {
     const id = ++lastOpening;
+    isOpen = true;
     lose = onLost;
     facing = wanted.facing;
     const next = await askFor('video', {
       facingMode: { ideal: facing },
       ...sizeFor(wanted.w),
       frameRate: { ideal: 30 },
+    }).catch((error) => {
+      if (id === lastOpening) isOpen = false;
+      throw error;
     });
     if (id !== lastOpening) return next.stop(); // too late: closed, or opened again
     stopTrack();
@@ -44,6 +49,7 @@ export function createCamera(memory) {
     video.srcObject = new MediaStream([track]);
     document.body.append(video);
     await video.play().catch(() => {}); // then no picture comes, and that is all
+    if (id !== lastOpening) return;
     watchVideo();
     cancelAnimationFrame(timer);
     timer = requestAnimationFrame(look);
@@ -90,12 +96,17 @@ export function createCamera(memory) {
     memory.pictureSizes.set([w, h], turn * 2);
     Atomics.add(memory.pictureCount, 0, 1);
     Atomics.notify(memory.pictureCount, 0);
-    onPicture?.();
+    stopWaiting();
+  }
+
+  function stopWaiting() {
+    for (const resolve of waiting) resolve();
+    waiting = [];
   }
 
   function nextPicture() {
     return Promise.race([
-      new Promise((resolve) => { onPicture = resolve; }),
+      new Promise((resolve) => { waiting.push(resolve); }),
       new Promise((resolve) => setTimeout(resolve, FIRST_PICTURE_MS)),
     ]);
   }
@@ -109,6 +120,8 @@ export function createCamera(memory) {
 
   function close() {
     lastOpening++;
+    isOpen = false;
+    stopWaiting();
     cancelAnimationFrame(timer);
     stopTrack();
     video.srcObject = null;
@@ -119,13 +132,13 @@ export function createCamera(memory) {
   async function configure({ facing: way = wanted.facing, w = wanted.w }) {
     const before = wanted;
     wanted = { facing: way === 'environment' ? way : 'user', w: Number(w) || USUAL_CAMERA_WIDTH };
-    if (!track) return;
+    if (!isOpen) return;
     if (wanted.facing !== facing) {
       stopTrack(); // phones open only one at a time
       await open(lose).catch(lose);
     } else if (wanted.w !== before.w) {
-      if (sizeFor(wanted.w).width.ideal !== sizeFor(before.w).width.ideal) await track.applyConstraints(sizeFor(wanted.w)).catch(() => {});
-      await nextPicture();
+      if (sizeFor(wanted.w).width.ideal !== sizeFor(before.w).width.ideal) await track?.applyConstraints(sizeFor(wanted.w)).catch(() => {});
+      if (track) await nextPicture();
     }
   }
 

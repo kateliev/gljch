@@ -6,15 +6,19 @@
 const RELOADED = 'gljch-reloaded';
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 
+// alsoKeep: files that are not loaded with the page, but are needed offline
 // mayReload() says whether a reload would still lose nothing. Gives true if the
 // page is about to load again.
-export async function goOffline({ mayReload }) {
+export async function goOffline({ mayReload, alsoKeep }) {
   const { serviceWorker } = navigator;
   if (!serviceWorker) return false;
-  if (isLocal && crossOriginIsolated) return false; // development server: no caching
+  if (isLocal && crossOriginIsolated && !serviceWorker.controller) return false; // development server: no caching
 
   await serviceWorker.register('sw.js');
-  if (crossOriginIsolated || sessionStorage.getItem(RELOADED)) return false;
+  if (crossOriginIsolated || sessionStorage.getItem(RELOADED)) {
+    await Promise.allSettled(alsoKeep.map((url) => fetch(url))); // through the service worker, which keeps them
+    return false;
+  }
   if (!serviceWorker.controller) {
     await new Promise((resolve) => serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
   }

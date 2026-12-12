@@ -21,12 +21,12 @@ export function createSenses(row, { texts, onToggle }) {
 
   function show(name, { state, isMuted }) {
     const button = buttons[name];
-    const look = isMuted ? 'muted' : { on: 'on', denied: 'denied', missing: 'denied' }[state] ?? 'off';
-    const isCrossed = look === 'muted' || look === 'denied';
+    const look = isMuted ? 'muted' : ['on', 'denied', 'missing'].find((each) => each === state) ?? 'off';
+    const isCrossed = look !== 'on' && look !== 'off';
     setIcon(button.firstChild, ICONS[name][isCrossed ? 1 : 0]);
     button.dataset.look = look;
     button.setAttribute('aria-pressed', look === 'on');
-    button.title = texts.buttons[look](texts[name].name);
+    button.title = look === 'missing' ? texts[name].missing : texts.buttons[look](texts[name].name);
     button.setAttribute('aria-label', button.title);
   }
 
