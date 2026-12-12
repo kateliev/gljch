@@ -1,6 +1,9 @@
-// Screen overwrite: while a program runs, its picture covers the code and it may
-// wreck how the editor looks. It is all CSS, and the code text is never touched,
-// so restore() always works. Off, a program cannot do either.
+// Editor effects and Screen overwrite.
+//
+// A program may always wreck how the editor looks (editor.* and ui.* commands).
+// It is all CSS, and the code text is never touched, so restore() always works.
+// Screen overwrite decides only one thing: whether the program's picture covers
+// the code (on) or stays under it (off).
 //
 // ui.* commands change only the lines and shadows of the whole interface: skin.js.
 
@@ -9,6 +12,7 @@ import { createSkin } from './skin.js';
 
 export function createOverwrite({ editor, crash, onCrashTap }) {
   let isOn = false;
+  let isLive = false; // from start() to restore(): the program's picture is up
   const timers = new Map();
   const skin = createSkin();
 
@@ -32,11 +36,16 @@ export function createOverwrite({ editor, crash, onCrashTap }) {
   };
 
   function apply({ name, value }) {
-    if (isOn && Object.hasOwn(effects, name)) effects[name](value);
+    if (Object.hasOwn(effects, name)) effects[name](value);
+  }
+
+  function lift() {
+    document.body.classList.toggle('is-overwriting', isOn && isLive);
   }
 
   function start() {
-    if (isOn) document.body.classList.add('is-overwriting');
+    isLive = true;
+    lift();
   }
 
   function restore() {
@@ -46,12 +55,14 @@ export function createOverwrite({ editor, crash, onCrashTap }) {
     editor.style.rotate = editor.style.filter = editor.style.opacity = '';
     crash.hidden = true;
     skin.reset();
-    document.body.classList.remove('is-overwriting');
+    isLive = false;
+    lift();
   }
 
+  // Changes only what covers what; the effects stay.
   function set(on) {
     isOn = on;
-    if (!on) restore();
+    lift();
   }
 
   // A phone has no Esc key.

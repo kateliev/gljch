@@ -1,5 +1,5 @@
-// Change the interface's lines and shadows, never its text. The page ignores
-// these unless Screen overwrite is on, and Esc puts everything back.
+// Change the interface's lines and shadows, never its text. Esc puts
+// everything back.
 
 import { postLimited } from '../post.js';
 import { toCss } from '../colours.js';

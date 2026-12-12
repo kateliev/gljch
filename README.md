@@ -25,7 +25,7 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 | Ctrl+S, Ctrl+O | save the program as a file, load one |
 | Alt+N, Alt+W, Alt+1 to Alt+9 | new tab, close it, go to a tab |
 | F1 | help, reference and examples |
-| F2 | Screen overwrite: a program may draw over the code, and wreck how the editor looks |
+| F2 | Screen overwrite: a running program draws over the code, or under it |
 | Ctrl+Shift+H | hide or show the code |
 
 ## Run it on your computer

@@ -8,7 +8,7 @@
   { "file": "beat.js", "title": "Four on the floor", "note": "A beat with a backdrop that changes on every step. Arrays and % (remainder) keep the count." },
   { "file": "plasma.js", "title": "Plasma", "note": "Three sine waves added together and turned into colour. This is what 1990s demos were made of." },
   { "file": "raw-canvas.js", "title": "No DSL: the raw canvas", "note": "ctx is the browser's own Canvas 2D API. Anything on MDN works here, which is how this grows into real web code." },
-  { "file": "vandal.js", "title": "Vandalise the editor (Screen overwrite)", "note": "Needs Screen overwrite on. The program sprays its own source over itself and shakes the code." },
-  { "file": "broken-screen.js", "title": "Broken screen (Screen overwrite)", "note": "The interface's lines and shadows are yours too: recolour them, wobble them, tear them, turn the hatching. The text stays readable." },
-  { "file": "format-c.js", "title": "FORMAT C: (Screen overwrite)", "note": "A fake disaster. Nothing real happens, and Esc brings everything back." }
+  { "file": "vandal.js", "title": "Vandalise the editor", "note": "The program sprays its own source over itself and shakes the code. With Screen overwrite off, the spray goes under the code." },
+  { "file": "broken-screen.js", "title": "Broken screen", "note": "The interface's lines and shadows are yours too: recolour them, wobble them, tear them, turn the hatching. The text stays readable." },
+  { "file": "format-c.js", "title": "FORMAT C:", "note": "A fake disaster. Nothing real happens, and Esc brings everything back." }
 ]

@@ -1,4 +1,3 @@
-// Needs Screen overwrite on (it starts on; F2 switches it).
 // The ui commands change the lines and shadows, never the text. Esc puts them back.
 let t = 0
 

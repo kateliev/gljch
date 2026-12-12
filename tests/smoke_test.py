@@ -487,10 +487,24 @@ async def screen_overwrite_starts_on(g):
 
 
 @test
-async def without_overwrite_effects_are_ignored(g):
+async def without_overwrite_effects_apply_under_the_picture(g):
     await g.page.click("#overwrite")
     await g.run(WRECK)
+    wrecked = await g.editor_style()
+    assert wrecked["crash"] and wrecked["rotate"] and not wrecked["lifted"], wrecked
+    await g.esc()
     equal(await g.editor_style(), CLEAN)
+
+
+@test
+async def switching_overwrite_while_running_keeps_the_effects(g):
+    await g.run('editor.tilt(9)\nwhile (true) frame()')
+    assert (await g.editor_style())["lifted"]
+    await g.page.keyboard.press("F2")
+    style = await g.editor_style()
+    assert style["rotate"] and not style["lifted"], style
+    await g.page.keyboard.press("F2")
+    assert (await g.editor_style())["lifted"]
     await g.esc()
 
 
@@ -533,10 +547,11 @@ async def ui_changes_lines_but_not_text(g):
 
 
 @test
-async def ui_is_ignored_without_overwrite(g):
+async def ui_applies_without_overwrite(g):
     await g.page.click("#overwrite")
-    await g.run('ui.color("red")\nui.css("--line", "9px")')
-    equal((await lines(g))["color"], "rgb(255, 255, 255)")
+    await g.run('ui.color("red")\nwhile (true) frame()')
+    equal((await lines(g))["color"], "rgb(255, 0, 0)")
+    await g.esc()
 
 
 @test

@@ -1,4 +1,4 @@
-// Change how the editor looks. The page ignores these unless Screen overwrite is on.
+// Change how the editor looks, never what it contains. Esc puts it back.
 
 import { presentSoon } from '../display.js';
 import { postLimited } from '../post.js';

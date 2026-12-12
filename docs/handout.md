@@ -15,7 +15,7 @@ The owner is a type designer and Python/JS developer. He builds this for his own
 3. **The screen is the program's.** Full window, with no output box. Nothing is cleared unless the program calls `cls()`. The mess stays between runs.
 4. **Sequential programs.** Code runs top to bottom. `while (true)` is normal and must never freeze the page. There are no `setup()`/`draw()` callbacks and no async/await for the user.
 5. **Esc is sacred.** It always stops the program, removes every editor effect and shows the code again.
-6. **A program can never change the code text.** In Wild mode it can wreck how the editor *looks*, never what it *contains*.
+6. **A program can never change the code text.** It can wreck how the editor *looks*, never what it *contains*.
 7. **No locks, no parental controls, no supervision features.** Mischief is the point. Fake crashes are fine; nothing may touch anything outside the page.
 8. **Not school.** No scores, no grades, no points. Lessons are dares, not tests.
 9. **Raw feel over polish** in content, but a modern dark VJ-style interface. No retro-computer cosplay (the raster prototype was rejected for looking too Commodore).
@@ -33,7 +33,7 @@ archive/raster-v0.1.html    first prototype: 320x200, 16-colour palette, 8x8 tex
 
 Both are self-contained and open straight from disk.
 
-Since then, Safe and Wild mode have become one switch, **Screen overwrite**: off is what this document calls Safe, on is Wild. The editor has tabs, each a program of its own; the open ones are remembered in localStorage, which a running program cannot reach (that is why it is not IndexedDB, see rule 6). Programs can be saved to files and loaded back. The rest of phase 3 is still open.
+Since then, Safe and Wild mode have become one switch, **Screen overwrite**: off is what this document calls Safe, on is Wild. Later the Safe/Wild split went away: `editor.*` and `ui.*` effects always apply, and the switch decides only whether the program's picture is drawn over the code or under it. The editor has tabs, each a program of its own; the open ones are remembered in localStorage, which a running program cannot reach (that is why it is not IndexedDB, see rule 6). Programs can be saved to files and loaded back. The rest of phase 3 is still open.
 
 ## 4. How the current prototype works
 
@@ -164,5 +164,5 @@ Possible, if the owner wants it. Building the *interface* from box-drawing chara
 
 ## 10. Testing rules
 - The smoke test must stay green. Extend it with every new example and API function.
-- Add tests for: Esc during an infinite loop restores the editor; a program cannot change `#code.value`; persistence across runs; error line numbers; Wild effects are ignored in Safe mode.
+- Add tests for: Esc during an infinite loop restores the editor; a program cannot change `#code.value`; persistence across runs; error line numbers; effects apply with Screen overwrite on or off, and the switch changes only whether the picture covers the code.
 - Test in Chromium, Firefox and Safari before each phase is signed off.

@@ -1,4 +1,4 @@
-// Needs Screen overwrite on (it starts on; F2 switches it).
+// Best with Screen overwrite on (it starts on; F2 switches it): the spray covers the code.
 const me = source()
 for (let i = 0; i < 300; i++) {
   color(rnd(360))
