@@ -1,8 +1,9 @@
 // The page's side of the sensors: it writes what they say into shared memory,
 // where the running program finds it. Nothing of it ever leaves the page.
 
-import { createBuffers, openMemory, SENSORS } from './layout.js';
+import { createBuffers, openMemory, SENSORS, USUAL_CAMERA_WIDTH } from './layout.js';
 import { createBody } from './body.js';
+import { createCamera } from './camera.js';
 import { createMicrophone } from './microphone.js';
 import { createSwitch } from './switch.js';
 import { listenToInput } from './input.js';
@@ -18,12 +19,14 @@ export function createSensors({ getAudio, onChange }) {
   const setAvailable = (name, isAvailable) => { memory.available[SENSORS.indexOf(name)] = isAvailable ? 1 : 0; };
 
   const body = createBody(memory);
-  const devices = { mic: createMicrophone(memory, { getAudio }), motion: body };
+  const camera = createCamera(memory);
+  const devices = { camera, mic: createMicrophone(memory, { getAudio }), motion: body };
   const switches = Object.fromEntries(Object.entries(devices).map(([name, { open, close }]) => [name, createSwitch({
     open,
     close,
     onChange(now) {
       setAvailable(name, now.state === 'on' || (name === 'motion' && body.isSimulated));
+      if (name === 'camera') setAvailable('torch', now.state === 'on' && camera.hasTorch);
       onChange(name, now);
     },
   })]));
@@ -37,6 +40,13 @@ export function createSensors({ getAudio, onChange }) {
   // What programs can ask for while they run
   const requests = {
     vibrate: (pattern) => navigator.vibrate?.(pattern),
+    torch: (on) => camera.setTorch(on),
+    async camera(options) {
+      await camera.configure(options);
+      setAvailable('torch', switches.camera.state === 'on' && camera.hasTorch);
+      Atomics.add(memory.cameraAnswers, 0, 1);
+      Atomics.notify(memory.cameraAnswers, 0);
+    },
   };
 
   return {
@@ -53,8 +63,9 @@ export function createSensors({ getAudio, onChange }) {
     async start(needs) {
       isRunning = true;
       needed = needs;
+      const configured = needs.camera && camera.configure({ facing: needs.facing, w: USUAL_CAMERA_WIDTH });
       const answers = Object.entries(switches).map(([name, device]) => (needs[name] ? device.start() : device.stop()));
-      await Promise.all(answers);
+      await Promise.all([configured, ...answers]);
     },
 
     // Somebody pressed its button.

@@ -1,6 +1,13 @@
 import { state } from '../engine/machine/state.js';
 import { autoPresent } from '../engine/machine/display.js';
 
+// Any picture: cam(), an OffscreenCanvas, an ImageBitmap. With only a width,
+// it keeps its shape.
+export function image(picture, x = 0, y = 0, w = picture.width, h = picture.height * w / picture.width) {
+  state.ctx.drawImage(picture, x, y, w, h);
+  autoPresent();
+}
+
 export function plot(x, y, s = 2) {
   const { ctx } = state;
   ctx.fillStyle = state.colour;

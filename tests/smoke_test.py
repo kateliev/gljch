@@ -288,7 +288,8 @@ async def writer_and_reader_agree_on_the_memory(g):
     found = await g.page.evaluate("""async () => {
         const { createBuffers, openMemory } = await import('/engine/sensors/layout.js');
         const buffers = createBuffers();
-        const [page, program] = [openMemory(buffers), openMemory(buffers)];
+        const open = () => { const { pictures, ...slots } = openMemory(buffers); return { ...slots, one: pictures[0], two: pictures[1] }; };
+        const [page, program] = [open(), open()];
         let n = 0;
         for (const slots of Object.values(page)) for (let i = 0; i < Math.min(slots.length, 2000); i++) slots[i] = ++n % 200;
         n = 0;
@@ -576,6 +577,84 @@ async def stopping_before_the_answer_leaves_nothing_on(g):
     await g.page.wait_for_timeout(1000)
     equal((await live_tracks(g), await g.status()), ([], "stopped"))
     assert await g.pixel(5, 5) != [255, 0, 0, 255]
+
+
+# --- the camera -------------------------------------------------------------
+
+@test
+async def a_program_sees(g):
+    await g.page.evaluate(SPY)
+    await g.run("""const pixels = camPixels()
+        const colours = new Set()
+        for (let i = 0; i < pixels.length; i += 4) colours.add(pixels.slice(i, i + 3).join())
+        image(cam(), 0, 0, W, H)
+        throw JSON.stringify([camW, camH, pixels.length, colours.size > 1 || !colours.has('0,0,0'), camColor(0.5, 0.5), has("camera"), cam().width])""", 2500)
+    found = json.loads((await g.status()).split(": ", 1)[1])
+    equal([*found[:4], *found[5:]], [320, 200, 320 * 200 * 4, True, True, 320])  # the shape of the screen
+    middle = [int(value) for value in re.findall(r"\d+", found[4])]
+    assert max(abs(a - b) for a, b in zip(middle, await g.pixel(640, 400))) < 60, (middle, await g.pixel(640, 400))
+    equal(await g.page.evaluate("tracks.map((track) => [track.kind, track.readyState])"), [["video", "ended"]])
+    equal(await g.page.evaluate("document.querySelectorAll('video').length"), 0)
+
+
+@test
+async def pictures_keep_coming(g):
+    await g.run("""let last, changes = 0
+        while (time() < 2.5) { const now = camPixels(); if (last && now !== last && now.some((v, i) => v !== last[i])) changes++; last = now; wait(5) }
+        throw changes""", 4500)
+    assert int((await g.status()).split(": ")[1]) > 8, await g.status()
+
+
+@test
+async def camera_options_count_before_the_first_picture(g):
+    await g.page.evaluate(SPY)
+    await g.run('camera({ facing: "environment", w: 64 })\nconst a = [camW, camH]\ncamera({ w: 9999 })\nthrow JSON.stringify([...a, camW])', 2500)
+    equal(json.loads((await g.status()).split(": ", 1)[1]), [64, 40, 640])
+    equal(await g.page.evaluate("[asked.length, tracks.map((track) => track.readyState)]"), [1, ["ended"]])
+
+
+@test
+async def without_a_camera_everything_is_black(g):
+    await g.page.evaluate(SPY)
+    await g.page.evaluate("window.refuse = ['video']")
+    await g.run("""cls("red")
+        camera({ w: 100 })
+        image(cam(), 0, 0, 50)
+        torch()
+        throw JSON.stringify([camW, camH, [...camPixels().slice(0, 4)], camColor(2, -1), has("camera"), has("torch")])""", 1200)
+    equal(json.loads((await g.status()).split(": ", 1)[1]), [100, 62, [0, 0, 0, 255], "rgb(0,0,0)", False, False])
+    equal([await g.pixel(5, 5), await g.pixel(5, 40)], [[0, 0, 0, 255], [255, 0, 0, 255]])  # it kept its shape
+
+
+@test
+async def camera_and_microphone_are_one_question(g):
+    await g.page.evaluate(SPY)
+    await g.run("while (true) { cam(); mic(); frame() }", 1200)
+    equal(await g.page.evaluate("asked"), ["video,audio"])
+    equal(sorted(await live_tracks(g)), ["audio", "video"])
+    await g.esc()
+    equal(await live_tracks(g), [])
+    await g.page.evaluate("window.refuse = ['video']")
+    await g.run("while (true) { cam(); mic(); frame() }", 1200)
+    equal((await live_tracks(g), await g.page.evaluate("asked.slice(1)")), (["audio"], ["video,audio", "video", "audio"]))
+    assert "without the camera" in await g.status(), await g.status()
+
+
+@test
+async def swapping_the_camera_for_another_program_leaves_none_on(g):
+    await g.page.evaluate(SPY)
+    for code in ['camera({ facing: "environment" }); while (true) { cam(); frame() }', "while (true) { cam(); frame() }", "while (true) frame()"]:
+        await g.run(code, 1000)
+    equal(await live_tracks(g), [])
+    for _ in range(3):  # quickly one after the other
+        await g.page.fill(CODE, 'camera({ facing: "environment" }); while (true) { cam(); frame() }')
+        await g.page.click("#run")
+        await g.page.fill(CODE, "while (true) { cam(); frame() }")
+        await g.page.click("#run")
+    await g.page.wait_for_timeout(1500)
+    equal(len(await live_tracks(g)), 1)
+    await g.esc()
+    equal(await live_tracks(g), [])
 
 
 # --- the editor -------------------------------------------------------------

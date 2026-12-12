@@ -1,11 +1,14 @@
 // Names without brackets, whose value changes while a program runs.
 
+import { pictureSize } from '../engine/machine/camera.js';
 import { state } from '../engine/machine/state.js';
 
 export const values = {
   get W() { return state.W; },
   get H() { return state.H; },
   get orientation() { return state.W > state.H ? 'landscape' : 'portrait'; },
+  get camW() { return pictureSize().w; },
+  get camH() { return pictureSize().h; },
   get heading() { return state.memory.heading[0]; },
   get touches() {
     const { touchIds, touches } = state.memory;

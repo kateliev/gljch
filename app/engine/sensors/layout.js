@@ -12,6 +12,20 @@ export const MAX_TOUCHES = 10;
 export const MAX_KEYS = 16;
 export const BANDS = 32;
 
+// Camera pictures are as wide as a program asks, up to this, and have the shape
+// of the screen.
+export const USUAL_CAMERA_WIDTH = 320;
+const SMALLEST_CAMERA_WIDTH = 8;
+const LARGEST_CAMERA_WIDTH = 640;
+const MAX_PIXELS = LARGEST_CAMERA_WIDTH * 1440;
+
+export function cameraSize(width, screenWidth, screenHeight) {
+  const shape = screenHeight / screenWidth || 1;
+  const fits = Math.min(LARGEST_CAMERA_WIDTH, Math.sqrt(MAX_PIXELS / shape));
+  const w = Math.floor(Math.min(fits, Math.max(SMALLEST_CAMERA_WIDTH, width)));
+  return [w, Math.max(1, Math.floor(w * shape))];
+}
+
 // What has() knows about. "motion" is the phone's own movement.
 export const SENSORS = ['camera', 'mic', 'motion', 'touch', 'vibrate', 'torch'];
 
@@ -23,6 +37,12 @@ const WHOLE = {
   shakes: 1,
   beats: 1,
   screenChanges: 1,
+
+  // The camera writes its two pictures in turns: the latest is number
+  // pictureCount & 1.
+  pictureCount: 1,
+  pictureSizes: 4, // width, height, width, height
+  cameraAnswers: 1, // goes up when camera() got what it asked for
 
   lastKey: 1, // as a number, see keys.js
   heldKeys: MAX_KEYS * 2, // for each key: what it types, and what is printed on it
@@ -54,12 +74,14 @@ export function createBuffers() {
   const Memory = globalThis.crossOriginIsolated ? SharedArrayBuffer : ArrayBuffer;
   return {
     values: new Memory(WHOLE_BYTES + count(FRACTIONS) * Float32Array.BYTES_PER_ELEMENT),
+    pictures: new Memory(MAX_PIXELS * 4 * 2),
   };
 }
 
 // One small array for every name above: memory.mouse[0], memory.taps[0].
-export function openMemory({ values }) {
+export function openMemory({ values, pictures }) {
   const memory = {};
+  memory.pictures = [0, 1].map((i) => new Uint8ClampedArray(pictures, i * MAX_PIXELS * 4, MAX_PIXELS * 4));
   let at = 0;
   const open = (slots, Numbers) => {
     for (const [name, length] of Object.entries(slots)) {

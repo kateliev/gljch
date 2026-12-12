@@ -10,6 +10,7 @@ export * from './screen.js';
 export * from './time.js';
 export * from './sound.js';
 export * from './input.js';
+export * from './camera.js';
 export * from './body.js';
 export * from './mic.js';
 export * from './program.js';

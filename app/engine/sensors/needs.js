@@ -5,13 +5,14 @@ import { tokenize } from '../javascript.js';
 
 // The commands that need something. One with () counts only when it is called.
 const WORDS = {
+  camera: ['camera()', 'cam()', 'camPixels()', 'camColor()', 'camW', 'camH', 'torch()'],
   mic: ['mic()', 'fft()', 'bass()', 'mid()', 'treble()', 'beat()'],
   motion: ['tilt', 'heading', 'accel', 'gravity', 'shaken()'],
   keys: ['key()', 'held()'],
 };
 const MAKERS = ['let', 'const', 'var', 'function', 'class'];
 
-// { mic: false, motion: false, keys: true }
+// { camera: false, facing: 'user', mic: false, motion: false, keys: true }
 export function needsOf(code) {
   const tokens = tokenize(code).filter(({ kind }) => kind !== 'space' && kind !== 'comment');
   const found = new Set();
@@ -22,5 +23,10 @@ export function needsOf(code) {
     found.add(tokens[i + 1]?.text === '(' ? `${text}()` : text);
   });
   const isUsed = (word) => found.has(word) && !own.has(word.replace('()', ''));
-  return Object.fromEntries(Object.entries(WORDS).map(([need, words]) => [need, words.some(isUsed)]));
+  // The camera opens before the program can say which one it wants.
+  const isOutward = found.has('camera()') && tokens.some(({ kind, text }) => kind === 'string' && text.slice(1, -1) === 'environment');
+  return {
+    ...Object.fromEntries(Object.entries(WORDS).map(([need, words]) => [need, words.some(isUsed)])),
+    facing: isOutward ? 'environment' : 'user',
+  };
 }
