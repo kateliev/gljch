@@ -12,6 +12,7 @@ export function createSound() {
       audio ??= new AudioContext();
       if (audio.state === 'suspended') audio.resume();
     } catch { /* no sound on this machine */ }
+    return audio;
   }
 
   function play({ freq, ms, wave, vol }) {

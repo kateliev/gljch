@@ -22,6 +22,12 @@ const ICONS = {
   save: 'save',
   phone: 'smartphone',
   shake: 'vibration',
+  camera: 'videocam',
+  'camera-off': 'videocam_off',
+  mic: 'mic',
+  'mic-off': 'mic_off',
+  motion: 'screen_rotation',
+  'motion-off': 'screen_lock_rotation',
 };
 
 export function setIcon(element, name) {

@@ -10,6 +10,7 @@
 
 export const MAX_TOUCHES = 10;
 export const MAX_KEYS = 16;
+export const BANDS = 32;
 
 // What has() knows about. "motion" is the phone's own movement.
 export const SENSORS = ['camera', 'mic', 'motion', 'touch', 'vibrate', 'torch'];
@@ -20,6 +21,7 @@ const WHOLE = {
   keyPresses: 1,
   taps: 1,
   shakes: 1,
+  beats: 1,
   screenChanges: 1,
 
   lastKey: 1, // as a number, see keys.js
@@ -39,6 +41,10 @@ const FRACTIONS = {
   heading: 1, // 0..360
   accel: 3, // m/s², without gravity
   gravity: 3, // its direction, 1 long
+
+  // The microphone, 0..1
+  loudness: 1,
+  bands: BANDS, // how loud each pitch is, from low to high
 };
 
 const count = (slots) => Object.values(slots).reduce((sum, length) => sum + length, 0);

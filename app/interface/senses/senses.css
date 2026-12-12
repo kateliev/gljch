@@ -1,0 +1,9 @@
+.senses { margin-left: auto; margin-right: 12px; }
+.senses:not(:has(.sense:not([hidden]))) { display: none; }
+
+.sense { color: var(--dim); }
+.sense[data-look="on"] { background: var(--ink); color: var(--paper); }
+.sense[data-look="denied"] { color: var(--error); }
+
+/* On a narrow screen there is room for buttons only. */
+@media (max-width: 520px) { .top:has(.sense:not([hidden])) .logo { display: none; } }

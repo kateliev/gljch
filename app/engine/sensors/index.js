@@ -3,19 +3,22 @@
 
 import { createBuffers, openMemory, SENSORS } from './layout.js';
 import { createBody } from './body.js';
+import { createMicrophone } from './microphone.js';
 import { createSwitch } from './switch.js';
 import { listenToInput } from './input.js';
 
+// getAudio(): the AudioContext
 // onChange(name, { state, isMuted }): a sensor went on or off, see switch.js
-export function createSensors({ onChange }) {
+export function createSensors({ getAudio, onChange }) {
   const buffers = createBuffers();
   const memory = openMemory(buffers);
   let isRunning = false;
+  let needed = {};
 
   const setAvailable = (name, isAvailable) => { memory.available[SENSORS.indexOf(name)] = isAvailable ? 1 : 0; };
 
   const body = createBody(memory);
-  const devices = { motion: body };
+  const devices = { mic: createMicrophone(memory, { getAudio }), motion: body };
   const switches = Object.fromEntries(Object.entries(devices).map(([name, { open, close }]) => [name, createSwitch({
     open,
     close,
@@ -49,8 +52,25 @@ export function createSensors({ onChange }) {
     // will not ask. Resolves when everything needed is on, or is not going to be.
     async start(needs) {
       isRunning = true;
+      needed = needs;
       const answers = Object.entries(switches).map(([name, device]) => (needs[name] ? device.start() : device.stop()));
       await Promise.all(answers);
+    },
+
+    // Somebody pressed its button.
+    async toggle(name) {
+      const device = switches[name];
+      const isUseful = () => isRunning && needed[name];
+      if (device.isMuted) {
+        device.mute(false);
+        if (isUseful()) await device.start({ askAgain: true });
+      } else if (device.state === 'denied' || device.state === 'missing') {
+        await device.start({ askAgain: true });
+        if (!isUseful()) device.stop(); // it was only about the question
+      } else {
+        device.mute(true);
+      }
+      return { state: device.state, isMuted: device.isMuted };
     },
 
     stop() {

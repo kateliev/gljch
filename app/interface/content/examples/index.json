@@ -6,6 +6,7 @@
   { "file": "spray.js", "title": "Spray can", "note": "Your own function: spray() throws 40 dots around a point. Change the radius, the colour, the path." },
   { "file": "draw.js", "title": "Draw with the mouse", "note": "Hold the button down, or use a finger. mouse.x, mouse.y and mouse.down are always up to date." },
   { "file": "arrows.js", "title": "Drive a dot", "note": "Steer with the arrow keys. held() asks whether a key is down; key() gives every press once." },
+  { "file": "clap.js", "title": "Clap bursts", "note": "The program listens. beat() is true once for every clap or drum, and mic() says how loud it is." },
   { "file": "pour.js", "title": "Pour", "note": "Sand that runs downhill when you tilt the phone. gravity points down, whichever way you hold it." },
   { "file": "shake.js", "title": "Shake to clear", "note": "shaken() is true once for every shake. On a computer, use the shake button of the pretend phone." },
   { "file": "starburst.js", "title": "Starburst with sound", "note": "A for loop draws 120 lines from the centre; each one beeps a little higher." },

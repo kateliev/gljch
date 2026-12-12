@@ -53,6 +53,8 @@
 <ul>
   <li><code>tilt.x</code> and <code>tilt.y</code> say how the phone leans, from -1 to 1. <code>gravity</code> points to where things fall.</li>
   <li><code>shaken()</code> is true once for every shake.</li>
+  <li><code>mic()</code> says how loud it is around you, and <code>beat()</code> is true once for every clap. The browser asks you first. If you say no, the program still runs, and hears nothing.</li>
+  <li>What the sensors see and hear stays on your device. They are off again as soon as the program stops.</li>
   <li>A computer can't be tilted, so it has a pretend phone, with sliders and a shake button. Or hold <kbd>Shift</kbd> and move the mouse.</li>
 </ul>
 

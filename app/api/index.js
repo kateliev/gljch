@@ -11,6 +11,7 @@ export * from './time.js';
 export * from './sound.js';
 export * from './input.js';
 export * from './body.js';
+export * from './mic.js';
 export * from './program.js';
 export * from './editor.js';
 export * from './ui.js';

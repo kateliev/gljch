@@ -1,8 +1,8 @@
 // One sensor that has to be asked for: the camera, the microphone or the motion
 // sensors. It is on only while a program that needs it is running.
 //
-// open() may take as long as somebody thinks about the browser's question, and
-// the program may be over by then.
+// open(onLost) may take as long as somebody thinks about the browser's question,
+// and the program may be over by then. It calls onLost() if the sensor goes away.
 
 // States: off, asking, on, denied (somebody said no), missing (there is none).
 export function createSwitch({ open, close, onChange }) {
@@ -19,7 +19,7 @@ export function createSwitch({ open, close, onChange }) {
   async function ask() {
     become('asking');
     try {
-      await open();
+      await open(lose);
       if (isWanted) return become('on');
       close();
       become('off');
@@ -28,6 +28,12 @@ export function createSwitch({ open, close, onChange }) {
     } finally {
       opening = null;
     }
+  }
+
+  function lose() {
+    if (state !== 'on') return;
+    close();
+    become('missing');
   }
 
   // Resolves when there is an answer. After a no, it does not ask again by

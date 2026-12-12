@@ -27,6 +27,11 @@ from serve import make_server  # noqa: E402
 EXAMPLES = json.loads((ROOT / "app/interface/content/examples/index.json").read_text("utf-8"))
 SHOTS = ROOT / "tests" / "shots"
 ENGINES = ["chromium", "firefox", "webkit"]
+# A pretend camera and microphone, and nobody to ask
+LAUNCH = {
+    "chromium": {"args": ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]},
+    "firefox": {"firefox_user_prefs": {"media.navigator.streams.fake": True, "media.navigator.permission.disabled": True}},
+}
 JOBS = 4  # tests at once: as many as GitHub's machines have processors
 
 CODE = ".editor__page.is-open .editor__input"
@@ -459,6 +464,118 @@ async def sensors_that_are_not_there_say_zero(g):
                        ("orientation", "landscape"), ("vibrate(50) ?? null", None)]:
         await g.run(f"throw JSON.stringify({look})", 900)
         equal(json.loads((await g.status()).split(": ", 1)[1]), want)
+
+
+# --- the microphone, and asking for things ----------------------------------
+
+# Remembers every track the page gets, in window.tracks, and how often it asked.
+SPY = """() => {
+    window.tracks = []; window.asked = [];
+    const { mediaDevices } = navigator;
+    const real = mediaDevices.getUserMedia.bind(mediaDevices);
+    mediaDevices.getUserMedia = async (what) => {
+      asked.push(Object.keys(what).join());
+      if (window.refuse?.some((kind) => what[kind])) throw new DOMException('no', 'NotAllowedError');
+      const stream = await real(what);
+      tracks.push(...stream.getTracks());
+      return stream; }; }"""
+
+
+async def live_tracks(g):
+    return await g.page.evaluate("tracks.filter((track) => track.readyState === 'live').map((track) => track.kind)")
+
+
+@test
+async def the_microphone_is_on_only_while_a_program_needs_it(g):
+    await g.page.evaluate(SPY)
+    await g.run("while (true) frame()", 300)
+    equal(await g.page.evaluate("asked"), [])
+    await g.run("// mic()\nlet mid = 'fft()'\nwhile (true) frame()", 300)  # it only looks like it
+    equal(await g.page.evaluate("asked"), [])
+    await g.run("while (true) { mic(); frame() }")
+    equal((await live_tracks(g), await g.page.get_attribute("#senses .sense:not([hidden])", "data-look")), (["audio"], "on"))
+    await g.esc()
+    equal(await live_tracks(g), [])
+    await g.run("mic(); wait(500)", 300)
+    equal(await live_tracks(g), ["audio"])
+    await g.ended()
+    equal(await live_tracks(g), [])
+
+
+@test
+async def a_program_hears(g):
+    await g.run("""let loudest = 0, bands = []
+        while (time() < 3) { loudest = Math.max(loudest, mic()); bands = [...fft()].map((v, i) => Math.max(v, bands[i] ?? 0)); wait(5) }
+        throw JSON.stringify([loudest, bands.length, Math.max(...bands), has("mic")])""", 4000)
+    loudest, count, most, has = json.loads((await g.status()).split(": ", 1)[1])
+    assert 0.05 < loudest <= 1 and 0.2 < most <= 1, (loudest, most)
+    equal((count, has), (32, True))
+
+
+@test
+async def a_beat_is_a_sudden_rise(g):
+    found = await g.page.evaluate("""async () => {
+        const { createBeatFinder, loudnessOf } = await import('/engine/sensors/microphone.js');
+        const isBeat = createBeatFinder();
+        const hits = [];
+        for (let i = 0; i < 300; i++) { // 5 seconds of humming, with a clap every second
+          const since = i % 60;
+          const clap = i > 30 && since < 6 ? 0.6 - since * 0.1 : 0;
+          const bands = Array.from({ length: 32 }, (_, band) => Math.min(1, 0.2 + 0.05 * Math.sin(i / 9 + band) + clap));
+          if (isBeat(bands, i * 1000 / 60)) hits.push(i);
+        }
+        const tone = (size) => Float32Array.from({ length: 2048 }, (_, i) => Math.sin(i / 5) * size);
+        return { hits, loud: [0, 0.001, 0.03, 0.9].map((size) => loudnessOf(tone(size))) }; }""")
+    equal(found["hits"], [60, 120, 180, 240])
+    equal(found["loud"], sorted(found["loud"]))
+    assert found["loud"][0] == 0 and found["loud"][3] > 0.9, found
+
+
+@test
+async def a_no_is_taken_for_an_answer(g):
+    await g.page.evaluate(SPY)
+    await g.page.evaluate("window.refuse = ['audio']")
+    await g.run("while (true) { color('red'); rect(0, 0, 20, 20 + mic()); frame() }")
+    equal(await g.pixel(5, 5), [255, 0, 0, 255])  # it runs all the same
+    assert "without the microphone" in await g.status(), await g.status()
+    await g.page.click("#run")
+    await g.page.wait_for_timeout(300)
+    equal(await g.page.evaluate("asked.length"), 1)  # and nobody is asked twice
+    await g.page.click(".sense[data-look=denied]")
+    await g.page.wait_for_timeout(200)
+    equal(await g.page.evaluate("asked.length"), 2)  # unless they want to be
+    assert "blocked" in await g.status(), await g.status()
+    await g.page.evaluate("window.refuse = []")
+    await g.page.click(".sense[data-look=denied]")
+    await g.page.wait_for_timeout(300)
+    equal(await live_tracks(g), ["audio"])
+
+
+@test
+async def a_sensor_can_be_switched_off_by_hand(g):
+    await g.page.evaluate(SPY)
+    await g.run("while (true) { mic(); frame() }")
+    await g.page.click(".sense[data-look=on]")
+    equal(await live_tracks(g), [])
+    await g.page.click("#run")
+    await g.page.wait_for_timeout(300)
+    equal(await live_tracks(g), [])
+    await g.page.click(".sense[data-look=muted]")
+    await g.page.wait_for_timeout(300)
+    equal(await live_tracks(g), ["audio"])
+
+
+@test
+async def stopping_before_the_answer_leaves_nothing_on(g):
+    await g.page.evaluate(SPY)
+    await g.page.evaluate("""() => { const { mediaDevices } = navigator; const ask = mediaDevices.getUserMedia;
+        mediaDevices.getUserMedia = async (what) => { await new Promise((resolve) => setTimeout(resolve, 900)); return ask(what); }; }""")
+    await g.run("cls('red')\nwhile (true) { mic(); frame() }", 500)
+    assert "asks for the microphone" in await g.status(), await g.status()
+    await g.esc()
+    await g.page.wait_for_timeout(1000)
+    equal((await live_tracks(g), await g.status()), ([], "stopped"))
+    assert await g.pixel(5, 5) != [255, 0, 0, 255]
 
 
 # --- the editor -------------------------------------------------------------
@@ -1172,7 +1289,7 @@ async def run_test(browser, engine, fn):
 
 
 async def run_tests(playwright, engine, tests, jobs):
-    browser = await getattr(playwright, engine).launch()
+    browser = await getattr(playwright, engine).launch(**LAUNCH.get(engine, {}))
     places = asyncio.Semaphore(jobs)
 
     async def when_there_is_room(fn):

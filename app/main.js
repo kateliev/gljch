@@ -2,7 +2,7 @@
 // Their parts do not know about each other; whatever has to happen between two
 // of them happens here.
 
-import { $, isTouch } from './interface/shared/scripts/dom.js';
+import { $, device, isTouch } from './interface/shared/scripts/dom.js';
 import { drawIcons } from './interface/shared/icons/icons.js';
 import { createControls } from './interface/controls/index.js';
 import { capture } from './interface/capture/index.js';
@@ -16,24 +16,28 @@ import { createSound } from './engine/sound/index.js';
 import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
 import { makeLink, takeLink } from './interface/link/index.js';
+import { createSenses } from './interface/senses/index.js';
 import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { goOffline } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
+import { permissions } from './interface/content/permissions.js';
 import { download } from './interface/shared/scripts/download.js';
 import * as api from './api/index.js';
 
 const NARROW = 1100; // below this, help covers the code
+const ASKING_MS = 300; // an answer faster than this was not a question
 const RERUN_PAUSE_MS = 100; // at least this long between runs while a number changes
 
 let running = null; // the program that is running: one of the tabs
 let live = null; // the program that was run last, until Esc: it runs again when a number in it changes
 let isBooting = false;
+let askingTimer = 0;
 let isTouched = false; // the user has started to do something
 
-const sensors = createSensors({ onChange() {} });
-const screen = createScreen($('#screen'), { onResize: sensors.setScreen });
 const sound = createSound();
+const sensors = createSensors({ getAudio: () => sound.wake(), onChange: onSense });
+const screen = createScreen($('#screen'), { onResize: sensors.setScreen });
 
 const editor = createEditor($('#stage'), {
   onInput() {
@@ -67,6 +71,7 @@ const runner = createRunner({
     const wasBooting = isBooting;
     const program = running;
     setRunning(null);
+    clearTimeout(askingTimer);
     sensors.stop();
     isBooting = false;
     if (reason === 'error') {
@@ -97,13 +102,43 @@ function run({ keepFocus = false } = {}) {
   setRunning(tabs.current);
   live = running;
   running.page.markWrong(null);
-  controls.setStatus('running, esc to stop', 'running');
+  showRunning();
   const { code } = running;
   // Keys go to whatever was clicked last: the code, or the run button.
   const needs = needsOf(code);
   if (needs.keys && !keepFocus) document.activeElement?.blur();
   if (needs.motion) simulator?.offer();
+  senses.offer({ ...needs, motion: needs.motion && !simulator });
   return runner.run(code, sensors.start(needs));
+}
+
+// --- camera, microphone and motion
+
+const sensing = {}; // name: { state, isMuted }
+
+function onSense(name, now) {
+  sensing[name] = now;
+  senses.show(name, now);
+  if (running && !isBooting) showRunning();
+}
+
+// Presses the camera's button, or another's.
+async function toggleSense(name) {
+  const { state, isMuted } = await sensors.toggle(name);
+  if (isMuted) return;
+  if (state === 'denied') controls.setStatus(permissions[name].allow[device], 'error');
+  if (state === 'missing') controls.setStatus(permissions[name].missing);
+}
+
+function showRunning() {
+  const named = (wanted) => Object.keys(sensing)
+    .filter((name) => sensing[name].state === wanted && !sensing[name].isMuted && !(name === 'motion' && simulator))
+    .map((name) => permissions[name].name).join(' and ');
+  const denied = named('denied');
+  if (denied) controls.setStatus(permissions.runningWithout(denied), 'running');
+  else controls.setStatus(permissions.running, 'running');
+  clearTimeout(askingTimer);
+  if (named('asking')) askingTimer = setTimeout(() => controls.setStatus(permissions.asking(named('asking')), 'running'), ASKING_MS);
 }
 
 // Numbers can change faster than programs start. Each run gets to start before
@@ -139,9 +174,11 @@ function bringBack() {
 
 // For news that should not hide that something is running.
 function setRunningStatus(text) {
-  if (running) controls.setStatus('running, esc to stop', 'running');
+  if (running) showRunning();
   else controls.setStatus(text);
 }
+
+const senses = createSenses($('#senses'), { texts: permissions, onToggle: toggleSense });
 
 // A phone needs no pretend phone.
 const simulator = isTouch ? null : createSimulator($('#simulator'), { onPose: sensors.simulate, onShake: sensors.shake });
