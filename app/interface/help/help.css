@@ -66,6 +66,9 @@
 .reference h3 { grid-column: 1 / -1; margin: 22px 0 0; padding-bottom: 4px; border: 0; border-bottom: var(--border); }
 .reference code { border: 0; padding: 0; font-weight: 600; }
 .reference span { color: #d0d0d0; }
+.reference .listing { grid-column: 1 / -1; margin: 0 0 8px; }
+.peek { padding: 0; border: 0; background: none; color: var(--dim); font: inherit; text-decoration: underline; cursor: pointer; }
+.peek:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--ink); }
 
 .example { margin-top: 28px; padding-top: 4px; border: 0; border-top: var(--border); }
 

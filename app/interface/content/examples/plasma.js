@@ -12,3 +12,6 @@ while (true) {
   t += 0.05
   frame()
 }
+
+// DARE: make s much bigger. When does it stop looking like liquid?
+// DARE: swap one Math.sin for Math.tan.

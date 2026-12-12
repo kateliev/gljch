@@ -9,3 +9,6 @@ for (let i = 0; i < 300; i++) {
 }
 editor.invert()
 editor.glitch(1500)
+
+// DARE: make it so bad that nobody can read the code.
+// DARE: spray a secret message instead.

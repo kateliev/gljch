@@ -1,4 +1,4 @@
-// The help panel, built from content/.
+// The help panel, built from content/ and from the commands themselves.
 
 import { $, escapeHtml } from '../shared/scripts/dom.js';
 import { drawIcons } from '../shared/icons/icons.js';
@@ -7,7 +7,7 @@ import { addResizing } from './resize.js';
 const TABS = [['guide', 'guide'], ['reference', 'reference'], ['examples', 'examples']];
 const COPIED_MS = 1500;
 
-export function createHelp(panel, { guide, reference, examples }, { onLoad }) {
+export function createHelp(panel, { guide, reference, examples, commands }, { onLoad }) {
   panel.innerHTML = `
     <div class="help__grip" role="separator" aria-orientation="vertical" aria-label="Help width" title="Drag to resize, double-click for the usual width" tabindex="0"></div>
     <div class="help__tabs ears" role="tablist">
@@ -17,7 +17,7 @@ export function createHelp(panel, { guide, reference, examples }, { onLoad }) {
     <div class="help__page">
       <div class="help__pages">
         <section role="tabpanel" id="page-guide" aria-labelledby="tab-guide">${guide}</section>
-        <section role="tabpanel" id="page-reference" aria-labelledby="tab-reference">${referencePage(reference)}</section>
+        <section role="tabpanel" id="page-reference" aria-labelledby="tab-reference">${referencePage(reference, commands)}</section>
         <section role="tabpanel" id="page-examples" aria-labelledby="tab-examples">${examplesPage(examples)}</section>
       </div>
     </div>`;
@@ -49,6 +49,12 @@ export function createHelp(panel, { guide, reference, examples }, { onLoad }) {
     setTimeout(() => { label.textContent = 'copy'; }, COPIED_MS);
   }
 
+  function togglePeek(button) {
+    const source = button.parentElement.nextElementSibling;
+    source.hidden = !source.hidden;
+    button.setAttribute('aria-expanded', !source.hidden);
+  }
+
   panel.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
     if (!button) return;
@@ -56,6 +62,7 @@ export function createHelp(panel, { guide, reference, examples }, { onLoad }) {
     if (tab) showTab(tab);
     else if (load) onLoad(examples[load]);
     else if (copyId) copy(button, examples[copyId].code);
+    else if ('peek' in button.dataset) togglePeek(button);
     else toggle(false);
   });
 
@@ -63,16 +70,28 @@ export function createHelp(panel, { guide, reference, examples }, { onLoad }) {
   return { toggle };
 }
 
-function referencePage(records) {
+// The command as it is written in api/, always the real thing. Only the command
+// itself: the helpers it calls are one level too deep.
+function sourceOf(name, commands) {
+  const command = name.split('.').reduce((group, key) => group?.[key], commands);
+  return typeof command === 'function' ? String(command) : null;
+}
+
+function referencePage(records, commands) {
   const groups = new Map();
   for (const record of records) {
     if (!groups.has(record.group)) groups.set(record.group, []);
     groups.get(record.group).push(record);
   }
-  const rows = [...groups].map(([group, list]) => `<h3>${escapeHtml(group)}</h3>` + list.map((record) =>
-    `<code>${escapeHtml(record.signature)}</code><span>${escapeHtml(record.summary)}</span>`).join(''));
+  const row = ({ name, signature, summary }) => {
+    const source = sourceOf(name, commands);
+    return `<code>${escapeHtml(signature)}</code><span>${escapeHtml(summary)}${source ? ` <button class="peek" data-peek aria-expanded="false" aria-label="Peek inside ${escapeHtml(name)}">peek</button>` : ''}</span>`
+      + (source ? `<div class="listing" hidden><pre>${escapeHtml(source)}</pre></div>` : '');
+  };
+  const rows = [...groups].map(([group, list]) => `<h3>${escapeHtml(group)}</h3>${list.map(row).join('')}`);
   return `<h2>Reference</h2>
     <p>Every command is a plain JS function. Arguments in [brackets] are optional.</p>
+    <p>No magic: press <b>peek</b> to see how a command is made. Somebody wrote it, and you can write your own. In there, <code>state</code> remembers your colour, size and canvas, and <code>autoPresent()</code> puts the picture on the screen.</p>
     <div class="reference">${rows.join('')}</div>`;
 }
 

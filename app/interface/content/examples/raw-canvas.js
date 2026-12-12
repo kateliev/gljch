@@ -8,3 +8,6 @@ ctx.font = '96px "Press Start 2P"'
 ctx.fillStyle = "black"
 ctx.fillText("NO DSL", 60, H / 2)
 frame()
+
+// DARE: add a third colour to the gradient.
+// DARE: tilt the words with ctx.rotate().

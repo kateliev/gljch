@@ -9,3 +9,6 @@ while (true) {
   t += 0.04
   frame()
 }
+
+// DARE: make the lines grow and shrink with ui.thick().
+// DARE: look normal for 5 seconds, and only then break. time() knows how long it has been.

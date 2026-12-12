@@ -12,3 +12,6 @@ while (true) {
   t += 0.02
   frame()
 }
+
+// DARE: give cos and sin wilder speeds, like a * 3 and a * 5.
+// DARE: take out fade(). How long until it is all white?

@@ -11,6 +11,7 @@ Screenshots of every example go to tests/shots/.
 """
 import argparse
 import asyncio
+import base64
 import json
 import pathlib
 import re
@@ -131,6 +132,19 @@ async def reference_and_api_agree(g):
               typeof value === 'function' ? [name] : Object.keys(value).map((key) => `${name}.${key}`)); }"""
     )
     equal(sorted(record["name"] for record in records), sorted([*api, "W", "H", "ctx"]))
+
+
+@test
+async def peek_shows_how_a_command_is_made(g):
+    await g.page.keyboard.press("F1")
+    await g.page.click("#tab-reference")
+    peek = g.page.get_by_role("button", name="Peek inside circle")
+    source = g.page.locator(".reference .listing", has_text="function circle(")
+    assert not await source.is_visible()
+    await peek.click()
+    assert "ctx.arc(x, y" in await source.inner_text()
+    await peek.click()
+    assert not await source.is_visible()
 
 
 # --- layers -----------------------------------------------------------------
@@ -715,6 +729,83 @@ async def the_bar_fits_at_every_width(g):
             assert run["x"] + run["width"] < box["x"] + box["width"], f"{width}: {run} in {box}"
             if width >= 1100:
                 await g.page.keyboard.press("F1")  # help open takes room too
+
+
+# --- capture and links ------------------------------------------------------
+
+# How far two pictures are apart, 0 to 255, on average and where they differ most:
+# looked at from a distance, because letters are smoothed a little differently.
+DIFFERENCE = """async ([a, b]) => {
+    const [one, two] = await Promise.all([a, b].map(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const ctx = new OffscreenCanvas(80, 50).getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, 0, 0, 80, 50);
+      return [image.width, image.height, ctx.getImageData(0, 0, 80, 50).data]; }));
+    const apart = [...one[2]].map((value, i) => Math.abs(value - two[2][i]));
+    return { sizes: [one.slice(0, 2), two.slice(0, 2)], mean: apart.reduce((a, b) => a + b) / apart.length, most: Math.max(...apart) }; }"""
+
+
+async def captured(g, press):
+    async with g.page.expect_download() as download:
+        await press()
+    return await download.value
+
+
+@test
+async def capture_is_the_whole_mess(g):
+    await g.run('''cls("navy"); color("hotpink"); circle(300, 300, 250)
+        editor.tilt(6); editor.fade(0.8); ui.color("lime"); ui.thick(6); ui.wiggle(8)
+        // ''' + "long " * 60 + "\n" * 40)
+    await g.ended()
+    await g.page.keyboard.press("F1")
+    await g.page.click("#tab-reference")
+    await g.page.evaluate("document.querySelector('.help__pages').scrollTop = 300; document.querySelector('.is-open .editor__input').scrollTop = 200")
+    await g.page.mouse.move(5, 795)
+    await g.page.wait_for_timeout(300)
+    real = await g.page.screenshot()
+    download = await captured(g, lambda: g.page.keyboard.press("Alt+KeyC"))
+    assert download.suggested_filename.endswith(".png"), download.suggested_filename
+    picture = pathlib.Path(await download.path()).read_bytes()
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    (SHOTS / f"{g.engine}-capture.png").write_bytes(picture)
+    (SHOTS / f"{g.engine}-capture-real.png").write_bytes(real)
+    found = await g.page.evaluate(DIFFERENCE, [base64.b64encode(data).decode() for data in (real, picture)])
+    equal(found["sizes"], [[1280, 800]] * 2)
+    assert found["mean"] < 3 and found["most"] < 60, found
+
+
+@test
+async def capture_works_while_everything_moves(g):
+    await g.run('editor.shake(9000)\neditor.crash("oh no")\nwhile (true) { cls(rnd(360)); ui.glitch(50); frame() }')
+    await captured(g, lambda: g.page.keyboard.press("Alt+KeyC"))
+    assert (await g.status()).startswith("captured"), await g.status()
+    await g.esc()
+    await captured(g, lambda: g.page.click("#capture"))
+
+
+@test
+async def a_link_brings_the_program_but_does_not_run_it(g):
+    code = 'print("Здравей 🙂 + / = &")\ncls("red")\n'
+    await g.page.fill(CODE, code)
+    await g.page.evaluate("navigator.clipboard.writeText = async (text) => { window.copied = text; }")
+    await g.page.click("#link")
+    await g.page.wait_for_function("window.copied")
+    link, name = await g.page.evaluate("window.copied"), await g.page.input_value(NAME)
+    await g.page.evaluate("localStorage.clear()")
+    await g.page.goto("about:blank")
+    await g.page.goto(link)
+    await g.page.wait_for_selector("[data-load]", state="attached")
+    equal([await g.code(), await g.page.input_value(NAME)], [code, name])
+    assert "#" not in g.page.url, g.page.url
+    await g.page.wait_for_timeout(1000)
+    assert await g.pixel(5, 5) != [255, 0, 0, 255]
+    await g.page.evaluate("location.hash = 'code=nonsense'")
+    await g.page.wait_for_timeout(200)
+    assert "damaged" in await g.status(), await g.status()
+    equal(await g.code(), code)
 
 
 # --- Screen overwrite -------------------------------------------------------

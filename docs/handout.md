@@ -55,6 +55,7 @@ Rules, so that it can grow without getting out of hand:
 4. **Few basic commands.** A command without a prefix is for something most programs need. A family of commands gets a prefix, like `editor.` and `ui.`. Anything big is an optional library (phase 6).
 5. **A shortcut stays a shortcut.** It is a short function over what the browser already has, and the raw way stays open beside it (`ctx`, `ui.css`).
 6. **Every command has a reference record.** A test checks this too.
+7. **Peek shows one level.** In the reference, peek shows the command's own function, exactly as it is in `app/api/`, and never the helpers it calls. If that says too little, write the command more clearly; do not make peek go deeper.
 
 ## 4. How the current prototype works
 
@@ -171,21 +172,23 @@ Before suggestions and completion, decide with the owner whether to move to Code
 - **Done when:** typing still feels as fast as in a plain textarea, and editor effects still apply.
 
 ### Phase 3: save and share
-- First, go through all the command names with the owner. Once programs travel as links, a name cannot change any more.
-- Code compressed into the URL hash, so sharing a piece means sending a link.
+**Done** (December 2026): a program travels as a link, with the code compressed after the `#`; a link opens in a tab of its own and is never run by itself, because it is somebody else's code. The capture button saves a PNG of the whole page: canvas, code, interface and effects.
+
+- Go through all the command names with the owner. Programs travel as links now, so a name is hard to change.
 - A pretend disk in IndexedDB: `save("name")`, `load("name")`, `dir()`, callable from programs and from the interface.
-- Export a PNG of the screen and a short WebM of the last N seconds (`captureStream` + MediaRecorder).
+- Much later: a clip of about 5 seconds. `canvas.captureStream()` with MediaRecorder gets only the canvas, so the code, the interface and the effects would be missing; the sound has to be added separately; and not every chat plays WebM.
 
 ### Phase 4: content as data
 - One record per API function (YAML or JSON): `name`, `signature`, `summary` (one line, for a 13-year-old), `example`, `group`, `since`, `verified: false`.
 - The help panel, hover tips and **printable A4 cheat cards** are all generated from these records.
 - Every example in the content runs in CI in a headless browser. A failure fails the build.
-- The help can show the actual source of each API function ("`circle()` is three lines of `ctx`").
+- Done: the reference shows the actual source of each command (peek).
 
 ### Phase 5: lessons as a map
 - A concept graph in data: `id`, `title`, `requires`, `order`, `text`, `starter`, `dares` (3 open-ended "mutate it" prompts).
 - Suggested order: print and colour → loops → `rnd` → own functions → arrays → maths and motion (sin/cos) → objects → input and events → the raw `ctx` API → libraries.
 - Each lesson prints as one A4 sheet to keep beside the keyboard (the owner prefers paper for learning).
+- Done: the examples end with dares, as `// DARE:` comments.
 - One open "weekly dare" slot.
 - No scores, no progress percentages, no badges.
 

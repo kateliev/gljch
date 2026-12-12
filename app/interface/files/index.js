@@ -1,5 +1,7 @@
 // Saves a program as a .js file on the computer, and loads files back.
 
+import { download } from '../shared/scripts/download.js';
+
 const MAX_BYTES = 1_000_000;
 
 export function createFiles({ onLoad, onSave, onProblem }) {
@@ -8,7 +10,7 @@ export function createFiles({ onLoad, onSave, onProblem }) {
     try {
       const name = window.showSaveFilePicker
         ? await saveWithDialog(program.name, code)
-        : download(program.name, code);
+        : saveToDownloads(program.name, code);
       onSave(program, name, code);
     } catch (error) {
       if (error.name !== 'AbortError') onProblem(`could not save: ${error.message}`); // abort: changed their mind
@@ -48,11 +50,7 @@ async function saveWithDialog(suggestedName, code) {
 }
 
 // Firefox and Safari have no save dialog: the file goes to Downloads.
-function download(name, code) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+function saveToDownloads(name, code) {
+  download(name, new Blob([code], { type: 'text/javascript' }));
   return name;
 }

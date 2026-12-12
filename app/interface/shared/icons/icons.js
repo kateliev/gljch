@@ -10,6 +10,8 @@ const ICONS = {
   code: 'code',
   fullscreen: 'fullscreen',
   help: 'question_mark',
+  capture: 'photo_camera',
+  link: 'link',
   close: 'close',
   new: 'add',
   back: 'chevron_left',

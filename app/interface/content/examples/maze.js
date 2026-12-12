@@ -9,3 +9,6 @@ for (let y = 0; y < H; y += s)
     else line(x + s, y, x, y + s)
     wait(1)
   }
+
+// DARE: change the colour on every row.
+// DARE: add a third kind of line, and see if it is still a maze.

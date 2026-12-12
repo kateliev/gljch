@@ -10,3 +10,6 @@ for (let p = 0; p <= 100; p += 9) {
 beep()
 editor.crash("Kernel panic: not syncing.",
              "Press ESC to continue.")
+
+// DARE: write a crash message of your own.
+// DARE: let something strange happen at 54%.

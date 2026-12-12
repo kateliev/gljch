@@ -5,6 +5,7 @@
 import { $ } from './interface/shared/scripts/dom.js';
 import { drawIcons } from './interface/shared/icons/icons.js';
 import { createControls } from './interface/controls/index.js';
+import { capture } from './interface/capture/index.js';
 import { createEditor } from './interface/editor/index.js';
 import { createFiles } from './interface/files/index.js';
 import { createHelp } from './interface/help/index.js';
@@ -12,9 +13,12 @@ import { createRunner } from './engine/runner/index.js';
 import { createScreen } from './engine/screen/index.js';
 import { createSound } from './engine/sound/index.js';
 import { createOverwrite } from './interface/overwrite/index.js';
+import { makeLink, takeLink } from './interface/link/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { goOffline } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
+import { download } from './interface/shared/scripts/download.js';
+import * as commands from './api/index.js';
 
 const NARROW = 1100; // below this, help covers the code
 const RERUN_PAUSE_MS = 100; // at least this long between runs while a number changes
@@ -140,6 +144,43 @@ const files = createFiles({
   onProblem: (message) => controls.setStatus(message, 'error'),
 });
 
+async function captureAll() {
+  const name = `${(running ?? tabs.current)?.name.replace(/\.\w+$/, '') ?? 'gljch'}.png`;
+  try {
+    download(name, await capture());
+    controls.setStatus(`captured ${name}`);
+  } catch (error) {
+    controls.setStatus(`could not capture: ${error.message}`, 'error');
+  }
+}
+
+async function copyLink() {
+  if (!tabs.current) return; // still starting up
+  tabs.commitName();
+  const link = await makeLink(tabs.current);
+  try {
+    await navigator.clipboard.writeText(link);
+    controls.setStatus('link copied, send it to somebody');
+  } catch {
+    history.replaceState(null, '', link);
+    controls.setStatus('the link is in the address bar, copy it from there');
+  }
+}
+
+// Opens the program in a link, and does not run it: it is somebody else's.
+async function openLink() {
+  try {
+    const program = await takeLink();
+    if (!program) return false;
+    tabs.openNew({ ...program, saved: '' });
+    setRunningStatus('this came in a link, ctrl+enter to run');
+    return true;
+  } catch {
+    controls.setStatus('this link is damaged, ask for it again', 'error');
+    return false;
+  }
+}
+
 const controls = createControls({
   run,
   stop,
@@ -158,17 +199,21 @@ const controls = createControls({
   },
   toggleCode: () => editor.show(!editor.isVisible),
   toggleHelp: () => help?.toggle(),
+  capture: captureAll,
+  copyLink,
 });
 
 drawIcons();
 overwrite.set(true); // on from the start: the page shows it pressed
 const wasRestored = tabs.restore();
+const wasLinked = await openLink();
+addEventListener('hashchange', openLink);
 goOffline({ mayReload: () => !isTouched }).catch((error) => console.warn('offline mode:', error));
 
 let help = null;
 const content = await loadContent();
 
-help = createHelp($('#help'), content, {
+help = createHelp($('#help'), { ...content, commands }, {
   onLoad(example) {
     isTouched = true;
     tabs.openSample(example);
@@ -177,7 +222,7 @@ help = createHelp($('#help'), content, {
   },
 });
 
-if (!wasRestored) tabs.openSample(content.examples[0]);
+if (!wasRestored && !wasLinked) tabs.openSample(content.examples[0]);
 if (!isTouched) {
   isBooting = true;
   runner.run(content.boot);

@@ -25,6 +25,7 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 | Alt+Up, Alt+Down | change the number at the cursor, and run again; Shift for bigger steps |
 | Tab, Shift+Tab | move the selected lines in or out |
 | Ctrl+S, Ctrl+O | save the program as a file, load one |
+| Alt+C | capture everything on the screen, effects included, as a PNG |
 | Alt+N, Alt+W, Alt+1 to Alt+9 | new tab, close it, go to a tab |
 | F1 | help, reference and examples |
 | F2 | Screen overwrite: a running program draws over the code, or under it |
@@ -64,7 +65,7 @@ app/                    the website: everything in here is published, nothing el
     runner/  screen/  sound/  fonts/
   api/                  2. the commands a program can use, and their reference
   interface/            3. everything around it
-    editor/  tabs/  files/  controls/  help/  overwrite/  offline/
+    editor/  tabs/  files/  link/  capture/  controls/  help/  overwrite/  offline/
     content/            what the user reads: examples and help
     shared/             fonts, icons, images, styles and scripts for all of these
 archive/                the prototypes
@@ -89,7 +90,7 @@ only talk through messages, so a program can never freeze the page.
 | change the colours of the code | edit `app/interface/editor/themes/monokai.css`, or copy it and link the copy in `index.html` |
 | change other colours, lines, the shadow or the window size | edit `app/interface/shared/styles/tokens.css` |
 | add a command | export a function from a file in `app/api/`, and add a record to `reference.json` there |
-| add an example | add a file to `app/interface/content/examples/`, and list it in `index.json` there |
+| add an example | add a file to `app/interface/content/examples/`, with a `// DARE:` or two at the end, and list it in `index.json` there |
 | add a part to the interface | make a folder in `app/interface/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |
 
 The tests fail if a command has no reference record, or if an example breaks.

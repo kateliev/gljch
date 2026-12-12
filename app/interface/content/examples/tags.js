@@ -10,3 +10,6 @@ while (true) {
   ctx.restore()
   wait(80)
 }
+
+// DARE: start with tiny tags, and let them grow until they cover everything.
+// DARE: swap the name for an emoji.

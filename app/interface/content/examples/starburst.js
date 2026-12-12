@@ -7,3 +7,6 @@ for (let i = 0; i < 360; i += 3) {
   sound(200 + i * 3, 30)
   wait(20)
 }
+
+// DARE: play it backwards, from high to low.
+// DARE: never stop: new stars, in random places.

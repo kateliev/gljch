@@ -13,6 +13,8 @@ export function createControls(actions) {
   overwrite.onclick = actions.toggleOverwrite;
   $('#show-code').onclick = actions.toggleCode;
   $('#open-help').onclick = actions.toggleHelp;
+  $('#capture').onclick = actions.capture;
+  $('#link').onclick = actions.copyLink;
   $('#fullscreen').onclick = toggleFullscreen;
 
   addEventListener('keydown', (event) => {
@@ -30,6 +32,7 @@ export function createControls(actions) {
     else if (event.altKey && !ctrl && /^Digit[1-9]$/.test(event.code)) action = () => actions.openTab(event.code.at(-1) - 1);
     else if (event.altKey && !ctrl && event.code === 'KeyN') action = actions.newTab;
     else if (event.altKey && !ctrl && event.code === 'KeyW') action = actions.closeTab;
+    else if (event.altKey && !ctrl && event.code === 'KeyC') action = actions.capture; // a fake crash covers the button
     if (!action) return;
     event.preventDefault();
     if (!event.repeat) action();

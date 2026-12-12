@@ -15,3 +15,6 @@ while (true) {
   if (x > W) { x = 0; y = rnd(H); color(rnd(360)) }
   frame()
 }
+
+// DARE: make the can drip.
+// DARE: spray the first letter of your name.
