@@ -266,12 +266,13 @@ async def programs_draw_with_the_raster_font(g):
 # --- mouse, keys and fingers ------------------------------------------------
 
 # Runs until the program has had time to see what happens meanwhile, then says what it saw.
-WATCH = "const seen = []\nconst end = time() + {seconds}\nwhile (time() < end) {{ {look}; wait(5) }}\nthrow JSON.stringify(seen)"
+WATCH = "cls('#010203')\nframe()\nconst seen = []\nconst end = time() + {seconds}\nwhile (time() < end) {{ {look}; wait(5) }}\nthrow JSON.stringify(seen)"
 
 
-async def watch(g, look, act, seconds=1.2):
+async def watch(g, look, act, seconds=2):
     """look: a statement that puts things in `seen`, over and over, while act() goes on."""
-    await g.run(WATCH.format(look=look, seconds=seconds), 250)
+    await g.run(WATCH.format(look=look, seconds=seconds), 0)
+    await g.page.wait_for_function("[...document.querySelector('#screen').getContext('2d').getImageData(9, 9, 1, 1).data].join() === '1,2,3,255'")
     await act()
     await g.page.wait_for_function("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
     return json.loads((await g.status()).split(": ", 1)[1])
@@ -353,7 +354,7 @@ async def a_tap_comes_once_and_holding_is_no_tap(g):
             await g.page.mouse.up()
             await g.page.wait_for_timeout(60)
         await g.page.click("#overwrite")  # that is for the button
-    equal(await watch(g, "if (tapped()) seen.push(1)", act, 1.6), [1])
+    equal(await watch(g, "if (tapped()) seen.push(1)", act, 2.5), [1])
 
 
 @test
@@ -376,6 +377,88 @@ async def resolution_makes_fewer_pixels(g):
     await g.run('cls("red")\nresolution(0.25)\ncolor("blue")\nrect(0, 0, W / 2, H)\nthrow [W, H]')
     assert (await g.status()).endswith(": 320,200"), await g.status()
     equal([await g.pixel(600, 5), await g.pixel(700, 5)], [[0, 0, 255, 255], [255, 0, 0, 255]])
+
+
+# --- how the phone is held --------------------------------------------------
+
+@test
+async def down_is_down_however_the_screen_is_turned(g):
+    """beta, gamma and the angle of the screen, and where down is then: x right, y down, z into the glass."""
+    for beta, gamma, angle, want, tilt in [
+        (0, 0, 0, [0, 0, 1], [0, 0]),  # on its back on the table
+        (90, 0, 0, [0, 1, 0], [0, 1]),  # standing up
+        (0, 30, 0, [0.5, 0, 0.866], [0.5, 0]),  # leaning right
+        (-30, 0, 0, [0, -0.5, 0.866], [0, -0.5]),  # its top edge is low
+        (0, -90, 90, [0, 1, 0], [0, 1]),  # on its left side, with the picture upright
+        (0, 90, 270, [0, 1, 0], [0, 1]),  # on its right side
+        (30, 0, 90, [0.5, 0, 0.866], [0.5, 0]),
+        (-30, 0, 270, [0.5, 0, 0.866], [0.5, 0]),
+        (0, 180, 0, [0, 0, -1], [0, 0]),  # face down
+    ]:
+        found = await g.page.evaluate("""async ([beta, gamma, angle]) => {
+            const { downOf, toScreen, tiltOf } = await import('/engine/sensors/body.js');
+            const down = toScreen(downOf({ beta, gamma }), angle);
+            return [down, tiltOf(down)].map((values) => values.map((value) => Math.round(value * 1000) / 1000 + 0)); }""", [beta, gamma, angle])
+        equal((beta, gamma, angle, found), (beta, gamma, angle, [want, tilt]))
+
+
+MOVES = """async ({ repeat, orientation, motion }) => {
+    for (let i = 0; i < repeat; i++) {
+      dispatchEvent(new DeviceOrientationEvent('deviceorientation', orientation));
+      if (motion) dispatchEvent(new DeviceMotionEvent('devicemotion', motion));
+      await new Promise((resolve) => setTimeout(resolve, 30)); } }"""
+
+
+@test
+async def a_program_feels_the_phone_move(g):
+    flat = {"alpha": 90, "beta": 0, "gamma": 30}
+    for sign in [1, -1]:  # an iPhone turns every sign around
+        rest = {"x": -4.905 * sign, "y": 0, "z": 8.496 * sign}
+        push = {"x": 20 * sign, "y": 0, "z": 0}
+        sending = asyncio.ensure_future(g.page.evaluate(MOVES, {"repeat": 70, "orientation": flat, "motion": {
+            "accelerationIncludingGravity": {**rest, "x": rest["x"] + push["x"] * 0.1}, "acceleration": {"x": 2 * sign, "y": 0, "z": 0}}}))
+        await g.run("wait(300)\nthrow JSON.stringify([tilt.x, tilt.y, heading, gravity.x, accel.x, has('motion'), shaken()])", 1500)
+        found = json.loads((await g.status()).split(": ", 1)[1])
+        equal([round(value, 2) for value in found], [0.5, 0, 270, 0.5, 2, True, False])
+        await sending
+
+
+@test
+async def a_shake_comes_once(g):
+    hard = {"acceleration": {"x": 30, "y": 0, "z": 0}, "accelerationIncludingGravity": {"x": 30, "y": 0, "z": 9.8}}
+    still = {"alpha": 0, "beta": 0, "gamma": 0}
+    sending = asyncio.ensure_future(g.page.evaluate(MOVES, {"repeat": 25, "orientation": still, "motion": None}))
+
+    async def act():
+        await sending
+        await g.page.evaluate(MOVES, {"repeat": 5, "orientation": still, "motion": hard})
+    equal(await watch(g, "if (shaken()) seen.push(1)", act, 2.5), [1])
+
+
+@test
+async def the_pretend_phone_tilts_and_shakes(g):
+    async def act():
+        assert await g.page.is_visible("#simulator")  # it came by itself
+        await g.page.mouse.move(640, 400)
+        await g.page.keyboard.down("Shift")
+        await g.page.mouse.move(960, 200)
+        await g.page.keyboard.up("Shift")
+        await g.page.mouse.move(10, 10)
+        await g.page.click("[data-shake]")
+    look = "const now = `${tilt.x} ${tilt.y} ${has('motion')}`; if (now !== seen.at(-1)) seen.push(now); if (shaken()) seen.push('shaken', now)"
+    seen = await watch(g, look, act, 2.5)
+    equal([seen[0], seen[-1], seen.count("shaken")], ["0 0 true", "0.5 -0.5 true", 1])
+    await g.page.click("#simulator [data-close]")
+    await g.run("tilt.x")
+    assert not await g.page.is_visible("#simulator")
+
+
+@test
+async def sensors_that_are_not_there_say_zero(g):
+    for look, want in [("[...'xyz'].map((way) => accel[way])", [0, 0, 0]), ("[has('camera'), has('vibrate'), has('nonsense')]", [False, False, False]),
+                       ("orientation", "landscape"), ("vibrate(50) ?? null", None)]:
+        await g.run(f"throw JSON.stringify({look})", 900)
+        equal(json.loads((await g.status()).split(": ", 1)[1]), want)
 
 
 # --- the editor -------------------------------------------------------------

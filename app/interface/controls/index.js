@@ -13,6 +13,7 @@ export function createControls(actions) {
   overwrite.onclick = actions.toggleOverwrite;
   $('#show-code').onclick = actions.toggleCode;
   $('#open-help').onclick = actions.toggleHelp;
+  $('#open-simulator').onclick = actions.toggleSimulator;
   $('#capture').onclick = actions.capture;
   $('#link').onclick = actions.copyLink;
   $('#fullscreen').onclick = toggleFullscreen;

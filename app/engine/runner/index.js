@@ -12,8 +12,9 @@ const after = (ms, value) => new Promise((resolve) => setTimeout(resolve, ms, va
 
 // workerUrl: a script that calls startMachine() with the commands programs get.
 // buffers: the memory it shares with the sensors, or null
+// onRequest({ name, value }): for anything a program wants from the page
 // onEnd({ reason: 'done' | 'stopped' | 'error', kind?, message?, line?, code? })
-export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, onEnd }) {
+export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, onRequest, onEnd }) {
   const fonts = Promise.race([loadRasterFonts(), after(FONT_TIMEOUT_MS, [])]);
   let spare = prepare();
   let current = null;
@@ -30,12 +31,13 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
     return worker;
   }
 
-  async function run(code) {
+  // ready: a promise to wait for before the program starts
+  async function run(code, ready) {
     stop();
     const id = ++lastRun;
     const next = spare;
     spare = null;
-    const [worker, { image, width, height }] = await Promise.all([next ?? prepare(), screen.snapshot()]);
+    const [worker, { image, width, height }] = await Promise.all([next ?? prepare(), screen.snapshot(), ready]);
     spare ??= prepare();
     if (id !== lastRun) { // stopped or run again in the meantime
       worker.terminate();
@@ -49,6 +51,7 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
       if (data.type === 'frame') screen.show(data.image);
       else if (data.type === 'sound') onSound(data);
       else if (data.type === 'effect') onEffect(data);
+      else if (data.type === 'request') onRequest(data);
       else if (data.type === 'done') finish({ reason: 'done' });
       else if (data.type === 'error') fail(data, code);
     };

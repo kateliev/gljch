@@ -11,15 +11,20 @@
 export const MAX_TOUCHES = 10;
 export const MAX_KEYS = 16;
 
+// What has() knows about. "motion" is the phone's own movement.
+export const SENSORS = ['camera', 'mic', 'motion', 'touch', 'vibrate', 'torch'];
+
 // name: how many numbers
 const WHOLE = {
   // Events. Each one adds 1; a reader compares with the last count it saw.
   keyPresses: 1,
   taps: 1,
+  shakes: 1,
   screenChanges: 1,
 
   lastKey: 1, // as a number, see keys.js
   heldKeys: MAX_KEYS * 2, // for each key: what it types, and what is printed on it
+  available: SENSORS.length, // 1 for each sensor that is on
   touchIds: MAX_TOUCHES, // the number of each finger, from 1; 0 is no finger
 };
 
@@ -28,6 +33,12 @@ const FRACTIONS = {
   // Places on the screen are 0..1 here, so that they fit any resolution.
   mouse: 3, // x, y, and 1 while it is down
   touches: MAX_TOUCHES * 2, // x and y of each finger
+
+  // The phone's body: x right, y down, z into the glass
+  tilt: 2, // -1..1
+  heading: 1, // 0..360
+  accel: 3, // m/s², without gravity
+  gravity: 3, // its direction, 1 long
 };
 
 const count = (slots) => Object.values(slots).reduce((sum, length) => sum + length, 0);

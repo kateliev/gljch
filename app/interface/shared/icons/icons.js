@@ -20,6 +20,8 @@ const ICONS = {
   load: 'input',
   open: 'folder_open',
   save: 'save',
+  phone: 'smartphone',
+  shake: 'vibration',
 };
 
 export function setIcon(element, name) {

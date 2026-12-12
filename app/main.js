@@ -2,7 +2,7 @@
 // Their parts do not know about each other; whatever has to happen between two
 // of them happens here.
 
-import { $ } from './interface/shared/scripts/dom.js';
+import { $, isTouch } from './interface/shared/scripts/dom.js';
 import { drawIcons } from './interface/shared/icons/icons.js';
 import { createControls } from './interface/controls/index.js';
 import { capture } from './interface/capture/index.js';
@@ -16,6 +16,7 @@ import { createSound } from './engine/sound/index.js';
 import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
 import { makeLink, takeLink } from './interface/link/index.js';
+import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { goOffline } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
@@ -30,7 +31,7 @@ let live = null; // the program that was run last, until Esc: it runs again when
 let isBooting = false;
 let isTouched = false; // the user has started to do something
 
-const sensors = createSensors();
+const sensors = createSensors({ onChange() {} });
 const screen = createScreen($('#screen'), { onResize: sensors.setScreen });
 const sound = createSound();
 
@@ -61,6 +62,7 @@ const runner = createRunner({
   buffers: sensors.buffers,
   onSound: sound.play,
   onEffect: overwrite.apply,
+  onRequest: sensors.request,
   onEnd({ reason, kind, message, line, code }) {
     const wasBooting = isBooting;
     const program = running;
@@ -98,9 +100,10 @@ function run({ keepFocus = false } = {}) {
   controls.setStatus('running, esc to stop', 'running');
   const { code } = running;
   // Keys go to whatever was clicked last: the code, or the run button.
-  if (needsOf(code).keys && !keepFocus) document.activeElement?.blur();
-  sensors.start();
-  return runner.run(code);
+  const needs = needsOf(code);
+  if (needs.keys && !keepFocus) document.activeElement?.blur();
+  if (needs.motion) simulator?.offer();
+  return runner.run(code, sensors.start(needs));
 }
 
 // Numbers can change faster than programs start. Each run gets to start before
@@ -139,6 +142,10 @@ function setRunningStatus(text) {
   if (running) controls.setStatus('running, esc to stop', 'running');
   else controls.setStatus(text);
 }
+
+// A phone needs no pretend phone.
+const simulator = isTouch ? null : createSimulator($('#simulator'), { onPose: sensors.simulate, onShake: sensors.shake });
+$('#open-simulator').hidden = !simulator;
 
 const files = createFiles({
   onLoad(name, code) {
@@ -207,6 +214,7 @@ const controls = createControls({
     controls.setOverwrite(overwrite.isOn);
   },
   toggleCode: () => editor.show(!editor.isVisible),
+  toggleSimulator: () => simulator?.toggle(),
   toggleHelp: () => help?.toggle(),
   capture: captureAll,
   copyLink,

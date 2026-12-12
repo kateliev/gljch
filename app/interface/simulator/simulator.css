@@ -1,0 +1,28 @@
+/* Along the bottom edge, where it leaves the code alone. */
+
+.simulator {
+  position: fixed;
+  z-index: var(--z-controls);
+  bottom: var(--edge);
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 2 * var(--edge));
+  padding: 0 0 0 16px;
+  border: var(--border);
+  background: var(--paper);
+  font-size: var(--text-small);
+}
+.simulator .button { align-self: stretch; min-height: 48px; border-width: 0; border-left: var(--border); }
+.simulator .button + .button { margin-left: -16px; }
+.simulator .button:active { translate: none; }
+
+.simulator__slider { display: flex; align-items: center; gap: 8px; color: var(--dim); white-space: nowrap; }
+.simulator__slider input { width: 110px; flex-shrink: 1; accent-color: var(--ink); }
+
+.simulator__room { perspective: 120px; }
+.simulator__phone { width: 18px; height: 32px; border: var(--line) solid var(--ink); border-bottom-width: 5px; }
+
+@media (max-width: 900px) { .simulator__slider { font-size: 0; gap: 0; } }

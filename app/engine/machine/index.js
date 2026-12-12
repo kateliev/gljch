@@ -43,7 +43,7 @@ async function run({ code, width, height, image, buffers }) {
   await fontsReady;
   state.memory = openMemory(buffers ?? createBuffers());
   if (!state.memory.screen[0]) state.memory.screen.set([width, height]);
-  forgetEvents('keyPresses', 'taps');
+  forgetEvents('keyPresses', 'taps', 'shakes');
   try {
     openDisplay(width, height, image);
   } catch (error) {

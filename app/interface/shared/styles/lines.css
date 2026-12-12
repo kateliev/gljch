@@ -10,11 +10,11 @@
 
 :where(.status, .ear, .button, .logo, .listing, .reference h3, .example) { position: relative; }
 
-:is(.editor, .bar, .button, .status, .logo, .ear, .help__page, .listing, .reference h3, .example) {
+:is(.editor, .bar, .button, .status, .logo, .ear, .help__page, .listing, .reference h3, .example, .simulator) {
   border-color: transparent !important; /* whatever a module's own border says */
 }
 
-:is(.editor, .bar, .button, .status, .logo, .ear, .help__page, .listing, .reference h3, .example)::before {
+:is(.editor, .bar, .button, .status, .logo, .ear, .help__page, .listing, .reference h3, .example, .simulator)::before {
   content: "";
   position: absolute;
   inset: calc(-1 * var(--line));
@@ -25,7 +25,7 @@
 }
 
 /* Lines and shadows: what programs can change, and nothing else */
-:is(.editor, .bar, .button, .status, .logo, .ear, .help__page, .listing, .reference h3, .example)::before,
+:is(.editor, .bar, .button, .status, .logo, .ear, .help__page, .listing, .reference h3, .example, .simulator)::before,
 .shadow::after, .ears::after, .tabs__more--next::after {
   filter: var(--ui-filter, none);
   opacity: var(--ui-lines-opacity, 1);
