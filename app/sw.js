@@ -3,6 +3,14 @@
 // It must stay in this folder: a service worker only controls what is below it.
 
 const CACHE = 'gljch-1';
+
+// What a program may reach from inside its worker: nothing but our own files. It
+// may see the camera and hear the microphone, so it must not be able to send
+// anything anywhere. (tools/serve.py reads this line, too.) The page has rules
+// of its own, in index.html.
+const PROGRAM = '/api/worker.js';
+const PROGRAM_POLICY = "default-src 'none'; script-src 'self' 'unsafe-eval'";
+
 const FONT_HOSTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 // Files already checked against the server since the page was opened. Every run
@@ -37,7 +45,7 @@ async function ours({ url }) {
   const cache = await caches.open(CACHE);
   const key = url.split('#')[0];
   const saved = await cache.match(key, { ignoreSearch: true });
-  if (saved && (isOffline || fresh.has(key))) return isolate(saved);
+  if (saved && (isOffline || fresh.has(key))) return isolate(saved, key);
   try {
     const response = await fetch(key, {
       cache: 'no-cache',
@@ -47,11 +55,11 @@ async function ours({ url }) {
       await cache.put(key, response.clone());
       fresh.add(key);
     }
-    return isolate(response);
+    return isolate(response, key);
   } catch (error) {
     if (!saved) throw error;
     isOffline = true;
-    return isolate(saved);
+    return isolate(saved, key);
   }
 }
 
@@ -65,9 +73,10 @@ async function fonts({ url }) {
   return response;
 }
 
-function isolate(response) {
+function isolate(response, url) {
   const headers = new Headers(response.headers);
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  if (new URL(url).pathname.endsWith(PROGRAM)) headers.set('Content-Security-Policy', PROGRAM_POLICY);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

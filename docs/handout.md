@@ -209,6 +209,7 @@ How it works, where it is not obvious:
 - **Permissions.** `needs.js` reads the program's text and finds what it is going to use. Only that is asked for, inside the tap or click that runs it. After a no, the program runs all the same and gets zeros, silence or black; nobody is asked twice unless they press the sensor's button.
 - **Directions.** Everything is turned to the screen as its user sees it: x right, y down, z into the glass. `tilt` comes from where gravity points, not straight from beta and gamma, which jump when a phone stands upright.
 - **Camera pictures have the shape of the screen.** The rest is cut off. So `image(cam(), 0, 0, W, H)` never stretches a face, and `motionCenter()` is the same place on the screen.
+- **Nothing leaves.** A program can come from a stranger's link and see through the camera. So programs cannot reach the network at all: the worker they run in gets a content security policy (`app/sw.js`, and the development server), and the page has one in `index.html`, because an address in `ui.css()` would be a way out too. Anything new that loads from another host has to be added there. Libraries (phase 6) will have to go through the page.
 - **The brake** takes nothing from custom properties, because `ui.css()` can change those.
 
 Still to do:

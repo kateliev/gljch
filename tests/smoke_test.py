@@ -13,13 +13,14 @@ import argparse
 import asyncio
 import base64
 import hashlib
+import http.server
 import json
 import pathlib
 import re
 import sys
 import threading
 
-from playwright.async_api import async_playwright
+from playwright.async_api import Error as PlaywrightError, async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -82,9 +83,21 @@ class Gljch:
         await self.page.click("#run")
         await self.page.wait_for_timeout(ms)
 
+    async def until(self, expression, arg=None, timeout=30000):
+        """Waits until it is true in the page. Playwright's own way needs eval(), which the page forbids."""
+        end = asyncio.get_running_loop().time() + timeout / 1000
+        while asyncio.get_running_loop().time() < end:
+            try:
+                if await self.page.evaluate(expression, arg):
+                    return
+            except PlaywrightError:  # the page is just loading again
+                pass
+            await asyncio.sleep(0.03)
+        raise AssertionError(f"never came true: {expression}")
+
     async def ended(self):
         """Waits until the program has ended by itself."""
-        await self.page.wait_for_function("document.querySelector('#status').textContent.trim() === 'ready'", timeout=10000)
+        await self.until("document.querySelector('#status').textContent.trim() === 'ready'", timeout=10000)
 
     async def status(self):
         return (await self.page.text_content("#status")).strip()
@@ -289,10 +302,10 @@ WATCH = "cls('#010203')\nframe()\nconst seen = []\nconst end = time() + {seconds
 async def watch(g, look, act, seconds=2):
     """look: a statement that puts things in `seen`, over and over, while act() goes on."""
     await g.run(WATCH.format(look=look, seconds=seconds), 0)
-    await g.page.wait_for_function("[...document.querySelector('#screen').getContext('2d').getImageData(9, 9, 1, 1).data].join() === '1,2,3,255'")
+    await g.until("[...document.querySelector('#screen').getContext('2d').getImageData(9, 9, 1, 1).data].join() === '1,2,3,255'")
     await g.page.wait_for_timeout(80)  # one look before anything happens
     await act()
-    await g.page.wait_for_function("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
+    await g.until("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
     return json.loads((await g.status()).split(": ", 1)[1])
 
 
@@ -446,12 +459,12 @@ async def a_program_feels_the_phone_move(g):
 async def a_shake_comes_once(g):
     hard = {"acceleration": {"x": 30, "y": 0, "z": 0}, "accelerationIncludingGravity": {"x": 30, "y": 0, "z": 9.8}}
     still = {"alpha": 0, "beta": 0, "gamma": 0}
-    sending = asyncio.ensure_future(g.page.evaluate(MOVES, {"repeat": 25, "orientation": still, "motion": None}))
+    sending = asyncio.ensure_future(g.page.evaluate(MOVES, {"repeat": 100, "orientation": still, "motion": None}))
 
     async def act():
-        await sending
         await g.page.evaluate(MOVES, {"repeat": 5, "orientation": still, "motion": hard})
     equal(await watch(g, "if (shaken()) seen.push(1)", act, 2.5), [1])
+    await sending
 
 
 @test
@@ -606,6 +619,47 @@ async def stopping_before_the_answer_leaves_nothing_on(g):
     await g.page.wait_for_timeout(1000)
     equal((await live_tracks(g), await g.status()), ([], "stopped"))
     assert await g.pixel(5, 5) != [255, 0, 0, 255]
+
+
+LEAKS = {
+    "fetch": "fetch(there + 'fetch', { method: 'POST', mode: 'no-cors', body: camPixels().slice(0, 99) }).catch(() => {})",
+    "xhr": "const x = new XMLHttpRequest(); x.open('GET', there + 'xhr', false); try { x.send() } catch {}",
+    "socket": "try { new WebSocket(there.replace('http', 'ws') + 'socket') } catch {}",
+    "events": "try { new EventSource(there + 'events') } catch {}",
+    "import": "import(there + 'import').catch(() => {})",
+    "worker": "try { new Worker(URL.createObjectURL(new Blob([`fetch('${there}worker', { mode: 'no-cors' })`]))) } catch {}",
+    "font": "new FontFace('leak', `url(${there}font)`).load().catch(() => {})",
+    "css": "ui.css('--hatch', `url(${there}css)`)",
+    "hatch": "ui.hatch(`url(${there}hatch)`)",
+}
+
+
+async def what_gets_out(g):
+    """Every address on another server that a program manages to reach."""
+    heard = []
+
+    class Ear(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            heard.append(self.path)
+            try:
+                self.send_error(404)
+            except ConnectionError:
+                pass  # the program is over already
+        do_POST = do_GET
+
+        def log_message(self, *args):
+            pass
+    ear = http.server.ThreadingHTTPServer(("localhost", 0), Ear)
+    threading.Thread(target=ear.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
+    for code in LEAKS.values():
+        await g.run(f"const there = 'http://localhost:{ear.server_port}/'\n{code}\nwait(100)\nsetTimeout(() => {{}}, 100)\nwait(500)", 900)
+    ear.shutdown()
+    return heard
+
+
+@test
+async def nothing_a_program_sees_can_leave(g):
+    equal(await what_gets_out(g), [])
 
 
 # --- the camera -------------------------------------------------------------
@@ -1004,7 +1058,7 @@ async def load(g, name, data):
     async with g.page.expect_file_chooser() as chooser:
         await g.page.click("#load")
     await (await chooser.value).set_files({"name": name, "mimeType": "text/javascript", "buffer": data})
-    await g.page.wait_for_function("name => document.querySelector('.tab.is-open .tab__name').value.endsWith(name)", arg=name)
+    await g.until("name => document.querySelector('.tab.is-open .tab__name').value.endsWith(name)", arg=name)
 
 
 # --- tabs -------------------------------------------------------------------
@@ -1274,7 +1328,7 @@ async def a_link_brings_the_program_but_does_not_run_it(g):
     await g.page.fill(CODE, code)
     await g.page.evaluate("navigator.clipboard.writeText = async (text) => { window.copied = text; }")
     await g.page.click("#link")
-    await g.page.wait_for_function("window.copied")
+    await g.until("window.copied")
     link, name = await g.page.evaluate("window.copied"), await g.page.input_value(NAME)
     await g.page.evaluate("localStorage.clear()")
     await g.page.goto("about:blank")
@@ -1315,7 +1369,7 @@ async def a_program_goes_to_a_phone_through_a_qr_code(g):
     assert size > 200 and 0.25 < dark < 0.6, (size, dark)
     assert "website" in await g.page.inner_text("#send-panel")  # localhost is no use to a phone
     await g.page.click("[data-copy]:visible")
-    await g.page.wait_for_function("window.copied")
+    await g.until("window.copied")
     link = await g.page.evaluate("window.copied")
     assert "#c=" in link and len(link) < 120, link
     await g.page.evaluate("localStorage.clear()")
@@ -1675,7 +1729,7 @@ async def it_can_go_on_the_home_screen(g):
 
 @pages_test
 async def pages_becomes_isolated_and_works_offline(g):
-    await g.page.wait_for_function("crossOriginIsolated", timeout=10000)
+    await g.until("crossOriginIsolated", timeout=10000)
     g.problems.clear()  # the first visit reloads, and that cuts off whatever was still loading
     await g.page.wait_for_selector("[data-load]", state="attached")
     await g.page.wait_for_timeout(1500)
@@ -1692,6 +1746,15 @@ async def pages_becomes_isolated_and_works_offline(g):
     await programs_draw_with_the_raster_font(g)
 
 
+@pages_test
+async def nothing_can_leave_from_pages_either(g):
+    await g.until("crossOriginIsolated", timeout=10000)
+    g.problems.clear()  # as above
+    await g.page.wait_for_selector("[data-load]", state="attached")
+    await g.page.wait_for_timeout(1500)
+    equal(await what_gets_out(g), [])
+
+
 @phone_test
 @pages_test
 async def a_phone_waits_until_programs_can_run(g):
@@ -1702,7 +1765,7 @@ async def a_phone_waits_until_programs_can_run(g):
 @pages_test
 async def a_link_survives_loading_twice(g):
     """The first visit to the website loads again, and the link is gone from the address by then."""
-    await g.page.wait_for_function("crossOriginIsolated", timeout=10000)
+    await g.until("crossOriginIsolated", timeout=10000)
     await g.page.evaluate("async () => { localStorage.clear(); sessionStorage.clear(); for (const each of await navigator.serviceWorker.getRegistrations()) await each.unregister(); }")
     link = await g.page.evaluate("""async () => { const { makeShortLink } = await import('/interface/link/index.js');
         return makeShortLink({ name: 'sent.js', code: 'cls("red")' }); }""")
@@ -1714,7 +1777,7 @@ async def a_link_survives_loading_twice(g):
 
 
 async def can_start_after_loading_twice(g):
-    await g.page.wait_for_function("crossOriginIsolated", timeout=10000)
+    await g.until("crossOriginIsolated", timeout=10000)
     g.problems.clear()  # as above
     await g.page.wait_for_selector(".start.is-ready", timeout=10000)
     await g.page.click(".start__button")

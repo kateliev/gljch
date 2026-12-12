@@ -3,17 +3,28 @@
     python tools/serve.py            http://localhost:8000
     python tools/serve.py --pages    http://localhost:8001, the way GitHub Pages serves it
 
-The normal mode sends the COOP/COEP headers that make wait() a real sleep, and
-tells the browser to cache nothing. --pages sends neither, so the service
-worker has to do the job, as it does on GitHub Pages.
+The normal mode sends the COOP/COEP headers that make wait() a real sleep, keeps
+programs from reaching the network, and tells the browser to cache nothing.
+--pages sends nothing of it, so the service worker has to do the job, as it does
+on GitHub Pages.
 """
 import argparse
 import functools
 import http.server
 import pathlib
+import re
 import sys
 
 APP = pathlib.Path(__file__).resolve().parent.parent / "app"
+
+
+def constant(name):
+    """From sw.js, so that it is written down only once."""
+    return re.search(rf"^const {name} = (['\"])(.+)\1;$", (APP / "sw.js").read_text("utf-8"), re.M)[2]
+
+
+PROGRAM = constant("PROGRAM")
+PROGRAM_POLICY = constant("PROGRAM_POLICY")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -34,6 +45,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
             self.send_header("Cache-Control", "no-store")
+            if self.path.split("?")[0].endswith(PROGRAM):
+                self.send_header("Content-Security-Policy", PROGRAM_POLICY)
         super().end_headers()
 
 
