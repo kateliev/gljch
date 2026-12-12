@@ -24,6 +24,7 @@ import { createSend } from './interface/send/index.js';
 import { createSenses } from './interface/senses/index.js';
 import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
+import { countVisit } from './interface/visits/index.js';
 import { onNewer } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
 import { offer as offerTexts } from './interface/content/offer.js';
@@ -363,3 +364,4 @@ if (!isTouched && !phone) { // on a phone nothing runs by itself
   isBooting = true;
   runner.run(content.boot);
 }
+countVisit();

@@ -1890,6 +1890,43 @@ async def it_can_go_on_the_home_screen(g):
         equal(size, icon["sizes"])
 
 
+# --- counting visits --------------------------------------------------------
+
+async def visits(g, site):
+    """What the counter hears when the page is opened at this address. It is never really asked."""
+    heard, home_page = [], g.page.url.split("#")[0]
+
+    async def ours(route):
+        await route.fulfill(response=await route.fetch(url=home_page + route.request.url.removeprefix(site).split("#")[0]))
+
+    async def counter(route):
+        heard.append(route.request.url)
+        await route.fulfill(status=200)
+    page = await g.page.context.new_page()
+    await page.route(f"{site}**", ours)
+    await page.route("https://*.goatcounter.com/**", counter)
+    await page.add_init_script("Object.defineProperty(navigator, 'serviceWorker', { value: undefined })")
+    await page.goto(f"{site}#code=secret")
+    await page.wait_for_selector("[data-load]", state="attached")
+    await page.wait_for_timeout(500)
+    await page.close()
+    return heard
+
+
+@test
+async def a_visit_is_counted_once_and_without_the_program(g):
+    heard = await visits(g, "https://gljch.com/")
+    equal(len(heard), 1)
+    assert heard[0].startswith("https://gljch.goatcounter.com/count?p=%2F&"), heard
+    assert "secret" not in heard[0], heard
+    equal(await visits(g, "https://example.com/"), [])
+
+
+@phone_test
+async def a_visit_from_a_phone_is_counted_too(g):
+    equal(len(await visits(g, "https://gljch.com/")), 1)
+
+
 # --- the way GitHub Pages serves it -----------------------------------------
 
 @pages_test

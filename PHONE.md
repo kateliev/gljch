@@ -137,7 +137,7 @@ Pieces must also run on the laptop so kids can develop there:
 
 - Camera frames, microphone audio and sensor data **never leave the device**. Nothing is uploaded, logged or sent to the relay.
 - Recordings and snapshots exist only after an explicit action, and are saved or shared only through an interface button.
-- No analytics, no third-party scripts in the phone runtime.
+- No third-party scripts in the phone runtime. The only analytics is a count of visits (the owner's decision, December 2026): that the page was opened, from which site, and how wide the screen is. Never anything about a program or a sensor.
 
 ## 9. Performance targets
 

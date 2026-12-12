@@ -141,7 +141,7 @@ app/                    the website: everything in here is published, nothing el
   api/                  2. the commands a program can use, and their reference
   interface/            3. everything around it
     editor/  tabs/  files/  link/  capture/  controls/  help/  overwrite/  offline/
-    phone/  send/  senses/  simulator/  offer/
+    phone/  send/  senses/  simulator/  offer/  visits/
     content/            what the user reads: examples and help
     shared/             fonts, icons, images, styles and scripts for all of these
 archive/                the prototypes
