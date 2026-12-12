@@ -103,8 +103,7 @@ Because the worker is often blocked in a loop, presentation must not depend on t
 
 ## 6. Known gaps and bugs
 
-- **No input.** Programs cannot read the keyboard or mouse. A blocked worker cannot receive messages, so input needs a SharedArrayBuffer, which needs COOP/COEP headers (see phase 1).
-- `wait()` busy-waits on hosting that isn't cross-origin isolated.
+- `wait()` busy-waits on hosting that isn't cross-origin isolated, and there are no sensors there either. Phones refuse to run programs then.
 - `write()` calls `measureText` once per character. It is fine for now, but slow for huge strings.
 - `print` scrolling copies the canvas onto itself. Check that this works in Safari.
 - Error line numbers only work in Chromium.
@@ -132,6 +131,8 @@ Work in phases. At the end of each phase, show the owner a running build and wai
 - **Done when:** the behaviour is identical to `prototype/gljch.html` and the smoke test passes.
 
 ### Phase 1: input and real sleep
+**Done** (December 2026), except Web MIDI: keyboard, mouse, touch, camera, microphone and motion sensors, through one block of shared memory (`app/engine/sensors/layout.js`). See also "The phone" below.
+
 - SharedArrayBuffer input block, written by the main thread and read by the worker: `key()` (last key pressed, consumed), `held("a")`, `mouse.x`, `mouse.y`, `mouse.down`.
 - `wait()` uses `Atomics.wait` when isolated; keep the busy-wait fallback.
 - Optional live inputs, after asking the owner: `mic()` level 0–1, `cam()` as a drawable image, Web MIDI.
@@ -176,7 +177,7 @@ Before suggestions and completion, decide with the owner whether to move to Code
 
 - Go through all the command names with the owner. Programs travel as links now, so a name is hard to change.
 - A pretend disk in IndexedDB: `save("name")`, `load("name")`, `dir()`, callable from programs and from the interface.
-- Much later: a clip of about 5 seconds. `canvas.captureStream()` with MediaRecorder gets only the canvas, so the code, the interface and the effects would be missing; the sound has to be added separately; and not every chat plays WebM.
+- Done: a clip, as the command `record(seconds)`, with the sound. It has only the canvas: the code, the interface and the effects are missing. Not every chat plays WebM; iPhones record MP4.
 
 ### Phase 4: content as data
 - One record per API function (YAML or JSON): `name`, `signature`, `summary` (one line, for a 13-year-old), `example`, `group`, `since`, `verified: false`.
@@ -201,6 +202,21 @@ Before suggestions and completion, decide with the owner whether to move to Code
 - Later, an optional shared session (several laptops feeding one wall). Ask before adding anything networked.
 - Interface languages: Bulgarian and English. Code and API stay English.
 
+### The phone
+**Done** (December 2026): phones run programs full screen, and programs can use the phone's senses. A program gets there as a QR code with all of it inside.
+
+How it works, where it is not obvious:
+- **Permissions.** `needs.js` reads the program's text and finds what it is going to use. Only that is asked for, inside the tap or click that runs it. After a no, the program runs all the same and gets zeros, silence or black; nobody is asked twice unless they press the sensor's button.
+- **Directions.** Everything is turned to the screen as its user sees it: x right, y down, z into the glass. `tilt` comes from where gravity points, not straight from beta and gamma, which jump when a phone stands upright.
+- **Camera pictures have the shape of the screen.** The rest is cut off. So `image(cam(), 0, 0, W, H)` never stretches a face, and `motionCenter()` is the same place on the screen.
+- **The brake** takes nothing from custom properties, because `ui.css()` can change those.
+
+Still to do:
+- **Try it on a real Android phone and a real iPhone.** Nothing of it has been yet; the tests use pretend sensors.
+- Speed, on real phones: 30 pictures a second for the mosaic and motion spray.
+- A live link: every Run on the laptop runs on the phone at once, and errors come back. It needs a small relay server, or WebRTC with one to introduce the two. Rooms are random and short-lived, and carry only code and messages, never pictures or sound.
+- Decide: the resolution on phones (now one pixel of the program for each CSS pixel), the camera at the start (now the one facing the user), GLSL for fast pixel effects, and every text in `app/interface/content/permissions.js` and `phone.js`.
+
 ### TODO: a font of our own
 Possible, if the owner wants it. Building the *interface* from box-drawing characters was tried and dropped in December 2026: font glyphs do not land on whole pixels, so every line looked soft. The interface stays drawn with CSS.
 
@@ -220,7 +236,7 @@ Not now: only when a second site or project needs the engine. Until then, keepin
 - Renaming or removing a command.
 - Publishing the engine as a package.
 - The `devicePixelRatio` policy.
-- Hosting and domain.
+- Hosting and domain, and a relay server for the phone's live link.
 - Visual identity: logo, fonts, accent colours. The current ones (Space Grotesk, JetBrains Mono, acid lime `#d4ff3f`, magenta `#ff2bd6`) are placeholders. The owner is a type designer and may supply his own fonts.
 - Every child-facing text (lesson texts, function summaries) before it is marked `verified`.
 - Adding any dependency beyond CodeMirror, Hydra and Strudel.

@@ -31,6 +31,19 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 | F2 | Screen overwrite: a running program draws over the code, or under it |
 | Ctrl+Shift+H | hide or show the code |
 
+## On a phone
+
+A phone runs the same programs, full screen, and lets them use its camera,
+microphone and motion sensors. The button with the QR code sends a program
+there: point the phone's camera at it. The square in the corner stops the
+program, and so does a tap with three fingers; two fingers show the code.
+
+Pictures, sounds and movements never leave the device.
+
+Phones only allow sensors over https, so `localhost` on a computer is out of
+their reach. With an Android phone on a USB cable, `adb reverse tcp:8000 tcp:8000`
+makes <http://localhost:8000> work on the phone itself.
+
 ## Run it on your computer
 
 There is nothing to build or install. You need Python 3.11 or newer for the
@@ -60,12 +73,15 @@ app/                    the website: everything in here is published, nothing el
   index.html            the page
   main.js               puts the three layers together
   sw.js                 service worker: offline use, and headers GitHub Pages cannot send
+  manifest.webmanifest  for a phone's home screen
   engine/               1. runs a program, shows its picture, plays its sound
     machine/            what runs inside the Web Worker
-    runner/  screen/  sound/  fonts/
+    sensors/            mouse, keys, touch, camera, microphone and motion
+    runner/  screen/  sound/  recorder/  fonts/
   api/                  2. the commands a program can use, and their reference
   interface/            3. everything around it
     editor/  tabs/  files/  link/  capture/  controls/  help/  overwrite/  offline/
+    phone/  send/  senses/  simulator/  offer/
     content/            what the user reads: examples and help
     shared/             fonts, icons, images, styles and scripts for all of these
 archive/                the prototypes
@@ -78,7 +94,9 @@ Each layer uses only the ones above it in this list: the API is built on the
 engine, the interface on both, and the engine on nothing. A test checks it.
 
 Programs run in a worker (`api/worker.js` starts it), the rest in the page. They
-only talk through messages, so a program can never freeze the page.
+talk through messages, so a program can never freeze the page. A program in a loop
+cannot receive any, so what the sensors say goes into memory that both share:
+`engine/sensors/layout.js` says what is where.
 
 ### How to add or change something
 
@@ -90,6 +108,9 @@ only talk through messages, so a program can never freeze the page.
 | change the colours of the code | edit `app/interface/editor/themes/monokai.css`, or copy it and link the copy in `index.html` |
 | change other colours, lines, the shadow or the window size | edit `app/interface/shared/styles/tokens.css` |
 | add a command | export a function from a file in `app/api/`, and add a record to `reference.json` there |
+| add a name without brackets, like `W` | add a getter to `app/api/values.js`, and a record to `reference.json` |
+| add something a sensor says | give it a slot in `app/engine/sensors/layout.js`; if it has to be asked for, list its commands in `needs.js` there |
+| change what is said about the camera, the microphone and phones | edit `permissions.js`, `phone.js`, `send.js` and `offer.js` in `app/interface/content/` |
 | add an example | add a file to `app/interface/content/examples/`, with a `// DARE:` or two at the end, and list it in `index.json` there |
 | add a part to the interface | make a folder in `app/interface/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |
 
