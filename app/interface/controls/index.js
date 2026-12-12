@@ -16,6 +16,7 @@ export function createControls(actions) {
   $('#open-simulator').onclick = actions.toggleSimulator;
   $('#capture').onclick = actions.capture;
   $('#link').onclick = actions.copyLink;
+  $('#send').onclick = actions.sendToPhone;
   $('#fullscreen').onclick = toggleFullscreen;
 
   addEventListener('keydown', (event) => {

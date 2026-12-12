@@ -15,14 +15,16 @@ import { createSensors } from './engine/sensors/index.js';
 import { createSound } from './engine/sound/index.js';
 import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
-import { makeLink, takeLink } from './interface/link/index.js';
+import { makeLink, makeShortLink, takeLink } from './interface/link/index.js';
 import { createPhone } from './interface/phone/index.js';
+import { createSend } from './interface/send/index.js';
 import { createSenses } from './interface/senses/index.js';
 import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { goOffline } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
 import { phone as phoneTexts } from './interface/content/phone.js';
+import { send as sendTexts } from './interface/content/send.js';
 import { permissions } from './interface/content/permissions.js';
 import { download } from './interface/shared/scripts/download.js';
 import * as api from './api/index.js';
@@ -178,6 +180,7 @@ async function rerun() {
 // Esc: always ends the program, all its effects, and shows the code.
 function stop() {
   live = null;
+  send.close();
   runner.stop();
   sound.silence();
   overwrite.restore();
@@ -212,6 +215,9 @@ function showStart() {
   phone.showStart(name.replace(/\.js$/, ''), wants.join(' and '));
 }
 
+const send = createSend($('#send-panel'), { texts: sendTexts, onCopy: copy });
+$('#send').hidden = isPhone;
+
 // A phone needs no pretend phone.
 const simulator = isTouch ? null : createSimulator($('#simulator'), { onPose: sensors.simulate, onShake: sensors.shake });
 $('#open-simulator').hidden = !simulator;
@@ -242,7 +248,10 @@ async function captureAll() {
 async function copyLink() {
   if (!tabs.current) return; // still starting up
   tabs.commitName();
-  const link = await makeLink(tabs.current);
+  copy(await makeLink(tabs.current));
+}
+
+async function copy(link) {
   try {
     await navigator.clipboard.writeText(link);
     setStatus('link copied, send it to somebody');
@@ -250,6 +259,12 @@ async function copyLink() {
     history.replaceState(null, '', link);
     setStatus('the link is in the address bar, copy it from there');
   }
+}
+
+async function sendToPhone() {
+  if (!tabs.current) return; // still starting up
+  tabs.commitName();
+  send.open(await makeShortLink(tabs.current));
 }
 
 // Opens the program in a link, and does not run it: it is somebody else's.
@@ -288,6 +303,7 @@ const controls = createControls({
   toggleHelp: () => help?.toggle(),
   capture: captureAll,
   copyLink,
+  sendToPhone,
 });
 
 drawIcons();

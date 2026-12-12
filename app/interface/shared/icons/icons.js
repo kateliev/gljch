@@ -21,6 +21,7 @@ const ICONS = {
   open: 'folder_open',
   save: 'save',
   phone: 'smartphone',
+  send: 'qr_code_2',
   shake: 'vibration',
   camera: 'videocam',
   'camera-off': 'videocam_off',

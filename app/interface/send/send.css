@@ -1,0 +1,30 @@
+.send {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-help);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: rgb(0 0 0 / .6);
+}
+.send__window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: var(--border);
+  background: var(--paper);
+}
+.send__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  border: 0;
+  border-bottom: var(--border);
+}
+.send__bar .button { border-width: 0; }
+.send__code { align-self: center; margin: 16px 16px 0; image-rendering: pixelated; }
+.send__text { width: 0; min-width: calc(100% - 32px); margin: 12px 16px 0; font-size: var(--text-small); }
+.send__code[hidden] + .send__text { width: 34ch; }
+.send__text:empty { display: none; }
+.send__window > .button { margin: 16px; }

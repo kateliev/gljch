@@ -12,6 +12,7 @@ Screenshots of every example go to tests/shots/.
 import argparse
 import asyncio
 import base64
+import hashlib
 import json
 import pathlib
 import re
@@ -1257,6 +1258,54 @@ async def a_link_brings_the_program_but_does_not_run_it(g):
     equal(await g.code(), code)
 
 
+# The reference library `qrcode` draws the same squares for this text, at level L with mask 3.
+QR_SAMPLES = {1: "f97989059455d2f8", 100: "7afcde8eec8a6513", 500: "27e77a2c7c41fb26"}
+
+
+@test
+async def a_qr_code_is_drawn_by_the_book(g):
+    for length, want in QR_SAMPLES.items():
+        rows = await g.page.evaluate("""async (text) => {
+            const { makeQr } = await import('/interface/send/qr.js');
+            return makeQr(text, { mask: 3 }).map((row) => row.map(Number).join('')); }""", ("gljch " * 100)[:length])
+        equal(hashlib.sha256("\n".join(rows).encode()).hexdigest()[:16], want)
+
+
+@test
+async def a_program_goes_to_a_phone_through_a_qr_code(g):
+    code = 'print("Здравей 🙂")\ncls("red")\n'
+    await g.page.fill(CODE, code)
+    await g.page.evaluate("navigator.clipboard.writeText = async (text) => { window.copied = text; }")
+    await g.page.click("#send")
+    await g.page.wait_for_selector("#send-panel", state="visible")
+    size, dark = await g.page.evaluate("""() => { const c = document.querySelector('.send__code'); const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+        let dark = 0; for (let i = 0; i < data.length; i += 4) dark += data[i] < 128; return [c.getBoundingClientRect().width, dark / data.length * 4]; }""")
+    assert size > 200 and 0.25 < dark < 0.6, (size, dark)
+    assert "website" in await g.page.inner_text("#send-panel")  # localhost is no use to a phone
+    await g.page.click("[data-copy]:visible")
+    await g.page.wait_for_function("window.copied")
+    link = await g.page.evaluate("window.copied")
+    assert "#c=" in link and len(link) < 120, link
+    await g.page.evaluate("localStorage.clear()")
+    await g.page.goto("about:blank")
+    await g.page.goto(link)
+    await g.page.wait_for_selector("[data-load]", state="attached")
+    equal([await g.code(), await g.page.input_value(NAME)], [code, "name.js"])
+    assert "#" not in g.page.url, g.page.url
+
+
+@test
+async def a_program_too_big_for_a_qr_code_says_so(g):
+    await g.page.evaluate("""() => { const e = document.querySelector('.is-open .editor__input');
+        e.value = Array.from({ length: 3000 }, () => Math.random().toString(36)[3]).join(''); }""")
+    await g.page.click("#send")
+    await g.page.wait_for_selector("#send-panel", state="visible")
+    assert "too big" in await g.page.inner_text("#send-panel")
+    assert not await g.page.is_visible(".send__code")
+    await g.esc()
+    assert not await g.page.is_visible("#send-panel")
+
+
 # --- Screen overwrite -------------------------------------------------------
 
 @test
@@ -1542,6 +1591,25 @@ async def pages_becomes_isolated_and_works_offline(g):
 @phone_test
 @pages_test
 async def a_phone_waits_until_programs_can_run(g):
+    await can_start_after_loading_twice(g)
+
+
+@phone_test
+@pages_test
+async def a_link_survives_loading_twice(g):
+    """The first visit to the website loads again, and the link is gone from the address by then."""
+    await g.page.wait_for_function("crossOriginIsolated", timeout=10000)
+    await g.page.evaluate("async () => { localStorage.clear(); sessionStorage.clear(); for (const each of await navigator.serviceWorker.getRegistrations()) await each.unregister(); }")
+    link = await g.page.evaluate("""async () => { const { makeShortLink } = await import('/interface/link/index.js');
+        return makeShortLink({ name: 'sent.js', code: 'cls("red")' }); }""")
+    await g.page.goto("about:blank")
+    await g.page.goto(link)
+    await can_start_after_loading_twice(g)
+    equal(await g.pixel(5, 5), [255, 0, 0, 255])
+    equal(await g.page.input_value(NAME), "sent.js")
+
+
+async def can_start_after_loading_twice(g):
     await g.page.wait_for_function("crossOriginIsolated", timeout=10000)
     g.problems.clear()  # as above
     await g.page.wait_for_selector(".start.is-ready", timeout=10000)
