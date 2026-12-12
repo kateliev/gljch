@@ -1,4 +1,5 @@
-/* A block in the middle of the screen, like a prompt: text left, block centred. */
+/* A block in the middle of the screen, like a prompt: text left, block centred.
+   All colours come from themes/, and none are set here. */
 
 .stage.is-hidden { visibility: hidden; }
 
@@ -23,17 +24,19 @@
   flex: 1;
   min-height: 0;
   border: var(--border);
-  background: rgb(0 0 0 / .78);
+  background: var(--code-backdrop);
 }
 
 /* One for each open program. Not display: none, which would forget the scroll. */
 .editor__page { position: absolute; inset: 0; }
 .editor__page:not(.is-open) { visibility: hidden; }
 
-.editor__code, .editor__input {
+.editor__code, .editor__input, .editor__numbers {
+  --gutter: calc(var(--digits, 2) * 1ch + 28px);
   margin: 0;
-  padding: 22px 26px;
+  padding: 22px 26px 22px 8px;
   border: 0;
+  border-left: var(--gutter) solid transparent; /* room for the numbers, which scrolling cannot reach */
   font: var(--code)/var(--code-leading) var(--font-code);
   white-space: pre;
   tab-size: 2;
@@ -41,8 +44,33 @@
 
 /* What you see: each line on its own black strip; the picture glows through
    the rest of the block. */
-.editor__code { height: 100%; overflow: hidden; pointer-events: none; }
-.editor__code span { background: var(--paper); padding: .22em 0; }
+.editor__code { height: 100%; overflow: hidden; color: var(--code-text); pointer-events: none; }
+.editor__line, .editor__number { background: var(--code-strip); padding: .22em 0; }
+
+.editor__numbers {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--gutter);
+  padding: 22px 10px 22px 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--code-line-number);
+  text-align: right;
+  pointer-events: none;
+}
+
+.editor__line .is-comment { color: var(--code-comment); }
+.editor__line .is-function { color: var(--code-function); }
+.editor__line .is-keyword { color: var(--code-keyword); }
+.editor__line .is-maker { color: var(--code-maker); }
+.editor__line .is-number { color: var(--code-number); }
+.editor__line .is-string { color: var(--code-string); }
+.editor__line .is-pair { background: var(--code-pair); color: var(--code-pair-text); }
+
+/* Where the last run failed */
+.editor__line.is-wrong, .editor__number.is-wrong { background: var(--code-wrong); color: var(--code-wrong-text); }
+.editor__line.is-wrong span { color: inherit; }
+.editor__line.is-wrong .is-pair { background: var(--code-wrong-text); color: var(--code-wrong); }
 
 /* What you type into: on top, with see-through text. */
 .editor__input {
@@ -56,7 +84,8 @@
   border-radius: 0;
   background: transparent;
   color: transparent;
-  caret-color: var(--ink);
+  caret-color: var(--code-caret);
   scrollbar-width: thin;
-  scrollbar-color: var(--ink) transparent;
+  scrollbar-color: var(--code-text) transparent;
 }
+.editor__input::selection { background: var(--code-selection); color: var(--code-selection-text); }

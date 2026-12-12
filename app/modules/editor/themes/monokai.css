@@ -1,0 +1,26 @@
+/* An editor theme: every colour of the code block, and nothing but colours.
+   editor.css says where they go. For another theme, copy this file, change the
+   values, and link the copy in index.html instead. A theme sets all of them. */
+
+:root {
+  /* The block */
+  --code-backdrop: rgb(0 0 0 / .78); /* see-through: the picture glows behind the code */
+  --code-strip: var(--paper); /* behind each line */
+  --code-text: var(--ink); /* whatever has no colour below */
+  --code-line-number: var(--dim);
+  --code-caret: var(--ink);
+  --code-selection: var(--ink);
+  --code-selection-text: var(--paper);
+  --code-pair: #444444; /* behind the bracket at the cursor and its other half */
+  --code-pair-text: var(--ink);
+  --code-wrong: var(--error); /* behind the line where the last run failed */
+  --code-wrong-text: var(--paper);
+
+  /* The code */
+  --code-comment: var(--dim);
+  --code-function: #a6e22e;
+  --code-keyword: #f92672;
+  --code-maker: #66d9ef; /* let, const, function */
+  --code-number: #ae81ff; /* true, false and null, too */
+  --code-string: #e6db74;
+}

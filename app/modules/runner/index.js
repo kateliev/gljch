@@ -2,6 +2,7 @@
 // fonts loaded, so pressing Run starts at once.
 
 import { loadRasterFonts } from '../../shared/fonts/raster.js';
+import { findLooseBracket } from '../../shared/scripts/javascript.js';
 
 const WORKER_URL = new URL('../../machine/worker.js', import.meta.url);
 const FONT_TIMEOUT_MS = 2500;
@@ -10,7 +11,7 @@ const SYNTAX_TIMEOUT_MS = 1000;
 const messageOf = (event) => event.message || 'the machine did not start, try again';
 const after = (ms, value) => new Promise((resolve) => setTimeout(resolve, ms, value));
 
-// onEnd({ reason: 'done' | 'stopped' | 'error', kind?, message?, line? })
+// onEnd({ reason: 'done' | 'stopped' | 'error', kind?, message?, line?, code? })
 export function createRunner({ screen, onSound, onEffect, onEnd }) {
   const fonts = Promise.race([loadRasterFonts(), after(FONT_TIMEOUT_MS, [])]);
   let spare = prepare();
@@ -65,7 +66,8 @@ export function createRunner({ screen, onSound, onEffect, onEnd }) {
       line = await findSyntaxError(code);
       if (id !== lastRun) return;
     }
-    finish({ reason: 'error', kind, message, line });
+    if (kind === 'syntax') line = pointAtBracket(line, message, code);
+    finish({ reason: 'error', kind, message, line, code });
   }
 
   function finish(result) {
@@ -105,5 +107,16 @@ async function findSyntaxError(code) {
   ]);
   worker.terminate();
   URL.revokeObjectURL(url);
-  return line > 0 ? Math.min(line, code.split('\n').length) : null;
+  return line > 0 ? line : null;
+}
+
+// A bracket without its other half is noticed late, often past the end of the
+// code. Then the line to look at is the one with the bracket.
+function pointAtBracket(line, message, code) {
+  const last = code.split('\n').length;
+  const loose = findLooseBracket(code);
+  const isLate = !line || line > last || /^missing [)\]}]/i.test(message);
+  const isAfterStray = /[)\]}]/.test(loose?.text) && loose.line < line; // one too many ends the program early
+  if (loose && (isLate || isAfterStray)) return loose.line;
+  return line && Math.min(line, last);
 }

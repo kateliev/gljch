@@ -1,4 +1,5 @@
-/* Black, white and one red. All the other colour on screen belongs to the program. */
+/* Black, white and one red. The code has colours of its own: modules/editor/themes/.
+   All the other colour on screen belongs to the program. */
 
 :root {
   color-scheme: dark;

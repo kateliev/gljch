@@ -6,9 +6,17 @@
 // become CodeMirror later without other modules noticing.
 
 import { $, escapeHtml } from '../../shared/scripts/dom.js';
+import { findPair, isBracket, tokenize } from '../../shared/scripts/javascript.js';
+import { addBrackets } from './brackets.js';
 import { addHistory } from './history.js';
+import { addIndent } from './indent.js';
+import { addScrubbing, isPlainNumber } from './scrub.js';
 
-export function createEditor(stage, { onInput }) {
+// The keywords that make something, and those that are a value, have colours of their own.
+const MAKERS = ['class', 'const', 'function', 'let', 'var'];
+const CONSTANTS = ['false', 'null', 'true', 'undefined'];
+
+export function createEditor(stage, { onInput, onNumberChange }) {
   const frame = $('.editor', stage);
   let current = null;
 
@@ -20,8 +28,10 @@ export function createEditor(stage, { onInput }) {
     current.element.classList.add('is-open');
   }
 
+  document.addEventListener('selectionchange', () => current?.showPair());
+
   return {
-    createPage: (code) => createPage(frame, code, onInput),
+    createPage: (code) => createPage(frame, code, { onInput, onNumberChange }),
     openPage,
     show,
     get isVisible() { return !stage.classList.contains('is-hidden'); },
@@ -29,46 +39,89 @@ export function createEditor(stage, { onInput }) {
   };
 }
 
-function createPage(frame, code, onInput) {
+function createPage(frame, code, { onInput, onNumberChange }) {
   const element = document.createElement('div');
   element.className = 'editor__page';
   element.innerHTML = `
+    <pre class="editor__numbers" aria-hidden="true"></pre>
     <pre class="editor__code" aria-hidden="true"></pre>
     <textarea class="editor__input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Code"></textarea>`;
   const input = $('.editor__input', element);
   const mirror = $('.editor__code', element);
+  const numbers = $('.editor__numbers', element);
+  let painted = ''; // the code as it was last painted
+  let tokens = [];
+  let wrongLine = null; // where the last run failed
 
   function paint() {
-    mirror.innerHTML = input.value
-      .split('\n')
-      .map((line) => (line ? `<span>${escapeHtml(line)}</span>` : ''))
-      .join('\n') + '\n';
+    painted = input.value;
+    tokens = tokenize(painted);
+    const lines = toHtml(tokens).split('\n');
+    const wrap = (className, html, i) => `<span class="${className}${i + 1 === wrongLine ? ' is-wrong' : ''}">${html}</span>`;
+    mirror.innerHTML = lines.map((html, i) => {
+      const shown = html || (i + 1 === wrongLine ? ' ' : '');
+      return shown && wrap('editor__line', shown, i);
+    }).join('\n') + '\n';
+    numbers.innerHTML = lines.map((_, i) => wrap('editor__number', i + 1, i)).join('\n') + '\n';
+    element.style.setProperty('--digits', Math.max(2, String(lines.length).length));
     followScroll();
+    showPair();
+  }
+
+  // Lights up the bracket at the cursor and its other half.
+  function showPair() {
+    const { selectionStart: cursor, selectionEnd } = input;
+    const pair = cursor === selectionEnd && input.value === painted ? findPair(tokens, cursor) : null;
+    for (const element of mirror.querySelectorAll('.is-pair')) element.classList.remove('is-pair');
+    for (const { at } of pair ?? []) $(`[data-at="${at}"]`, mirror).classList.add('is-pair');
   }
 
   function followScroll() {
-    mirror.scrollTop = input.scrollTop;
+    mirror.scrollTop = numbers.scrollTop = input.scrollTop;
     mirror.scrollLeft = input.scrollLeft;
   }
 
-  function insert(text) {
-    input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
-    input.dispatchEvent(new Event('input'));
+  // Scrolls only if the line is out of sight.
+  function reveal(line) {
+    const style = getComputedStyle(input);
+    const margin = parseFloat(style.paddingTop);
+    const height = parseFloat(style.lineHeight);
+    const top = (line - 1) * height;
+    const bottom = top + height + 2 * margin;
+    if (top < input.scrollTop) input.scrollTop = top;
+    else if (bottom > input.scrollTop + input.clientHeight) input.scrollTop = bottom - input.clientHeight;
   }
 
-  input.addEventListener('input', () => { paint(); onInput(); });
+  // Marks a line of the code that was run, which may have changed since. No line
+  // takes the mark away.
+  function markWrong(line, ranCode = input.value) {
+    wrongLine = line ? followLine(line, ranCode, input.value) : null;
+    paint();
+    if (wrongLine) reveal(wrongLine);
+  }
+
+  input.addEventListener('input', () => {
+    if (wrongLine) wrongLine = followLine(wrongLine, painted, input.value);
+    paint();
+    onInput();
+  });
   input.addEventListener('scroll', followScroll);
   new ResizeObserver(followScroll).observe(input);
-  input.addEventListener('keydown', (event) => {
-    if (event.key !== 'Tab' || event.shiftKey) return;
-    event.preventDefault();
-    insert('  ');
+  addIndent(input);
+  addScrubbing(input, mirror, { onChange: onNumberChange });
+  addBrackets(input, {
+    onNewLine() {
+      input.scrollLeft = 0;
+      reveal(input.value.slice(0, input.selectionStart).split('\n').length);
+    },
   });
 
   const page = {
     element,
     get code() { return input.value; },
     focus: () => input.focus({ preventScroll: true }),
+    markWrong,
+    showPair,
     attach: () => frame.append(element),
     remove: () => element.remove(),
   };
@@ -78,4 +131,37 @@ function createPage(frame, code, onInput) {
   input.setSelectionRange(0, 0);
   addHistory(input);
   return page;
+}
+
+// No tag goes over the end of a line.
+function toHtml(tokens) {
+  return tokens.map((token, i) => {
+    const html = escapeHtml(token.text);
+    if (isBracket(token)) return `<span data-at="${token.at}">${html}</span>`;
+    const style = styleOf(token, tokens[i + 1]?.kind === 'space' ? tokens[i + 2] : tokens[i + 1]);
+    const place = isPlainNumber(token) ? ` data-at="${token.at}"` : '';
+    return style ? html.replace(/.+/g, `<span class="is-${style}"${place}>$&</span>`) : html;
+  }).join('');
+}
+
+// The colour of a piece of code: .is-function and so on, in editor.css.
+function styleOf({ kind, text }, next) {
+  if (kind === 'word') return next?.text === '(' ? 'function' : null;
+  if (kind === 'regex') return 'string';
+  if (kind === 'keyword' && MAKERS.includes(text)) return 'maker';
+  if (kind === 'keyword' && CONSTANTS.includes(text)) return 'number';
+  return ['comment', 'string', 'number', 'keyword'].includes(kind) ? kind : null;
+}
+
+// Where a line is after an edit above or below it, or null if the edit was to
+// the line itself.
+function followLine(line, before, after) {
+  const old = before.split('\n');
+  const now = after.split('\n');
+  let above = 0;
+  while (above < old.length && old[above] === now[above]) above++;
+  if (line <= above) return line;
+  let below = 0;
+  while (below < Math.min(old.length, now.length) - above && old.at(-1 - below) === now.at(-1 - below)) below++;
+  return line > old.length - below ? line + now.length - old.length : null;
 }

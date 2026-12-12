@@ -22,6 +22,8 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 |---|---|
 | Ctrl+Enter | run |
 | Esc | stop, and put the editor back together |
+| Alt+Up, Alt+Down | change the number at the cursor, and run again; Shift for bigger steps. Or drag the number |
+| Tab, Shift+Tab | move the selected lines in or out |
 | Ctrl+S, Ctrl+O | save the program as a file, load one |
 | Alt+N, Alt+W, Alt+1 to Alt+9 | new tab, close it, go to a tab |
 | F1 | help, reference and examples |
@@ -77,7 +79,8 @@ They only talk through messages, so a program can never freeze the page.
 | use our own interface font | put it in `app/shared/fonts/` and edit `fonts.css` there |
 | use our own raster font | put it in `app/shared/fonts/`, edit `raster.js` there, and set its name in `app/machine/state.js` |
 | use our own icons | edit `app/shared/icons/`; everything else asks for icons by meaning (`data-icon="run"`) |
-| change colours, lines, the shadow or the window size | edit `app/shared/styles/tokens.css` |
+| change the colours of the code | edit `app/modules/editor/themes/monokai.css`, or copy it and link the copy in `index.html` |
+| change other colours, lines, the shadow or the window size | edit `app/shared/styles/tokens.css` |
 | add a command | export a function from a file in `app/machine/api/`, and add a record to `app/content/reference/reference.json` |
 | add an example | add a file to `app/content/examples/`, and list it in `index.json` there |
 | add a module | make a folder in `app/modules/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |

@@ -3,25 +3,27 @@
 // typed in another.
 
 const MAX_STEPS = 300;
-const PAUSE_MS = 600; // typing on without a pause is undone together, word by word
+const PAUSE_MS = 600; // typing on without a pause is undone together, word by word; so is changing a number
 
 export function addHistory(input) {
   let steps = [snapshot()];
   let at = 0;
   let typedAt = -Infinity;
+  let lastKind = null;
 
   function snapshot() {
     return { text: input.value, start: input.selectionStart, end: input.selectionEnd };
   }
 
-  function record({ inputType, data }) {
-    const isLetter = inputType === 'insertText' && data?.trim();
+  function record({ inputType, data, detail }) {
+    const kind = detail || (inputType === 'insertText' && data?.trim() ? 'letter' : null);
     const now = performance.now();
-    const isSameWord = isLetter && now - typedAt < PAUSE_MS;
-    typedAt = isLetter ? now : -Infinity;
+    const isMore = kind && kind === lastKind && now - typedAt < PAUSE_MS;
+    typedAt = now;
+    lastKind = kind;
 
     steps.length = at + 1; // typing after an undo drops what could be redone
-    if (isSameWord) steps[at] = snapshot();
+    if (isMore) steps[at] = snapshot();
     else steps.push(snapshot());
     if (steps.length > MAX_STEPS) steps.shift();
     at = steps.length - 1;
@@ -30,7 +32,7 @@ export function addHistory(input) {
   function go(step) {
     if (!steps[step]) return;
     at = step;
-    typedAt = -Infinity;
+    lastKind = null;
     const { text, start, end } = steps[at];
     input.value = text;
     input.setSelectionRange(start, end);

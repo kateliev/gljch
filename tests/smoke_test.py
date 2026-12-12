@@ -235,6 +235,223 @@ async def long_code_scrolls_inside_the_block(g):
     assert max(abs(a - b) for a, b in zip(text, shown)) <= 1, (text, shown)
 
 
+async def wrong_lines(g):
+    """The marked lines: their numbers, and what they say."""
+    return await g.page.evaluate(
+        "['number', 'line'].map((part) => [...document.querySelectorAll(`.is-open .editor__${part}.is-wrong`)].map((e) => e.textContent))")
+
+
+async def type_code(g, keys):
+    """Types like a person. | in the result is where the cursor ends up."""
+    await g.page.fill(CODE, "")
+    for key in keys:
+        await (g.page.keyboard.press(key) if len(key) > 1 else g.page.keyboard.type(key))
+    return await g.page.evaluate(
+        "() => { const e = document.querySelector('.is-open .editor__input'); return e.value.slice(0, e.selectionStart) + '|' + e.value.slice(e.selectionStart); }")
+
+
+@test
+async def every_line_has_a_number_beside_it(g):
+    await g.page.fill(CODE, "\n".join(["print(1)"] * 120))
+    tops = await g.page.evaluate(
+        "['number', 'line'].map((part) => [...document.querySelectorAll(`.is-open .editor__${part}`)].map((e) => e.getBoundingClientRect().top))")
+    equal(len(tops[0]), 120)
+    assert all(abs(a - b) < 1 for a, b in zip(*tops)), tops
+    equal(await g.page.evaluate("document.querySelector('.is-open .editor__numbers').scrollWidth <= document.querySelector('.is-open .editor__numbers').clientWidth"), True)
+
+
+@test
+async def the_wrong_line_is_marked_until_it_changes(g):
+    if g.engine == "webkit":  # Safari does not say where
+        return
+    await g.run('print("hi")\nfoo()\nprint("bye")')
+    equal(await wrong_lines(g), [["2"], ["foo()"]])
+    await g.page.focus(CODE)
+    await g.page.keyboard.press("Control+Home")
+    await g.page.keyboard.type("// new")
+    await g.page.keyboard.press("Enter")
+    equal(await wrong_lines(g), [["3"], ["foo()"]])
+    await g.page.keyboard.press("ArrowDown")
+    await g.page.keyboard.type("x")
+    equal(await wrong_lines(g), [[], []])
+
+
+@test
+async def running_again_clears_the_mark(g):
+    await g.run("let x = = 2", 1500)
+    await g.page.evaluate("document.querySelector('.is-open .editor__input').value = 'cls()'")  # no edit to notice
+    await g.page.click("#run")
+    await g.page.wait_for_timeout(600)
+    equal(await wrong_lines(g), [[], []])
+
+
+@test
+async def a_loose_bracket_is_the_wrong_line(g):
+    for code, line in [
+        ("cls()\nwhile (true) {\n  frame()\n\ncls()", "2"),
+        ("cls()\nif (W) {\n  cls()\n}\n}\ncls()", "5"),
+        ('print("hi"\ncls()', "1"),
+        ('print("(")\n// {\nconst r = /[{(]/\nprint((1)\n\ncls()', "4"),
+    ]:
+        await g.run(code, 1500)
+        equal((await wrong_lines(g))[0], [line])
+        assert f"line {line}:" in await g.status(), await g.status()
+
+
+@test
+async def the_wrong_line_scrolls_into_sight(g):
+    if g.engine == "webkit":
+        return
+    await g.run("\n" * 150 + "foo()")
+    mark = await g.page.locator(".is-open .editor__line.is-wrong").bounding_box()
+    editor = await g.page.locator("#editor").bounding_box()
+    assert editor["y"] < mark["y"] < editor["y"] + editor["height"] - mark["height"], (mark, editor)
+
+
+@test
+async def brackets_close_themselves(g):
+    for keys, want in [
+        ("print(", "print(|)"),
+        ("print()", "print()|"),
+        ('print("hi', 'print("hi|")'),
+        ('print("hi")', 'print("hi")|'),
+        (["f", "(", "Backspace"], "f|"),
+        (['"', "Backspace"], "|"),
+        ("// don't (", "// don't (|"),
+        ('"it\'s (', '"it\'s (|"'),
+        (["a", "Home", "("], "(|a"),
+        (["{", "Delete", "{"], "{{|}"),
+        (["{", "Enter", "a"], "{\n  a|\n}"),
+        ([*"if (W) {", "Enter", *"cls()", "Enter", "}"], "if (W) {\n  cls()\n}|"),  # every character, as from paper
+        ([*"{ // why", "Delete", "Delete", "Enter"], "{ // why\n  |"),
+        (["{", "Enter", "{", "Enter", "a", "Enter", "}", "Enter", "}"], "{\n  {\n    a\n  }\n}|"),
+        ([*"()", "ArrowLeft", "ArrowLeft", "Delete", "("], "(|)"),  # the one that was missing
+    ]:
+        equal(await type_code(g, keys), want)
+    await g.page.keyboard.press("Control+z")
+    equal(await g.code(), ")")
+
+
+@test
+async def the_bracket_at_the_cursor_lights_up_with_its_other_half(g):
+    code = 'f(a[1], ")")\n{\n}\n('
+    await g.page.fill(CODE, code)
+    for cursor, want in [(1, [1, 11]), (2, [1, 11]), (12, [1, 11]), (4, [3, 5]), (3, [3, 5]), (9, []), (0, []), (15, [13, 15]), (len(code), [])]:
+        await g.page.evaluate("at => { const e = document.querySelector('.is-open .editor__input'); e.focus(); e.setSelectionRange(at, at); }", cursor)
+        await g.page.wait_for_timeout(60)
+        equal((cursor, await g.page.evaluate("[...document.querySelectorAll('.is-open .is-pair')].map((e) => Number(e.dataset.at))")), (cursor, want))
+
+
+async def select(g, start, end=None):
+    await g.page.evaluate("([a, b]) => { const e = document.querySelector('.is-open .editor__input'); e.focus(); e.setSelectionRange(a, b); }", [start, start if end is None else end])
+
+
+async def selected(g):
+    return await g.page.evaluate("() => { const e = document.querySelector('.is-open .editor__input'); return e.value.slice(e.selectionStart, e.selectionEnd); }")
+
+
+@test
+async def tab_moves_the_selected_lines(g):
+    code = "a()\n\n  b()\n\tc()\nd()"
+    await g.page.fill(CODE, code)
+    await select(g, 1, code.index("\nd"))  # from inside the first line
+    await g.page.keyboard.press("Tab")
+    equal(await g.code(), "  a()\n\n    b()\n  \tc()\nd()")
+    equal(await selected(g), "()\n\n    b()\n  \tc()")
+    for want in ["a()\n\n  b()\n\tc()\nd()", "a()\n\nb()\nc()\nd()", "a()\n\nb()\nc()\nd()"]:
+        await g.page.keyboard.press("Shift+Tab")
+        equal(await g.code(), want)
+    await g.page.keyboard.press("Control+z")
+    equal(await g.code(), code)
+
+    await select(g, 0, 4)  # a whole line, with its end: not the next one
+    await g.page.keyboard.press("Tab")
+    equal(await selected(g), "  a()\n")
+    await g.page.keyboard.press("Shift+Tab")
+    equal(await g.code(), code)
+
+    await select(g, code.index("b()") + 1)  # nothing selected
+    await g.page.keyboard.press("Shift+Tab")
+    await g.page.keyboard.type("X")
+    equal(await g.code(), "a()\n\nbX()\n\tc()\nd()")
+
+
+@test
+async def alt_and_arrows_change_the_number_at_the_cursor(g):
+    for code, at, keys, want in [
+        ("size(48)", 7, ["Up"], "size(49)"),
+        ("size(48)", 5, ["Shift+Up"], "size(58)"),
+        ("fade(0.08)", 6, ["Up", "Up", "Up"], "fade(0.11)"),
+        ("fade(.5)", 6, ["Down"], "fade(0.4)"),
+        ("at(1, 0)", 6, ["Down", "Down", "Up"], "at(1, -1)"),
+        ("at(1, -1)", 8, ["Up", "Up"], "at(1, 1)"),
+        ("x-1", 3, ["Down", "Down"], "x- -1"),
+        ("x1 + 0xff + '5' // 7", 1, ["Up"], "x1 + 0xff + '5' // 7"),
+        ("x1 + 0xff + '5' // 7", 7, ["Up"], "x1 + 0xff + '5' // 7"),
+        ("x1 + 0xff + '5' // 7", 20, ["Up"], "x1 + 0xff + '5' // 7"),
+    ]:
+        await g.page.fill(CODE, code)
+        await select(g, at)
+        for key in keys:
+            await g.page.keyboard.press("Alt+" + (key.replace("Up", "ArrowUp").replace("Down", "ArrowDown")))
+        equal(await g.code(), want)
+    await g.page.fill(CODE, "size(48)")
+    await select(g, 7)
+    for _ in range(5):
+        await g.page.keyboard.press("Alt+ArrowUp")
+    equal(await g.status(), "ready")  # not run yet, so it does not start by itself
+    await g.page.keyboard.press("Control+z")
+    equal(await g.code(), "size(48)")
+
+
+@test
+async def dragging_a_number_changes_it_and_runs_again(g):
+    await g.run('const n = 1\ncls(n > 20 ? "red" : "blue")')
+    equal(await g.pixel(5, 5), [0, 0, 255, 255])
+    box = await g.page.locator(".is-open .is-number").first.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    await g.page.mouse.move(x, y)
+    equal(await g.page.evaluate("document.querySelector('.is-open .editor__input').style.cursor"), "ew-resize")
+    await g.page.mouse.down()
+    await g.page.mouse.move(x + 120, y, steps=30)
+    assert (await g.code()).startswith("const n = 31\n"), await g.code()
+    await g.page.wait_for_timeout(1000)
+    equal(await g.pixel(5, 5), [255, 0, 0, 255])
+    await g.page.mouse.move(x, y, steps=10)
+    await g.page.mouse.up()
+    await g.page.mouse.move(x + 50, y)
+    assert (await g.code()).startswith("const n = 1\n"), await g.code()
+    await g.page.wait_for_timeout(1000)
+    equal(await g.pixel(5, 5), [0, 0, 255, 255])
+
+    await g.esc()
+    await g.page.keyboard.press("Alt+Shift+ArrowUp")
+    await g.page.wait_for_timeout(300)
+    equal(await g.status(), "stopped")  # Esc is the brake
+
+
+@test
+async def a_number_can_still_be_clicked_and_selected(g):
+    await g.page.fill(CODE, "size(4800)")
+    box = await g.page.locator(".is-open .is-number").first.bounding_box()
+    y = box["y"] + box["height"] / 2
+    await g.page.mouse.click(box["x"] + box["width"] / 2, y)
+    await g.page.keyboard.type("x")
+    equal(await g.code(), "size(48x00)")
+    await g.page.fill(CODE, "size(4800)")
+    await g.page.mouse.dblclick(box["x"] + box["width"] / 2, y)
+    equal(await selected(g), "4800")
+
+
+@test
+async def code_is_coloured(g):
+    code = 'while (true) { // a "note"\n  print("// no", `\nif`, a.of, 8 / .5) /* two\nlines */\n}\nlet b = null<b>'
+    await g.page.fill(CODE, code)
+    equal(await g.page.evaluate("['comment', 'keyword', 'maker', 'function', 'string', 'number'].map((kind) => [...document.querySelectorAll(`.is-open .is-${kind}`)].map((e) => e.textContent))"),
+          [['// a "note"', "/* two", "lines */"], ["while"], ["let"], ["print"], ['"// no"', "`", "if`"], ["true", "8", ".5", "null"]])
+    equal((await g.page.text_content(".is-open .editor__code")), code + "\n")
+
+
 # --- saving and loading -----------------------------------------------------
 
 @test

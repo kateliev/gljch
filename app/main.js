@@ -16,8 +16,10 @@ import { goOffline } from './modules/offline/index.js';
 import { loadContent } from './content/index.js';
 
 const NARROW = 1100; // below this, help covers the code
+const RERUN_PAUSE_MS = 100; // at least this long between runs while a number changes
 
 let running = null; // the program that is running: one of the tabs
+let live = null; // the program that was run last, until Esc: it runs again when a number in it changes
 let isBooting = false;
 let isTouched = false; // the user has started to do something
 
@@ -30,6 +32,7 @@ const editor = createEditor($('#stage'), {
     if (!running) overwrite.restore();
     tabs.changed();
   },
+  onNumberChange: rerun,
 });
 
 const tabs = createTabs($('#tabs'), {
@@ -48,13 +51,14 @@ const runner = createRunner({
   screen,
   onSound: sound.play,
   onEffect: overwrite.apply,
-  onEnd({ reason, kind, message, line }) {
+  onEnd({ reason, kind, message, line, code }) {
     const wasBooting = isBooting;
     const program = running;
     setRunning(null);
     isBooting = false;
     if (reason === 'error') {
       editor.show(true);
+      program?.page.markWrong(line, code);
       const where = !program || program === tabs.current ? '' : `${program.name}: `;
       const what = kind === 'syntax' ? 'syntax error' : 'error';
       controls.setStatus(`${where}${what}${line ? ` on line ${line}` : ''}: ${message}`, 'error');
@@ -78,12 +82,32 @@ function run() {
   overwrite.restore();
   overwrite.start();
   setRunning(tabs.current);
+  live = running;
+  running.page.markWrong(null);
   controls.setStatus('running, esc to stop', 'running');
-  runner.run(running.code);
+  return runner.run(running.code);
+}
+
+// Numbers can change faster than programs start. Each run gets to start before
+// the next one, and the last number always gets its run.
+let isRerunning = false;
+let wantsRerun = false;
+
+async function rerun() {
+  wantsRerun = true;
+  if (isRerunning) return;
+  isRerunning = true;
+  while (wantsRerun && live && live === tabs.current) {
+    wantsRerun = false;
+    await run();
+    await new Promise((resolve) => setTimeout(resolve, RERUN_PAUSE_MS));
+  }
+  isRerunning = false;
 }
 
 // Esc: always ends the program, all its effects, and shows the code.
 function stop() {
+  live = null;
   runner.stop();
   sound.silence();
   overwrite.restore();

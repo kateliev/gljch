@@ -116,9 +116,38 @@ Work in phases. At the end of each phase, show the owner a running build and wai
 - **Done when:** an "etch-a-sketch" example and a "move a dot with the arrow keys" example work in a plain `while (true)` loop.
 
 ### Phase 2: editor
-- CodeMirror 6, keeping the per-line dark backgrounds over the canvas.
-- Error line highlighted; autocomplete and hover tips generated from the reference data (phase 4).
-- **Done when:** typing feels at least as fast as the textarea, and Wild effects still apply.
+Built in small steps on the textarea, not all at once on CodeMirror 6.
+
+**Done** (December 2026): line numbers; the line with the error is marked, and a missing or extra bracket is found where it is, not at the end of the program; brackets and quotes close themselves; the bracket at the cursor and its other half light up; Enter keeps the indentation; Tab and Shift+Tab move the selected lines; a number changes with Alt+Up and Alt+Down or by dragging it, and the program runs again at once, until Esc; simple Monokai-like colours for functions, keywords, strings and numbers, with comments grey.
+
+**Next: small, and for beginners first**
+- The error message right under the marked line. The status line is short and cuts long messages off.
+- Comment a line out and back in with one key (Ctrl+/). It is the quickest way to ask "what does this line do?".
+- One button that tidies the indentation of the whole program.
+- Changing a number on a phone: dragging needs a mouse, and Alt+Up a keyboard.
+- A colour swatch beside `"hotpink"`, `"#0ff"` and `color(200)`. Clicking it picks another colour.
+- Show the line that is running now, and a slow-motion run. Good for explaining loops; it needs a way to know the line without changing the program.
+- Bigger and smaller code text (Ctrl+plus, Ctrl+minus), for a projector and for small children.
+
+**Later**
+- Command suggestions while typing, generated from the reference data (phase 4).
+- Tab completion: the rest of a command name, then its arguments.
+- Full code styling: gljch commands told apart from other functions, so that a misspelled command is visible before the program runs; code inside `${ }` in strings.
+- Editor themes the user can swap. Prepared: a theme is one CSS file in `app/modules/editor/themes/` that sets every `--code-…` colour, and `editor.css` has no colours of its own. Still to do:
+  - a list of themes (name and file), and a place to choose one; switching changes only which file is linked;
+  - remember the choice in localStorage and link it before the first paint, so that the old colours do not flash;
+  - keep every theme in the offline cache, not only the one in use;
+  - a test that each theme sets all the same names;
+  - perhaps "make your own": change the colours in the page, and save them as a theme. Ask the owner which themes to ship.
+- Hover tips: what a command does, from the same reference data.
+- Find and replace.
+
+**Much later**
+- Errors in plain words, with the browser's own message still there: "`colr` is not a command. Did you mean `color`?", "this `{` never closes". Chromium, Firefox and Safari word the same error differently, so each needs matching. Mistakes worth catching: a word without quotes (`color(red)`), `sin` without `Math.`, a name that hides a command (`let color = 1`), curly quotes, and Cyrillic letters that look like Latin ones. The text goes to the owner first (section 9).
+
+Before suggestions and completion, decide with the owner whether to move to CodeMirror 6. It brings both, but it is a dependency, and it must keep the black strip behind each line.
+
+- **Done when:** typing still feels as fast as in a plain textarea, and editor effects still apply.
 
 ### Phase 3: save and share
 - Code compressed into the URL hash, so sharing a piece means sending a link.
