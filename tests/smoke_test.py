@@ -14,11 +14,14 @@ import asyncio
 import base64
 import hashlib
 import http.server
+import itertools
 import json
 import os
 import pathlib
 import re
+import shutil
 import sys
+import tempfile
 import threading
 
 from playwright.async_api import Error as PlaywrightError, async_playwright
@@ -823,7 +826,7 @@ async def a_program_cannot_change_the_code(g):
 
 @test
 async def the_code_block_is_centred(g):
-    for width, height in [(1280, 800), (390, 844)]:
+    for width, height in [(1280, 800), (900, 700)]:
         await g.page.set_viewport_size({"width": width, "height": height})
         box = await g.page.locator(".prompt").bounding_box()
         assert abs(box["x"] + box["width"] / 2 - width / 2) < 2, box
@@ -1605,39 +1608,26 @@ async def fingers(g, count, ms=60, apart=0):
 
 
 async def on_screen(g):
-    return await g.page.evaluate("""() => ['start', 'brake', 'run', 'note'].filter((id) => {
+    return await g.page.evaluate("""() => ['brake', 'run', 'note'].filter((id) => {
         const element = document.getElementById(id), { width } = element.getBoundingClientRect();
         return width && getComputedStyle(element).visibility === 'visible'; })""")
 
 
 async def type_and_play(g, code, ms=600):
-    if "start" in await on_screen(g):
-        await g.page.click(".start__code")
     await g.run(code, ms)
 
 
 @phone_test
-async def a_phone_starts_with_one_tap(g):
-    equal(await on_screen(g), ["start"])
-    assert "tap to start" in await g.page.inner_text("#start"), await g.page.inner_text("#start")
-    await g.page.click(".start__button")
+async def a_phone_opens_with_the_code_and_runs_nothing(g):
+    equal((await on_screen(g), await g.status()), (["run"], "ready"))
+    equal(await g.pixel(195, 780), [0, 0, 0, 0])  # not even the first picture
+    await g.page.click("#run")
     await g.page.wait_for_timeout(500)
     equal(await on_screen(g), ["brake"])
     equal(await g.page.evaluate("fullscreens"), 1)
     equal(await g.page.evaluate("[getComputedStyle(document.querySelector('.top')).display, innerWidth, document.querySelector('#screen').width]"), ["none", 390, 390])
     await g.page.click("#brake")
-    equal(await on_screen(g), ["run"])
-    equal(await g.status(), "stopped")
-
-
-@phone_test
-async def the_start_screen_says_what_the_program_wants(g):
-    await g.page.click(".start__code")
-    await g.page.fill(CODE, "cam(); beat()")
-    await g.page.reload()
-    await g.page.wait_for_selector(".start.is-ready")
-    text = await g.page.inner_text("#start")
-    assert "the camera and the microphone" in text and "stays on this phone" in text, text
+    equal((await on_screen(g), await g.status()), (["run"], "stopped"))
 
 
 @phone_test
@@ -1721,14 +1711,36 @@ async def the_screen_stays_awake_while_a_program_runs(g):
 
 
 @phone_test
-async def everything_fits_on_a_phone(g):
-    await type_and_play(g, "cam(); mic(); tilt.x", 1500)
-    await g.page.click("#brake")
-    for width in [340, 390]:
-        await g.page.set_viewport_size({"width": width, "height": 700})
+async def nothing_overlaps_on_a_small_screen(g):
+    await type_and_play(g, "cam(); mic(); tilt.x\nthrow 'a long message '.repeat(9)", 1500)  # so that every button is there
+    for width, height in [(340, 560), (360, 640), (390, 664), (390, 844), (430, 932), (844, 390), (667, 320)]:
+        await g.page.set_viewport_size({"width": width, "height": height})
         await g.page.wait_for_timeout(50)
-        for box in await g.page.evaluate("[...document.querySelectorAll('.top .button, .bar .button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width).map((b) => [b.left, b.right])"):
-            assert box[0] >= 0 and box[1] <= width, (width, box)
+        found = await g.page.evaluate("""() => {
+            const box = (element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
+            return { top: box(document.querySelector('.top')), tabs: box(document.querySelector('.tab')), window: box(document.querySelector('.prompt')),
+              editor: box(document.querySelector('.editor')),
+              buttons: [...document.querySelectorAll('.top .button, .bar .button')].map(box).filter((b) => b.right > b.left) }; }""")
+        assert found["top"]["bottom"] <= found["tabs"]["top"], (width, height, found["top"], found["tabs"])
+        assert found["window"]["bottom"] + 8 <= height and found["window"]["right"] + 8 <= width, (width, height, found["window"])
+        assert found["editor"]["bottom"] - found["editor"]["top"] > 80, (width, height, found["editor"])
+        for one in found["buttons"]:
+            assert one["left"] >= 0 and one["right"] <= width and one["bottom"] <= height, (width, height, one)
+        for one, other in itertools.combinations(found["buttons"], 2):
+            assert one["right"] <= other["left"] + 2 or other["right"] <= one["left"] + 2 or one["bottom"] <= other["top"] or other["bottom"] <= one["top"], (width, height, one, other)
+
+
+@test
+async def what_is_for_the_code_is_at_the_code(g):
+    equal(await g.page.evaluate("['.bar', '.top'].map((place) => [...document.querySelectorAll(`${place} .button:not(.sense)`)].map((button) => button.id))"),
+          [["overwrite", "load", "save", "link", "send", "stop", "run"], ["show-code", "capture", "open-simulator", "fullscreen", "open-help"]])
+
+
+@test
+async def the_service_worker_knows_every_kind_of_file(g):
+    kinds = {path.suffix for path in (ROOT / "app").rglob("*") if path.is_file()}
+    known = re.search(r"const TYPES = {(.+?)}", (ROOT / "app/sw.js").read_text("utf-8"), re.S)[1]
+    equal(kinds - {f".{kind}" for kind in re.findall(r"(\w+): '", known)}, set())
 
 
 @test
@@ -1770,6 +1782,33 @@ async def nothing_can_leave_from_pages_either(g):
     equal(await what_gets_out(g), [])
 
 
+@pages_test
+async def a_newer_version_comes_with_the_next_load(g):
+    """The page opens from this device, whole, and never from a mix of old and new files."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        app = pathlib.Path(folder) / "app"
+        shutil.copytree(ROOT / "app", app)
+        server = serve(like_pages=True, app=app)
+        problems = len(g.problems)
+        await g.page.goto(f"http://localhost:{server.server_port}/")
+        await g.until("crossOriginIsolated && document.querySelector('[data-load]')")
+        texts = app / "interface/content/permissions.js"
+        texts.write_text(texts.read_text("utf-8").replace("running, esc to stop", "a newer gljch"), "utf-8")
+        await g.page.reload()
+        await g.until("document.querySelector('#status').textContent.includes('there is a newer')")
+        await g.page.click("#run")
+        assert (await g.status()).startswith("running"), await g.status()
+        await g.page.click("#stop")
+        await g.page.reload()
+        await g.page.wait_for_selector("[data-load]", state="attached")
+        await g.page.click("#run")
+        equal(await g.status(), "a newer gljch")
+        equal(len(await g.page.evaluate("async () => (await caches.keys()).filter((name) => name.startsWith('gljch-files'))")), 1)
+        server.shutdown()
+        server.server_close()
+        del g.problems[problems:]  # loading twice cuts off whatever was still loading
+
+
 @phone_test
 @pages_test
 async def a_phone_waits_until_programs_can_run(g):
@@ -1808,8 +1847,8 @@ async def a_phone_recovers_from_loading_past_the_service_worker(g):
 async def can_start_after_loading_twice(g):
     await g.until("crossOriginIsolated", timeout=10000)
     g.problems.clear()  # as above
-    await g.page.wait_for_selector(".start.is-ready", timeout=10000)
-    await g.page.click(".start__button")
+    await g.page.wait_for_selector("[data-load]", state="attached")
+    await g.page.click("#run")
     await g.page.wait_for_timeout(800)
     equal(await on_screen(g), ["brake"])
 

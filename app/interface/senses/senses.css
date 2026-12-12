@@ -6,4 +6,4 @@
 .sense[data-look="denied"] { color: var(--error); }
 
 /* On a narrow screen there is room for buttons only. */
-@media (max-width: 520px) { .top:has(.sense:not([hidden])) .logo { display: none; } }
+@media (max-width: 400px) { .top:has(.sense:not([hidden])) .logo { display: none; } }

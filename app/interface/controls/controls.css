@@ -68,7 +68,30 @@
 }
 
 /* Where the window is narrow, the icons do. */
-@container (max-width: 760px) {
+@container (max-width: 860px) {
   .bar .button__label { display: none; }
   .bar .button { padding: 0 10px; }
+}
+
+/* On a small screen the corners become one strip along the top, and the code
+   window starts below it: --masthead is how much it takes. */
+@media (max-width: 700px), (max-height: 560px) {
+  .top {
+    inset: 0 0 auto;
+    height: var(--masthead);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    border: 0;
+    border-bottom: var(--border);
+    background: var(--paper);
+  }
+  .logo { border-width: 0; }
+  .top .button { min-height: calc(var(--masthead) - env(safe-area-inset-top) - var(--line)); border-width: 0; border-left: var(--border); }
+  .top .button + .button { margin-left: 0; }
+  .top .button:active { translate: none; }
+  .senses { margin-right: 0; }
+
+  /* What the program says, and below it everything that can be done with it */
+  .bar { flex-wrap: wrap; }
+  .bar .status { order: -1; flex: 1 0 100%; padding: 6px 12px; border-left: 0; line-height: 20px; white-space: normal; max-height: 72px; overflow-y: auto; }
+  .bar .button { flex: 1; padding: 0; border-top: var(--border); }
 }

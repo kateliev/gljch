@@ -23,7 +23,7 @@ import { createSend } from './interface/send/index.js';
 import { createSenses } from './interface/senses/index.js';
 import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
-import { goOffline } from './interface/offline/index.js';
+import { onNewer } from './interface/offline/index.js';
 import { loadContent } from './interface/content/index.js';
 import { offer as offerTexts } from './interface/content/offer.js';
 import { phone as phoneTexts } from './interface/content/phone.js';
@@ -131,7 +131,7 @@ function showCode() {
 function run({ keepFocus = false } = {}) {
   if (!tabs.current) return; // still starting up
   // Without shared memory there are no sensors, and wait() would drain the battery.
-  if (phone && !crossOriginIsolated) return showStart();
+  if (phone && !crossOriginIsolated) return setStatus(phoneTexts.cannotRun, 'error');
   isTouched = true;
   isBooting = false;
   sound.wake();
@@ -221,23 +221,13 @@ function setRunningStatus(text) {
 
 const senses = createSenses($('#senses'), { texts: permissions, onToggle: toggleSense });
 
-const phone = isPhone ? createPhone({ start: $('#start'), brake: $('#brake'), note: $('#note') }, {
+const phone = isPhone ? createPhone({ brake: $('#brake'), note: $('#note') }, {
   texts: phoneTexts,
-  onStart: () => run(),
   onBrake: () => stop(),
   onCode: (isVisible) => editor.show(isVisible),
 }) : null;
 
-function showStart() {
-  if (!phone) return;
-  const { name, code } = tabs.current ?? { name: '', code: '' }; // still loading
-  const needs = needsOf(code);
-  const wants = ['camera', 'mic', 'motion'].filter((sense) => needs[sense]).map((sense) => permissions[sense].name);
-  phone.showStart(name.replace(/\.js$/, ''), wants.join(' and '));
-}
-
 const send = createSend($('#send-panel'), { texts: sendTexts, onCopy: copy });
-$('#send').hidden = isPhone;
 
 // A phone needs no pretend phone.
 const simulator = isTouch ? null : createSimulator($('#simulator'), { onPose: sensors.simulate, onShake: sensors.shake });
@@ -298,7 +288,6 @@ async function openLink() {
     if (!program) return false;
     tabs.openNew({ ...program, saved: '' });
     setRunningStatus(`this came in a link, ${RUN_HINT}`);
-    showStart();
     return true;
   } catch {
     setStatus('this link is damaged, ask for it again', 'error');
@@ -331,18 +320,14 @@ const controls = createControls({
 });
 
 drawIcons();
+setStatus('ready');
 overwrite.set(true); // on from the start: the page shows it pressed
 const wasRestored = tabs.restore();
 const wasLinked = await openLink();
 addEventListener('hashchange', openLink);
-showStart();
-const offline = goOffline({ mayReload: () => !isTouched, alsoKeep: sensors.files }).catch((error) => console.warn('offline mode:', error));
-
-// The first visit to a phone may have to load twice before anything can run.
-async function getReady() {
-  if (crossOriginIsolated || !(await offline)) phone?.setReady(crossOriginIsolated);
-}
-if (wasRestored || wasLinked) getReady();
+onNewer(() => {
+  if (!running) setStatus('there is a newer gljch.', '', { label: 'load it', onClick: () => location.reload() });
+});
 
 let help = null;
 const content = await loadContent();
@@ -357,9 +342,7 @@ help = createHelp($('#help'), { ...content, api }, {
 });
 
 if (!wasRestored && !wasLinked) tabs.openSample(content.examples[0]);
-if (phone?.isWaiting) showStart(); // now with a name
-getReady();
-if (!isTouched) {
+if (!isTouched && !phone) { // on a phone nothing runs by itself
   isBooting = true;
   runner.run(content.boot);
 }

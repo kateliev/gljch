@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="interface/phone/phone.css">
   <link rel="stylesheet" href="interface/shared/styles/lines.css">
 
-  <script type="module" src="main.js"></script>
+  <script type="module" src="start.js"></script>
 </head>
 <body>
   <canvas id="screen"></canvas>
@@ -47,8 +47,6 @@
     <nav class="button-row">
       <button class="button button--icon" id="show-code" title="Hide or show the code (Ctrl+Shift+H)" aria-label="Hide or show the code"><i data-icon="code"></i></button>
       <button class="button button--icon" id="capture" title="Capture everything on the screen as a picture (Alt+C)" aria-label="Capture the screen"><i data-icon="capture"></i></button>
-      <button class="button button--icon" id="link" title="Copy a link to this program" aria-label="Copy a link to this program"><i data-icon="link"></i></button>
-      <button class="button button--icon" id="send" title="Send to phone" aria-label="Send to phone"><i data-icon="send"></i></button>
       <button class="button button--icon" id="open-simulator" title="A pretend phone, to tilt and shake" aria-label="Pretend phone"><i data-icon="phone"></i></button>
       <button class="button button--icon" id="fullscreen" title="Full screen" aria-label="Full screen"><i data-icon="fullscreen"></i></button>
       <button class="button button--icon" id="open-help" title="Help (F1)" aria-label="Help"><i data-icon="help"></i></button>
@@ -68,9 +66,11 @@
       </div>
       <div class="bar">
         <button class="button is-on" id="overwrite" title="Screen overwrite: a running program draws over the code (F2)" aria-label="Screen overwrite" aria-pressed="true"><span class="overwrite__label"><i data-icon="overwrite"></i><span class="button__label">overwrite</span></span></button>
-        <div class="status" id="status" role="status">ready</div>
+        <div class="status" id="status" role="status">loading...</div>
         <button class="button" id="load" title="Load a program (Ctrl+O)" aria-label="Load a program"><i data-icon="open"></i><span class="button__label">load</span></button>
         <button class="button" id="save" title="Save this program (Ctrl+S)" aria-label="Save this program"><i data-icon="save"></i><span class="button__label">save</span></button>
+        <button class="button" id="link" title="Copy a link to this program" aria-label="Copy a link to this program"><i data-icon="link"></i><span class="button__label">link</span></button>
+        <button class="button" id="send" title="Send this program to a phone" aria-label="Send this program to a phone"><i data-icon="send"></i><span class="button__label">send</span></button>
         <button class="button" id="stop" title="Stop (Esc)" aria-label="Stop"><i data-icon="stop"></i><span class="button__label">stop</span></button>
         <button class="button button--solid" id="run" title="Run (Ctrl+Enter)" aria-label="Run"><i data-icon="run"></i><span class="button__label">run</span></button>
       </div>
@@ -82,10 +82,6 @@
   <div class="send" id="send-panel" hidden></div>
   <div class="crash" id="crash" hidden><div class="crash__text"></div></div>
 
-  <div class="start" id="start" hidden>
-    <button class="start__button"><span class="start__name"></span><span class="start__label"></span><span class="start__wants"></span><span class="start__hint"></span></button>
-    <button class="start__code"></button>
-  </div>
   <div class="offer" id="offer"></div>
   <p class="note" id="note" role="status" hidden></p>
   <button class="brake" id="brake" hidden><i data-icon="stop"></i></button>

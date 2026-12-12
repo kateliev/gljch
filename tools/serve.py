@@ -15,6 +15,8 @@ import pathlib
 import re
 import sys
 
+import files
+
 APP = pathlib.Path(__file__).resolve().parent.parent / "app"
 
 
@@ -40,6 +42,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         ".webmanifest": "application/manifest+json",
     }
 
+    def do_GET(self):
+        make = files.MADE.get(self.path.split("?")[0].removeprefix("/"))
+        if not make:
+            return super().do_GET()
+        content = make(pathlib.Path(self.directory)).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        self.wfile.write(content)
+
     def end_headers(self):
         if not self.like_pages:
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
@@ -63,11 +76,11 @@ class Server(http.server.ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def make_server(port=0, like_pages=False, quiet=False):
+def make_server(port=0, like_pages=False, quiet=False, app=APP):
     base = PagesHandler if like_pages else Handler
     handler = type("H", (base,), {"log_message": lambda *args: None}) if quiet else base
     return Server(
-        ("localhost", port), functools.partial(handler, directory=str(APP))
+        ("localhost", port), functools.partial(handler, directory=str(app))
     )
 
 

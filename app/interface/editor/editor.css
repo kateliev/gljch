@@ -8,7 +8,8 @@
 .prompt {
   --room: calc(100vw - var(--help-room, 0px));
   --w: min(var(--window-w), round(down, var(--room) - 2 * var(--edge), var(--step)));
-  --h: min(var(--window-h), round(down, 100dvh - 192px, var(--step)));
+  --above: calc(var(--masthead) + 44px); /* the corners of the screen, and the tabs */
+  --h: min(var(--window-h), round(down, 100dvh - 2 * var(--above), var(--step)));
   position: absolute;
   left: round(down, (var(--room) - var(--w)) / 2, 1px);
   top: round(down, (100dvh - var(--h)) / 2, 1px);
@@ -16,6 +17,15 @@
   height: var(--h);
   display: flex;
   flex-direction: column;
+}
+/* A small screen has none to spare: the window takes everything below the strip. */
+@media (max-width: 700px), (max-height: 560px) {
+  .prompt {
+    --above: calc(var(--masthead) + 52px); /* with a gap */
+    --below: calc(16px + env(safe-area-inset-bottom)); /* the shadow, and a gap */
+    --h: round(down, 100dvh - var(--above) - var(--below), var(--step));
+    top: var(--above);
+  }
 }
 
 .editor {

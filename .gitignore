@@ -4,3 +4,5 @@ tests/shots/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+app/files.json
+app/all-files.json
