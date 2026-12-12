@@ -35,6 +35,25 @@ Both are self-contained and open straight from disk.
 
 Since then, Safe and Wild mode have become one switch, **Screen overwrite**: off is what this document calls Safe, on is Wild. Later the Safe/Wild split went away: `editor.*` and `ui.*` effects always apply, and the switch decides only whether the program's picture is drawn over the code or under it. The editor has tabs, each a program of its own; the open ones are remembered in localStorage, which a running program cannot reach (that is why it is not IndexedDB, see rule 6). Programs can be saved to files and loaded back. The rest of phase 3 is still open.
 
+### The three layers
+
+gljch is plain JavaScript with shortcuts. It stays in one repository, in three layers:
+
+| Layer | What it is | Where |
+|---|---|---|
+| **API** | the shortcuts a program can use: `circle`, `write`, `ui.wiggle` | `app/machine/api/` |
+| **Engine** | what runs a program and puts it on the screen | the rest of `app/machine/`, and `runner`, `screen`, `sound` and `overwrite` in `app/modules/` |
+| **App** | everything around it: editor, tabs, files, help, examples | the rest of `app/` |
+
+Rules, so that it can grow without getting out of hand:
+
+1. **Imports go one way.** `machine/` imports only from itself. `shared/` and `content/` do too. A module imports only from itself and `shared/`, never from another module. Only `main.js` knows them all. A test checks this.
+2. **The engine does not know the app.** It gets what it needs as arguments, and reports back through callbacks (`onEnd`, `onSound`, `onEffect`).
+3. **Command names are a promise.** Adding a command is safe: a program that already uses the name for a variable of its own still works. Renaming or removing one, or changing what its arguments mean, breaks programs people have saved. Ask the owner first, and keep the old name working.
+4. **Few basic commands.** A command without a prefix is for something most programs need. A family of commands gets a prefix, like `editor.` and `ui.`. Anything big is an optional library (phase 6).
+5. **A shortcut stays a shortcut.** It is a short function over what the browser already has, and the raw way stays open beside it (`ctx`, `ui.css`).
+6. **Every command has a reference record.** A test checks this too.
+
 ## 4. How the current prototype works
 
 **Layers (bottom to top):** a full-window `<canvas id="screen">`, then the editor (`#ed`), the toolbar, the status pill, the help panel and the fake-crash overlay.
@@ -118,13 +137,13 @@ Work in phases. At the end of each phase, show the owner a running build and wai
 ### Phase 2: editor
 Built in small steps on the textarea, not all at once on CodeMirror 6.
 
-**Done** (December 2026): line numbers; the line with the error is marked, and a missing or extra bracket is found where it is, not at the end of the program; brackets and quotes close themselves; the bracket at the cursor and its other half light up; Enter keeps the indentation; Tab and Shift+Tab move the selected lines; a number changes with Alt+Up and Alt+Down or by dragging it, and the program runs again at once, until Esc; simple Monokai-like colours for functions, keywords, strings and numbers, with comments grey.
+**Done** (December 2026): line numbers; the line with the error is marked, and a missing or extra bracket is found where it is, not at the end of the program; brackets and quotes close themselves; the bracket at the cursor and its other half light up; Enter keeps the indentation; Tab and Shift+Tab move the selected lines; the number at the cursor changes with Alt+Up and Alt+Down, and the program runs again at once, until Esc; simple Monokai-like colours for functions, keywords, strings and numbers, with comments grey.
 
 **Next: small, and for beginners first**
 - The error message right under the marked line. The status line is short and cuts long messages off.
 - Comment a line out and back in with one key (Ctrl+/). It is the quickest way to ask "what does this line do?".
 - One button that tidies the indentation of the whole program.
-- Changing a number on a phone: dragging needs a mouse, and Alt+Up a keyboard.
+- Changing a number on a phone, which has no Alt+Up. Not by dragging it: that was tried with the mouse in December 2026 and dropped, as too distracting.
 - A colour swatch beside `"hotpink"`, `"#0ff"` and `color(200)`. Clicking it picks another colour.
 - Show the line that is running now, and a slow-motion run. Good for explaining loops; it needs a way to know the line without changing the program.
 - Bigger and smaller code text (Ctrl+plus, Ctrl+minus), for a projector and for small children.
@@ -150,6 +169,7 @@ Before suggestions and completion, decide with the owner whether to move to Code
 - **Done when:** typing still feels as fast as in a plain textarea, and editor effects still apply.
 
 ### Phase 3: save and share
+- First, go through all the command names with the owner. Once programs travel as links, a name cannot change any more.
 - Code compressed into the URL hash, so sharing a piece means sending a link.
 - A pretend disk in IndexedDB: `save("name")`, `load("name")`, `dir()`, callable from programs and from the interface.
 - Export a PNG of the screen and a short WebM of the last N seconds (`captureStream` + MediaRecorder).
@@ -183,8 +203,17 @@ Possible, if the owner wants it. Building the *interface* from box-drawing chara
 - **Interface icons**, to replace Google's in `app/shared/icons/`. Needed now: run, stop, load, save, screen overwrite, hide code, full screen, help, close, copy. The owner's TypeRig Icons has most of them to start from.
 - **How:** Claude drafts in Python and writes a VFJ; the owner polishes it in FontLab, which becomes the master, and exports the WOFF2.
 
+### TODO: the engine as a package
+Not now: only when a second site or project needs the engine. Until then, keeping to the layers (section 3) is all the preparation it takes. Then:
+
+- Move the engine and the API into one folder of their own, still in this repository. The app becomes its first user.
+- Publish it as plain ES modules; it still needs no build step.
+- To solve: a browser does not start a worker from another site's address; the raster font comes from Google Fonts; `wait()` really sleeps only on a site that sends the COOP/COEP headers; the `editor.*` and `ui.*` effects need our page, so they must be optional; the runner uses `shared/` for fonts and for finding brackets.
+
 ## 9. Ask the owner; do not decide alone
-- Any change to the non-negotiables in section 2.
+- Any change to the non-negotiables in section 2, or to the rules for the layers in section 3.
+- Renaming or removing a command.
+- Publishing the engine as a package.
 - The `devicePixelRatio` policy.
 - Hosting and domain.
 - Visual identity: logo, fonts, accent colours. The current ones (Space Grotesk, JetBrains Mono, acid lime `#d4ff3f`, magenta `#ff2bd6`) are placeholders. The owner is a type designer and may supply his own fonts.

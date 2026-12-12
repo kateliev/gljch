@@ -10,7 +10,7 @@ import { findPair, isBracket, tokenize } from '../../shared/scripts/javascript.j
 import { addBrackets } from './brackets.js';
 import { addHistory } from './history.js';
 import { addIndent } from './indent.js';
-import { addScrubbing, isPlainNumber } from './scrub.js';
+import { addNumberKeys } from './numbers.js';
 
 // The keywords that make something, and those that are a value, have colours of their own.
 const MAKERS = ['class', 'const', 'function', 'let', 'var'];
@@ -108,7 +108,7 @@ function createPage(frame, code, { onInput, onNumberChange }) {
   input.addEventListener('scroll', followScroll);
   new ResizeObserver(followScroll).observe(input);
   addIndent(input);
-  addScrubbing(input, mirror, { onChange: onNumberChange });
+  addNumberKeys(input, { onChange: onNumberChange });
   addBrackets(input, {
     onNewLine() {
       input.scrollLeft = 0;
@@ -139,8 +139,7 @@ function toHtml(tokens) {
     const html = escapeHtml(token.text);
     if (isBracket(token)) return `<span data-at="${token.at}">${html}</span>`;
     const style = styleOf(token, tokens[i + 1]?.kind === 'space' ? tokens[i + 2] : tokens[i + 1]);
-    const place = isPlainNumber(token) ? ` data-at="${token.at}"` : '';
-    return style ? html.replace(/.+/g, `<span class="is-${style}"${place}>$&</span>`) : html;
+    return style ? html.replace(/.+/g, `<span class="is-${style}">$&</span>`) : html;
   }).join('');
 }
 

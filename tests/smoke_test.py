@@ -4,12 +4,16 @@
     playwright install chromium
     python tests/smoke_test.py                  Chromium
     python tests/smoke_test.py firefox webkit   others, or several
+    python tests/smoke_test.py tab bracket      only the tests with these words in their names
+    python tests/smoke_test.py --jobs 1         one at a time; normally several run at once
 
 Screenshots of every example go to tests/shots/.
 """
+import argparse
 import asyncio
 import json
 import pathlib
+import re
 import sys
 import threading
 
@@ -21,6 +25,8 @@ from serve import make_server  # noqa: E402
 
 EXAMPLES = json.loads((ROOT / "app/content/examples/index.json").read_text("utf-8"))
 SHOTS = ROOT / "tests" / "shots"
+ENGINES = ["chromium", "firefox", "webkit"]
+JOBS = 4  # tests at once: as many as GitHub's machines have processors
 
 CODE = ".editor__page.is-open .editor__input"
 NAME = ".tab.is-open .tab__name"
@@ -43,9 +49,10 @@ def pages_test(fn):
 class Gljch:
     """The page, as a user sees it."""
 
-    def __init__(self, page, engine):
+    def __init__(self, page, engine, problems):
         self.page = page
         self.engine = engine
+        self.problems = problems
 
     async def open(self, url):
         await self.page.goto(url)
@@ -56,6 +63,10 @@ class Gljch:
         await self.page.fill(CODE, code)
         await self.page.click("#run")
         await self.page.wait_for_timeout(ms)
+
+    async def ended(self):
+        """Waits until the program has ended by itself."""
+        await self.page.wait_for_function("document.querySelector('#status').textContent.trim() === 'ready'", timeout=10000)
 
     async def status(self):
         return (await self.page.text_content("#status")).strip()
@@ -120,6 +131,33 @@ async def reference_and_api_agree(g):
               typeof value === 'function' ? [name] : Object.keys(value).map((key) => `${name}.${key}`)); }"""
     )
     equal(sorted(record["name"] for record in records), sorted([*api, "W", "H", "ctx"]))
+
+
+# --- layers -----------------------------------------------------------------
+
+IMPORT = re.compile(r"""^\s*(?:import|export)\s*(?:[\w\s$*{},]+\bfrom\s*)?['"]([^'"]+)|\bimport\(\s*['"]([^'"]+)""", re.M)
+
+
+def home(path):
+    """The part of app/ a file belongs to: machine, shared, modules/editor..."""
+    parts = path.relative_to(ROOT / "app").parts
+    return "/".join(parts[:2] if parts[0] == "modules" else parts[:1])
+
+
+@test
+async def imports_go_one_way(g):
+    """The rules are in docs/handout.md, section 3."""
+    wrong, count = [], 0
+    for folder in ["machine", "shared", "content", "modules"]:
+        for path in (ROOT / "app" / folder).rglob("*.js"):
+            allowed = {home(path)} | ({"shared"} if folder == "modules" else set())
+            for match in IMPORT.finditer(path.read_text("utf-8")):
+                count += 1
+                target = match[1] or match[2]
+                if not target.startswith(".") or home((path.parent / target).resolve()) not in allowed:
+                    wrong.append(f"{path.relative_to(ROOT).as_posix()} imports {target}")
+    assert count > 30, f"found only {count} imports"
+    equal(wrong, [])
 
 
 # --- running and stopping ---------------------------------------------------
@@ -405,42 +443,18 @@ async def alt_and_arrows_change_the_number_at_the_cursor(g):
 
 
 @test
-async def dragging_a_number_changes_it_and_runs_again(g):
+async def changing_a_number_runs_again_until_esc(g):
     await g.run('const n = 1\ncls(n > 20 ? "red" : "blue")')
     equal(await g.pixel(5, 5), [0, 0, 255, 255])
-    box = await g.page.locator(".is-open .is-number").first.bounding_box()
-    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
-    await g.page.mouse.move(x, y)
-    equal(await g.page.evaluate("document.querySelector('.is-open .editor__input').style.cursor"), "ew-resize")
-    await g.page.mouse.down()
-    await g.page.mouse.move(x + 120, y, steps=30)
-    assert (await g.code()).startswith("const n = 31\n"), await g.code()
+    await select(g, 11)
+    for _ in range(3):
+        await g.page.keyboard.press("Alt+Shift+ArrowUp")
     await g.page.wait_for_timeout(1000)
     equal(await g.pixel(5, 5), [255, 0, 0, 255])
-    await g.page.mouse.move(x, y, steps=10)
-    await g.page.mouse.up()
-    await g.page.mouse.move(x + 50, y)
-    assert (await g.code()).startswith("const n = 1\n"), await g.code()
-    await g.page.wait_for_timeout(1000)
-    equal(await g.pixel(5, 5), [0, 0, 255, 255])
-
     await g.esc()
-    await g.page.keyboard.press("Alt+Shift+ArrowUp")
+    await g.page.keyboard.press("Alt+ArrowUp")
     await g.page.wait_for_timeout(300)
     equal(await g.status(), "stopped")  # Esc is the brake
-
-
-@test
-async def a_number_can_still_be_clicked_and_selected(g):
-    await g.page.fill(CODE, "size(4800)")
-    box = await g.page.locator(".is-open .is-number").first.bounding_box()
-    y = box["y"] + box["height"] / 2
-    await g.page.mouse.click(box["x"] + box["width"] / 2, y)
-    await g.page.keyboard.type("x")
-    equal(await g.code(), "size(48x00)")
-    await g.page.fill(CODE, "size(4800)")
-    await g.page.mouse.dblclick(box["x"] + box["width"] / 2, y)
-    equal(await selected(g), "4800")
 
 
 @test
@@ -789,6 +803,7 @@ async def tapping_a_crash_ends_it(g):
 @test
 async def typing_restores_after_the_program_ends(g):
     await g.run("editor.tilt(9)\neditor.invert()")
+    await g.ended()
     assert (await g.editor_style())["lifted"]
     await g.page.focus(CODE)
     await g.page.keyboard.type("x")
@@ -812,6 +827,7 @@ async def keys_work(g):
 @pages_test
 async def pages_becomes_isolated_and_works_offline(g):
     await g.page.wait_for_function("crossOriginIsolated", timeout=10000)
+    g.problems.clear()  # the first visit reloads, and that cuts off whatever was still loading
     await g.page.wait_for_selector("[data-load]", state="attached")
     await g.page.wait_for_timeout(1500)
     await g.run('cls("red")')
@@ -830,44 +846,61 @@ async def pages_becomes_isolated_and_works_offline(g):
 
 def serve(**options):
     server = make_server(quiet=True, **options)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
     return server
 
 
-async def run_tests(playwright, engine):
-    failures = 0
+async def run_test(browser, engine, fn):
+    """Every test has a server and a fresh page of its own, so they cannot meet."""
+    server = serve(like_pages=fn in PAGES_TESTS)
+    context = await browser.new_context(viewport={"width": 1280, "height": 800})
+    page = await context.new_page()
+    problems = []
+    page.on("pageerror", lambda error: problems.append(f"page error: {error}"))
+    g = Gljch(page, engine, problems)
+
+    async def offline():
+        server.shutdown()
+        server.server_close()
+    g.offline = offline
+
+    try:
+        await g.open(f"http://localhost:{server.server_port}/")
+        await fn(g)
+    except Exception as error:  # noqa: BLE001 - reported below
+        problems.append(f"{type(error).__name__}: {error}")
+    await context.close()
+    await offline()
+    print(f"{engine:9} {'FAIL' if problems else 'ok  '} {fn.__name__}", *problems, sep="\n          " if problems else " ", flush=True)
+    return not problems
+
+
+async def run_tests(playwright, engine, tests, jobs):
     browser = await getattr(playwright, engine).launch()
-    for tests, like_pages in [(TESTS, False), (PAGES_TESTS, True)]:
-        for fn in tests:
-            server = serve(like_pages=like_pages)
-            context = await browser.new_context(viewport={"width": 1280, "height": 800})
-            page = await context.new_page()
-            problems = []
-            page.on("pageerror", lambda error: problems.append(f"page error: {error}"))
-            g = Gljch(page, engine)
+    places = asyncio.Semaphore(jobs)
 
-            async def offline():
-                server.shutdown()
-                server.server_close()
-            g.offline = offline
+    async def when_there_is_room(fn):
+        async with places:
+            return await run_test(browser, engine, fn)
 
-            try:
-                await g.open(f"http://localhost:{server.server_port}/")
-                await fn(g)
-            except Exception as error:  # noqa: BLE001 - reported below
-                problems.append(f"{type(error).__name__}: {error}")
-            await context.close()
-            await offline()
-            print(f"{engine:9} {'FAIL' if problems else 'ok  '} {fn.__name__}", *problems, sep="\n          " if problems else " ", flush=True)
-            failures += bool(problems)
+    passed = await asyncio.gather(*map(when_there_is_room, tests))
     await browser.close()
-    return failures
+    return passed.count(False)
 
 
-async def main(engines):
+async def main(engines, tests, jobs):
     async with async_playwright() as playwright:
-        return sum([await run_tests(playwright, engine) for engine in engines])
+        return sum([await run_tests(playwright, engine, tests, jobs) for engine in engines])
 
 
 if __name__ == "__main__":
-    sys.exit(1 if asyncio.run(main(sys.argv[1:] or ["chromium"])) else 0)
+    parser = argparse.ArgumentParser(description="Headless tests for gljch.")
+    parser.add_argument("words", nargs="*", help=f"browsers ({', '.join(ENGINES)}), and words from the names of tests")
+    parser.add_argument("--jobs", type=int, default=JOBS, help=f"tests at once (normally {JOBS})")
+    args = parser.parse_args()
+    engines = [word for word in args.words if word in ENGINES]
+    words = [word for word in args.words if word not in ENGINES]
+    tests = [fn for fn in TESTS + PAGES_TESTS if not words or any(word in fn.__name__ for word in words)]
+    if not tests:
+        parser.error(f"no test has {' or '.join(words)} in its name")
+    sys.exit(1 if asyncio.run(main(engines or ["chromium"], tests, max(1, args.jobs))) else 0)

@@ -42,6 +42,7 @@ class PagesHandler(Handler):
 
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 128  # normally 5, and a page that asks for more files at once is refused some
 
     def handle_error(self, request, client_address):
         if not isinstance(sys.exception(), ConnectionError):  # the browser went away: not news

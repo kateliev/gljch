@@ -22,7 +22,7 @@ is cleaned up unless you call `cls()`, and Esc always stops everything.
 |---|---|
 | Ctrl+Enter | run |
 | Esc | stop, and put the editor back together |
-| Alt+Up, Alt+Down | change the number at the cursor, and run again; Shift for bigger steps. Or drag the number |
+| Alt+Up, Alt+Down | change the number at the cursor, and run again; Shift for bigger steps |
 | Tab, Shift+Tab | move the selected lines in or out |
 | Ctrl+S, Ctrl+O | save the program as a file, load one |
 | Alt+N, Alt+W, Alt+1 to Alt+9 | new tab, close it, go to a tab |
@@ -48,6 +48,9 @@ pip install -r tests/requirements.txt
 playwright install chromium firefox
 python tests/smoke_test.py chromium firefox
 ```
+
+Add words to run only the tests with those words in their names:
+`python tests/smoke_test.py bracket tab`.
 
 ## Where things are
 
