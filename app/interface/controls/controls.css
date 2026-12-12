@@ -52,6 +52,7 @@
   /* clear of a phone's notch */
   inset: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) auto max(var(--edge), env(safe-area-inset-left));
   z-index: var(--z-controls);
+  border: 0; /* or lines.css draws one around it */
   display: flex;
   justify-content: space-between;
   align-items: center;
