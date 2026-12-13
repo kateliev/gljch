@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "gljch", "runtimeExecutable": "python", "runtimeArgs": ["tools/serve.py"], "port": 8000 }
+    { "name": "gljch", "runtimeExecutable": "python3", "runtimeArgs": ["tools/serve.py"], "port": 8000 }
   ]
 }
