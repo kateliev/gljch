@@ -83,15 +83,20 @@ export function createControls(actions) {
   });
 
   // button: { label, onClick }, for something the user may want to do about it
+  // The text is inside a part of its own: that part can scroll, and the status
+  // keeps its line (lines.css).
   function setStatus(text, kind = '', button = null) {
-    status.textContent = status.title = text;
+    const inside = document.createElement('span');
+    inside.className = 'status__text';
+    inside.textContent = status.title = text;
+    status.replaceChildren(inside);
     status.dataset.kind = kind;
     if (!button) return;
     const element = document.createElement('button');
     element.className = 'status__button';
     element.textContent = button.label;
     element.onclick = button.onClick;
-    status.append(' ', element);
+    inside.append(' ', element);
   }
 
   function setOverwrite(on) {
