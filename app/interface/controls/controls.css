@@ -133,7 +133,9 @@
 
 /* A phone on its side has room beside the buttons, and none above them. */
 @media (max-height: 560px) and (min-width: 600px) {
-  .bar { flex-wrap: nowrap; width: var(--bar-w); }
-  .bar .status { order: 0; flex: 1 1 0; padding: 0 14px; border-left: var(--border); line-height: 44px; white-space: nowrap; overflow: hidden; }
+  .bar:is(*, :has(.status[data-kind="error"])) { flex-wrap: nowrap; width: var(--bar-w); }
+  .bar .status:is(*, [data-kind="error"]) { order: 0; flex: 1 1 0; padding: 0 14px; border: 0; border-left: var(--border); line-height: 44px; white-space: nowrap; overflow: hidden; }
+  .status[data-kind="error"] .status__text { display: inline; max-height: none; padding: 0; overflow-y: visible; }
+  .bar:has(.status[data-kind="error"]) .status + .button { margin-left: 0; }
   .bar .button:is(*, :first-child) { width: auto; min-height: 44px; padding: 0 12px; border-top: 0; }
 }

@@ -105,10 +105,10 @@ const runner = createRunner({
     if (reason === 'error') {
       overwrite.setUnder(true); // or nobody could read it
       if (!wasBooting) editor.show(true);
-      program?.page.markWrong(line, code);
       const where = !program || program === tabs.current ? '' : `${program.name}: `;
       const what = kind === 'syntax' ? 'syntax error' : 'error';
       setStatus(`${where}${what}${line ? ` on line ${line}` : ''}: ${message}`, 'error');
+      program?.page.markWrong(line, code); // after setStatus, which may grow the bar above it
     } else if (!wasBooting || reason === 'stopped') {
       setStatus(reason === 'stopped' ? 'stopped' : 'ready');
     }
