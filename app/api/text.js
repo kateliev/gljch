@@ -5,6 +5,7 @@ import { toCss } from './css-colour.js';
 const LINE_HEIGHT = 1.25;
 const widths = new Map();
 let widthsFont = '';
+let middle;
 
 export function size(px) { state.fontSize = px; }
 export function font(family) { state.fontFamily = family; }
@@ -42,14 +43,28 @@ export function text(string, x, y) {
   autoPresent();
 }
 
-// Whole pixels, so neighbouring letters' bands meet without a seam
+// Centred on the capitals, and in whole pixels, so neighbouring letters'
+// bands meet without a seam
 function band(x, width) {
   const { ctx } = state;
+  const height = state.fontSize * LINE_HEIGHT;
+  const y = state.y + capsMiddle() - height / 2;
   const left = Math.floor(x);
-  const top = Math.floor(state.y);
+  const top = Math.floor(y);
   ctx.fillStyle = state.back;
-  ctx.fillRect(left, top, Math.ceil(x + width) - left, Math.ceil(state.y + state.fontSize * LINE_HEIGHT) - top);
+  ctx.fillRect(left, top, Math.ceil(x + width) - left, Math.ceil(y + height) - top);
   ctx.fillStyle = state.colour;
+}
+
+// How far below the pen the middle of a capital is. Browsers put the 'top'
+// baseline in different places, so it is measured, not guessed.
+function capsMiddle() {
+  widthOf('H'); // forgets the old font's measures if the font changed
+  if (middle === undefined) {
+    const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = state.ctx.measureText('H');
+    middle = (down - up) / 2;
+  }
+  return middle;
 }
 
 function usePen(baseline) {
@@ -63,6 +78,7 @@ function widthOf(char) {
   const { ctx } = state;
   if (ctx.font !== widthsFont) {
     widths.clear();
+    middle = undefined;
     widthsFont = ctx.font;
   }
   let width = widths.get(char);
