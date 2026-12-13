@@ -13,6 +13,8 @@ export const MAX_KEYS = 16;
 export const BANDS = 32;
 export const GRID_W = 32;
 export const GRID_H = 24;
+export const CHIRP_SLOTS = 8;
+export const CHIRP_MAX_JSON_BYTES = 128;
 
 // Camera pictures are as wide as a program asks, up to this, and have the shape
 // of the screen.
@@ -39,6 +41,9 @@ const WHOLE = {
   shakes: 1,
   beats: 1,
   screenChanges: 1,
+  chirps: 1,
+  chirpBusy: 1,
+  chirpLengths: CHIRP_SLOTS,
 
   // The camera writes its two pictures in turns: the latest is number
   // pictureCount & 1.
@@ -74,13 +79,18 @@ const FRACTIONS = {
   movementGrid: GRID_W * GRID_H,
 };
 
+const BYTES = {
+  chirpBytes: CHIRP_SLOTS * CHIRP_MAX_JSON_BYTES,
+};
+
 const count = (slots) => Object.values(slots).reduce((sum, length) => sum + length, 0);
 const WHOLE_BYTES = count(WHOLE) * Int32Array.BYTES_PER_ELEMENT;
+const FRACTION_BYTES = count(FRACTIONS) * Float32Array.BYTES_PER_ELEMENT;
 
 export function createBuffers() {
   const Memory = globalThis.crossOriginIsolated ? SharedArrayBuffer : ArrayBuffer;
   return {
-    values: new Memory(WHOLE_BYTES + count(FRACTIONS) * Float32Array.BYTES_PER_ELEMENT),
+    values: new Memory(WHOLE_BYTES + FRACTION_BYTES + count(BYTES)),
     pictures: new Memory(MAX_PIXELS * 4 * 2),
   };
 }
@@ -98,5 +108,6 @@ export function openMemory({ values, pictures }) {
   };
   open(WHOLE, Int32Array);
   open(FRACTIONS, Float32Array);
+  open(BYTES, Uint8Array);
   return memory;
 }

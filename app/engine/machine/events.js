@@ -16,3 +16,11 @@ export function happened(name) {
   seen.set(name, count);
   return true;
 }
+
+export function seenCount(name) {
+  return seen.get(name) ?? 0;
+}
+
+export function advanceSeen(name, next) {
+  seen.set(name, next);
+}

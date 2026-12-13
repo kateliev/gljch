@@ -43,7 +43,7 @@ export function loudnessOf(samples) {
 }
 
 // getAudio(): an AudioContext that is already running
-export function createMicrophone(memory, { getAudio }) {
+export function createMicrophone(memory, { getAudio, onOpen, onClose }) {
   let track = null;
   let source = null;
   let timer = 0;
@@ -59,6 +59,7 @@ export function createMicrophone(memory, { getAudio }) {
     const ear = new AnalyserNode(audio, { fftSize: 2048, smoothingTimeConstant: 0, minDecibels: -85, maxDecibels: -20 });
     source = audio.createMediaStreamSource(new MediaStream([track]));
     source.connect(ear); // and no further, or it would hear itself
+    onOpen?.(source, audio);
     listen(ear, audio.sampleRate);
   }
 
@@ -89,6 +90,7 @@ export function createMicrophone(memory, { getAudio }) {
   function close() {
     lastOpening++;
     cancelAnimationFrame(timer);
+    onClose?.();
     source?.disconnect();
     if (track) track.onended = null;
     track?.stop();

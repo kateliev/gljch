@@ -78,5 +78,5 @@ export function createSound() {
     };
   }
 
-  return { wake, play, silence, listen };
+  return { wake, play, silence, listen, get output() { return output; } };
 }

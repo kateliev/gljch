@@ -251,7 +251,7 @@ async def a_forever_loop_does_not_freeze_the_page(g):
 
 @test
 async def a_flood_does_not_freeze_the_page(g):
-    for line in ["beep()", "editor.invert()", "wait(0)", "write('x')"]:
+    for line in ["beep()", "chirp.send(1)", "editor.invert()", "wait(0)", "write('x')"]:
         await g.run(f"while (true) {line}")
         took = await g.page.evaluate(
             "async () => { const t = performance.now(); await new Promise(requestAnimationFrame); return performance.now() - t; }"
@@ -522,7 +522,8 @@ SPY = """() => {
 
 async def can_hear(g):
     """Firefox does not start any sound on a machine without a sound device, like GitHub's."""
-    return await g.page.evaluate("""async () => { const audio = new AudioContext();
+    return await g.page.evaluate("""async () => { if (typeof AudioContext === 'undefined') return false;
+        const audio = new AudioContext();
         await new Promise((resolve) => setTimeout(resolve, 1000));
         const isRunning = audio.currentTime > 0;
         await audio.close();
@@ -561,6 +562,9 @@ async def the_text_of_a_program_says_what_it_needs(g):
         ("let beat = 0; function mid(a) { return a }; mid(beat); const heading = 1", []),
         ("'mic()' + `cam()`", []),
         ("while (held('a')) {", ["keys"]),
+        ("chirp.hear()", ["mic"]),
+        ("chirp.send(1); chirp.mode('ghost'); chirp.busy()", []),
+        ("let chirp = { hear() {} }; chirp.hear()", []),
     ]:
         needs = await g.page.evaluate("async (code) => (await import('/engine/sensors/needs.js')).needsOf(code)", code)
         equal((code, sorted(name for name, is_needed in needs.items() if is_needed is True)), (code, want))
@@ -594,6 +598,200 @@ async def a_beat_is_a_sudden_rise(g):
     equal(found["hits"], [60, 120, 180, 240])
     equal(found["loud"], sorted(found["loud"]))
     assert found["loud"][0] == 0 and found["loud"][3] > 0.9, found
+
+
+@test
+async def chirp_protocol_round_trips_through_noise_and_echo(g):
+    result = await g.page.evaluate("""async () => {
+        const { encodePacket, createDecoder, packValue, unpackFrame } = await import('/engine/chirp/protocol.js');
+        const resample = (pcm, fromRate, toRate) => {
+          const outLen = Math.round(pcm.length * toRate / fromRate);
+          const out = new Float32Array(outLen);
+          const ratio = fromRate / toRate;
+          for (let i = 0; i < outLen; i++) {
+            const pos = i * ratio;
+            const idx = Math.floor(pos);
+            const frac = pos - idx;
+            const a = pcm[idx] ?? 0;
+            const b = pcm[idx + 1] ?? a;
+            out[i] = a + (b - a) * frac;
+          }
+          return out;
+        };
+        const addChannel = (pcm, sr, snrDb, echoMs, echoGain, lead) => {
+          const delay = Math.round(echoMs / 1000 * sr);
+          const out = new Float32Array(lead + pcm.length + delay + Math.round(0.1 * sr));
+          let sigPower = 0;
+          for (let i = 0; i < pcm.length; i++) {
+            out[lead + i] += pcm[i];
+            out[lead + i + delay] += pcm[i] * echoGain;
+            sigPower += pcm[i] * pcm[i];
+          }
+          sigPower /= pcm.length;
+          const std = Math.sqrt(sigPower / (10 ** (snrDb / 10)));
+          let seed = 123456789;
+          const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+          for (let i = 0; i < out.length; i++) {
+            const u1 = Math.max(1e-7, rand()), u2 = rand();
+            out[i] += Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * std;
+          }
+          return out;
+        };
+
+        const values = [0, -42, 3.1415, true, false, null, 'gljch!', [0.25, -4.5, 8], { x: 1, c: 'red' }];
+        const failures = [];
+        for (const mode of ['audible', 'ghost']) {
+          for (const [txRate, rxRate] of [[44100, 48000], [48000, 44100]]) {
+            for (const val of values) {
+              const enc = encodePacket(val, { mode, sampleRate: txRate });
+              const noisy = addChannel(resample(enc.pcm, txRate, rxRate), rxRate, 6, 18, 0.4, 731);
+              const got = [];
+              const dec = createDecoder({ sampleRate: rxRate, onPacket: (v, meta) => got.push({ v, meta }) });
+              for (let i = 0; i < noisy.length; i += 128) dec.push(noisy.subarray(i, i + 128));
+              const ok = got.length === 1 && got[0].meta.band === mode
+                && (typeof val === 'number' ? Math.abs(got[0].v - val) < 1e-4 : JSON.stringify(got[0].v) === JSON.stringify(val));
+              if (!ok) failures.push({ mode, txRate, rxRate, val, got });
+            }
+          }
+        }
+
+        const corrupted = packValue([0.25, -4.5, 8]);
+        corrupted[2] ^= 0x01;
+        const corruptAccepted = unpackFrame(corrupted).ok;
+
+        const sr = 48000;
+        const junk = new Float32Array(sr * 5);
+        let seed = 999;
+        const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed / 4294967296) * 2 - 1; };
+        for (let i = 0; i < junk.length; i++) {
+          const t = i / sr;
+          const music = 0.2 * Math.sin(2 * Math.PI * 440 * t) + 0.15 * Math.sin(2 * Math.PI * 2200 * t + 3 * Math.sin(8 * t));
+          const clap = (i % 24000) < 400 ? 0.8 * rand() : 0;
+          junk[i] = music + clap + 0.1 * rand();
+        }
+        const falsePositives = [];
+        const dec = createDecoder({ sampleRate: sr, onPacket: (v) => falsePositives.push(v) });
+        for (let i = 0; i < junk.length; i += 128) dec.push(junk.subarray(i, i + 128));
+
+        return { failures, corruptAccepted, falsePositives };
+    }""")
+    equal(result, {"failures": [], "corruptAccepted": False, "falsePositives": []})
+
+
+@test
+async def a_program_hears_chirps_in_both_modes(g):
+    if not await can_hear(g):
+        return
+    await g.page.evaluate("""async () => {
+        const { encodePacket } = await import('/engine/chirp/protocol.js');
+        navigator.mediaDevices.getUserMedia = async () => {
+          const ac = new AudioContext();
+          if (ac.state === 'suspended') await ac.resume();
+          const dest = ac.createMediaStreamDestination();
+          const play = (val, mode, delaySec) => {
+            const { pcm } = encodePacket(val, { mode, sampleRate: ac.sampleRate });
+            const buf = ac.createBuffer(1, pcm.length, ac.sampleRate);
+            buf.copyToChannel(pcm, 0);
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            src.connect(dest);
+            src.start(ac.currentTime + delaySec);
+          };
+          play([12, -3], 'ghost', 0.25);
+          play('hi!', 'audible', 0.95);
+          return dest.stream;
+        };
+    }""")
+    await g.run("""const heard = []
+        let nullsAfter = 0
+        while (time() < 2.2) {
+          const v = chirp.hear()
+          if (v !== null) heard.push(v)
+          else if (heard.length === 1) nullsAfter++
+          wait(5)
+        }
+        throw JSON.stringify({ heard, nullsAfter })""", 0)
+    await g.until("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
+    result = json.loads((await g.status()).split(": ", 1)[1])
+    equal(result["heard"], [[12, -3], "hi!"])
+    assert result["nullsAfter"] > 0, result
+
+
+@test
+async def chirp_busy_esc_and_self_blanking(g):
+    if not await can_hear(g):
+        return
+    # 1. chirp.busy() turns true while sending and false afterwards; invalid values return false.
+    await g.run("""const bad = chirp.send(() => {})
+        const ok = chirp.send(7)
+        let sawBusy = false
+        while (time() < 0.8) {
+          if (chirp.busy()) sawBusy = true
+          else if (sawBusy) break
+          wait(5)
+        }
+        throw JSON.stringify({ bad, ok, sawBusy, endBusy: chirp.busy() })""", 0)
+    await g.until("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
+    result = json.loads((await g.status()).split(": ", 1)[1])
+    equal(result, {"bad": False, "ok": True, "sawBusy": True, "endBusy": False})
+
+    # 2. Esc silences an in-flight chirp immediately and clears busy.
+    await g.run("chirp.send('abcdefghijklmnopqrstuvwx'); while (true) frame()", 150)
+    await g.esc()
+    equal(await g.status(), "stopped")
+
+    # 3. Half-duplex self-blanking: a device sending into a looped-back mic ignores its own chirp.
+    await g.page.evaluate("""async () => {
+        const { encodePacket } = await import('/engine/chirp/protocol.js');
+        const loopback = { dest: null, ac: null, mirrored: 0 };
+        const origStart = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+          const res = origStart.apply(this, args);
+          if (loopback.dest && !this.loop && this.buffer && this.context !== loopback.ac) {
+            loopback.mirrored++;
+            const pcm = this.buffer.getChannelData(0);
+            const buf = loopback.ac.createBuffer(1, pcm.length, this.buffer.sampleRate);
+            buf.copyToChannel(pcm, 0);
+            const copy = loopback.ac.createBufferSource();
+            copy.buffer = buf;
+            copy.connect(loopback.dest);
+            copy.start(loopback.ac.currentTime);
+          }
+          return res;
+        };
+        navigator.mediaDevices.getUserMedia = async () => {
+          const ac = new AudioContext();
+          if (ac.state === 'suspended') await ac.resume();
+          loopback.ac = ac;
+          loopback.dest = ac.createMediaStreamDestination();
+          // Inject an external packet well after the program's own chirp finishes.
+          setTimeout(() => {
+            const { pcm } = encodePacket(99, { mode: 'audible', sampleRate: ac.sampleRate });
+            const buf = ac.createBuffer(1, pcm.length, ac.sampleRate);
+            buf.copyToChannel(pcm, 0);
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            src.connect(loopback.dest);
+            src.start(ac.currentTime + 0.05);
+          }, 900);
+          return loopback.dest.stream;
+        };
+        window.__chirpLoopback = loopback;
+    }""")
+    await g.run("""const heard = []
+        wait(200)
+        chirp.send([1, 2])
+        while (time() < 1.8) {
+          const v = chirp.hear()
+          if (v !== null) heard.push(v)
+          wait(5)
+        }
+        throw JSON.stringify(heard)""", 0)
+    await g.until("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
+    heard = json.loads((await g.status()).split(": ", 1)[1])
+    mirrored = await g.page.evaluate("window.__chirpLoopback.mirrored")
+    assert mirrored >= 1, mirrored
+    equal(heard, [99])
 
 
 @test

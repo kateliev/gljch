@@ -46,7 +46,7 @@ let askingTimer = 0;
 let isTouched = false; // the user has started to do something
 
 const sound = createSound();
-const sensors = createSensors({ getAudio: () => sound.wake(), onChange: onSense });
+const sensors = createSensors({ getAudio: () => sound.wake(), getOutput: () => sound.output, onChange: onSense });
 const screen = createScreen({ lower: $('#screen'), upper: $('#paint') }, { onResize: sensors.setScreen });
 
 const offer = createOffer($('#offer'), { texts: offerTexts });
@@ -203,6 +203,7 @@ function stop() {
   send.close();
   runner.stop();
   sound.silence();
+  sensors.stopChirp();
   overwrite.restore();
   editor.show(true);
 }

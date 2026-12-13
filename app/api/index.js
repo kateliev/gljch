@@ -9,6 +9,7 @@ export * from './shapes.js';
 export * from './screen.js';
 export * from './time.js';
 export * from './sound.js';
+export * from './chirp.js';
 export * from './input.js';
 export * from './camera.js';
 export * from './movement.js';

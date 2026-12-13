@@ -5,12 +5,13 @@ import { createBuffers, openMemory, SENSORS, USUAL_CAMERA_WIDTH } from './layout
 import { createBody } from './body.js';
 import { createCamera } from './camera.js';
 import { createMicrophone } from './microphone.js';
+import { createChirpModem } from '../chirp/modem.js';
 import { createSwitch } from './switch.js';
 import { listenToInput } from './input.js';
 
 // getAudio(): the AudioContext
 // onChange(name, { state, isMuted }): a sensor went on or off, see switch.js
-export function createSensors({ getAudio, onChange }) {
+export function createSensors({ getAudio, getOutput, onChange }) {
   const buffers = createBuffers();
   const memory = openMemory(buffers);
   let isRunning = false;
@@ -20,7 +21,8 @@ export function createSensors({ getAudio, onChange }) {
 
   const body = createBody(memory);
   const camera = createCamera(memory);
-  const mic = createMicrophone(memory, { getAudio });
+  const chirp = createChirpModem({ memory, getAudio, getOutput });
+  const mic = createMicrophone(memory, { getAudio, onOpen: chirp.attachMic, onClose: chirp.detachMic });
   const devices = { camera, mic, motion: body };
   const switches = Object.fromEntries(Object.entries(devices).map(([name, { open, close }]) => [name, createSwitch({
     open,
@@ -57,6 +59,7 @@ export function createSensors({ getAudio, onChange }) {
   const requests = {
     vibrate: (pattern) => navigator.vibrate?.(pattern),
     torch: (on) => camera.setTorch(on),
+    chirp: (payload) => chirp.request(payload),
     async camera(options) {
       await camera.configure(options);
       setAvailable('torch', switches.camera.state === 'on' && camera.hasTorch);
@@ -103,10 +106,13 @@ export function createSensors({ getAudio, onChange }) {
 
     stop() {
       isRunning = false;
+      chirp.stop();
       for (const device of Object.values(switches)) device.stop();
       stopMovement();
       if (hasTouch) navigator.vibrate?.(0);
     },
+
+    stopChirp: chirp.stop,
 
     request({ name, value }) {
       if (Object.hasOwn(requests, name)) requests[name](value);

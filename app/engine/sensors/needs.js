@@ -8,7 +8,7 @@ const MOVEMENT = ['motion()', 'motionAt()', 'motionCenter()', 'motionGrid'];
 const WORDS = {
   camera: ['camera()', 'cam()', 'camPixels()', 'camColor()', 'camW', 'camH', 'torch()', ...MOVEMENT],
   movement: MOVEMENT, // in front of the camera; `motion` is the phone's own
-  mic: ['mic()', 'fft()', 'bass()', 'mid()', 'treble()', 'beat()'],
+  mic: ['mic()', 'fft()', 'bass()', 'mid()', 'treble()', 'beat()', 'chirp.hear()'],
   motion: ['tilt', 'heading', 'accel', 'gravity', 'shaken()'],
   keys: ['key()', 'held()'],
 };
@@ -29,11 +29,18 @@ export function needsOf(code) {
   const found = new Set();
   const own = new Set(); // a program may use any of these names for something else
   tokens.forEach(({ kind, text }, i) => {
-    if (kind !== 'word' || tokens[i - 1]?.text === '.') return;
+    if (kind !== 'word') return;
+    if (tokens[i - 1]?.text === '.') {
+      const prefix = tokens[i - 2];
+      if (prefix?.kind === 'word' && tokens[i - 3]?.text !== '.') {
+        found.add(tokens[i + 1]?.text === '(' ? `${prefix.text}.${text}()` : `${prefix.text}.${text}`);
+      }
+      return;
+    }
     if (MAKERS.includes(tokens[i - 1]?.text)) own.add(text);
     found.add(tokens[i + 1]?.text === '(' ? `${text}()` : text);
   });
-  const isUsed = (word) => found.has(word) && !own.has(word.replace('()', ''));
+  const isUsed = (word) => found.has(word) && !own.has(word.replace('()', '').split('.')[0]);
   // The camera opens before the program can say which one it wants.
   const isOutward = found.has('camera()') && tokens.some(({ kind, text }) => kind === 'string' && text.slice(1, -1) === 'environment');
   return {
