@@ -10,6 +10,7 @@ import { findPair, isBracket, tokenize } from '../../engine/javascript.js';
 import { addBrackets } from './brackets.js';
 import { addHistory } from './history.js';
 import { addIndent } from './indent.js';
+import { addLineKeys } from './lines.js';
 import { addNumberKeys } from './numbers.js';
 
 // The keywords that make something, and those that are a value, have colours of their own.
@@ -108,6 +109,9 @@ function createPage(frame, code, { onInput, onNumberChange }) {
   input.addEventListener('scroll', followScroll);
   new ResizeObserver(followScroll).observe(input);
   addIndent(input);
+  addLineKeys(input, {
+    onMove: () => reveal(input.value.slice(0, input.selectionStart).split('\n').length),
+  });
   addNumberKeys(input, { onChange: onNumberChange });
   addBrackets(input, {
     onNewLine() {

@@ -32,6 +32,7 @@ but it was the first bug that did exactly what the product promises, so we shipp
 | Ctrl+Enter | run |
 | Esc | stop, and put the editor back together |
 | Alt+Up, Alt+Down | change the number at the cursor, and run again; Shift for bigger steps |
+| Ctrl+Alt+Up, Ctrl+Alt+Down | move the line at the cursor, or the selected lines, up or down |
 | Tab, Shift+Tab | move the selected lines in or out |
 | Ctrl+S, Ctrl+O | save the program as a file, load one |
 | Alt+C | capture everything on the screen, effects included, as a PNG |
