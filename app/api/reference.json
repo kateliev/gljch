@@ -5,6 +5,8 @@
   { "name": "text", "signature": "text(s, x, y)", "summary": "Write text at an exact spot.", "group": "Text", "since": "0.1", "verified": false },
   { "name": "size", "signature": "size(px)", "summary": "Text size for what comes next. Multiples of 8 look sharpest.", "group": "Text", "since": "0.1", "verified": false },
   { "name": "font", "signature": "font(name)", "summary": "Font for what comes next.", "group": "Text", "since": "0.1", "verified": false },
+  { "name": "back", "signature": "back([c])", "summary": "A band of colour behind what write() and print() put down next. back() takes it away. Inverted text: color(\"black\"); back(\"white\").", "group": "Text", "since": "0.2", "verified": false },
+  { "name": "paper", "signature": "paper([c])", "summary": "What fills the new line when text scrolls (default black). paper(\"none\") leaves it see-through.", "group": "Text", "since": "0.2", "verified": false },
   { "name": "color", "signature": "color(c)", "summary": "Current colour: \"hotpink\", \"#0ff\", or a hue number 0–360.", "group": "Colour and paint", "since": "0.1", "verified": false },
   { "name": "hue", "signature": "hue(h, [s], [l], [a])", "summary": "Make a colour: hue 0–360, saturation and lightness 0–100, alpha 0–1.", "group": "Colour and paint", "since": "0.1", "verified": false },
   { "name": "alpha", "signature": "alpha(a)", "summary": "See-through-ness of what you draw next, 0–1.", "group": "Colour and paint", "since": "0.1", "verified": false },

@@ -1,5 +1,6 @@
 import { state } from '../engine/machine/state.js';
 import { autoPresent } from '../engine/machine/display.js';
+import { toCss } from './css-colour.js';
 
 const LINE_HEIGHT = 1.25;
 const widths = new Map();
@@ -8,6 +9,10 @@ let widthsFont = '';
 export function size(px) { state.fontSize = px; }
 export function font(family) { state.fontFamily = family; }
 export function at(x, y) { state.x = x; state.y = y; }
+// What fills the new line when the text scrolls: a colour, or "none" to leave it see-through
+export function paper(c = '#000') { state.paper = c === 'none' ? null : toCss(c); }
+// A band of colour behind what write() and print() put down next; back() takes it away
+export function back(c = 'none') { state.back = c === 'none' ? null : toCss(c); }
 
 export function write(...things) {
   const { ctx, W } = state;
@@ -19,6 +24,7 @@ export function write(...things) {
     }
     const width = widthOf(char);
     if (state.x + width > W) newLine();
+    if (state.back) band(state.x, width);
     ctx.fillText(char, state.x, state.y);
     state.x += width;
   }
@@ -34,6 +40,16 @@ export function text(string, x, y) {
   usePen('alphabetic');
   state.ctx.fillText(String(string), x, y);
   autoPresent();
+}
+
+// Whole pixels, so neighbouring letters' bands meet without a seam
+function band(x, width) {
+  const { ctx } = state;
+  const left = Math.floor(x);
+  const top = Math.floor(state.y);
+  ctx.fillStyle = state.back;
+  ctx.fillRect(left, top, Math.ceil(x + width) - left, Math.ceil(state.y + state.fontSize * LINE_HEIGHT) - top);
+  ctx.fillStyle = state.colour;
 }
 
 function usePen(baseline) {
@@ -73,7 +89,10 @@ function scroll(distance) {
   ctx.globalCompositeOperation = 'copy';
   ctx.drawImage(canvas, 0, -distance);
   ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, H - distance, W, distance);
+  ctx.clearRect(0, H - distance, W, distance);
+  if (state.paper) {
+    ctx.fillStyle = state.paper;
+    ctx.fillRect(0, H - distance, W, distance);
+  }
   ctx.restore();
 }

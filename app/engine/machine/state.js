@@ -11,6 +11,8 @@ export const state = {
   colour: '#fff',
   fontSize: 32, // Press Start 2P is an 8x8 design: multiples of 8 stay crisp
   fontFamily: RASTER_FONT,
+  back: null, // a band behind written text; null for none
+  paper: '#000', // fills the new line when text scrolls; null leaves it clear
   x: 0,
   y: 0,
   source: '',
