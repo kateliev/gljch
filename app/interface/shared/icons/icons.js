@@ -18,6 +18,7 @@ const ICONS = {
   back: 'chevron_left',
   next: 'chevron_right',
   copy: 'content_copy',
+  search: 'search',
   load: 'input',
   open: 'folder_open',
   save: 'save',

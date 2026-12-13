@@ -70,6 +70,35 @@
 .peek { padding: 0; border: 0; background: none; color: var(--dim); font: inherit; text-decoration: underline; cursor: pointer; }
 .peek:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--ink); }
 
+/* Search: the reference and the examples narrow down to what has every word */
+.help__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 60ch;
+  margin: 16px 0 8px;
+  padding: 0 12px;
+  border: var(--border);
+  color: var(--dim);
+  cursor: text;
+}
+.help__search:focus-within { color: var(--ink); }
+.help__search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.help__search input::placeholder { color: var(--dim); }
+.help__none { color: var(--dim); }
+.reference__row { display: contents; }
+.reference__row[hidden] { display: none; }
+
 .example { margin-top: 28px; padding-top: 4px; border: 0; border-top: var(--border); }
 
 @media (max-width: 520px) {
