@@ -795,6 +795,42 @@ async def chirp_busy_esc_and_self_blanking(g):
 
 
 @test
+async def input_asks_the_user_and_returns_their_text(g):
+    await g.run('const a = input("Name?"); const b = input(); throw JSON.stringify([a, b])', 0)
+    await g.until("!document.querySelector('#ask').hidden")
+    equal((await g.page.text_content(".ask__prompt")).strip(), "Name?")
+    await g.page.fill("#ask-field", "Ada")
+    await g.page.keyboard.press("Enter")
+    await g.until("!document.querySelector('#ask').hidden && document.querySelector('.ask__prompt').hidden")
+    await g.page.fill("#ask-field", "gljch!")
+    await g.page.click(".ask__send")
+    await g.until("document.querySelector('#status').dataset.kind === 'error'", timeout=10000)
+    equal(json.loads((await g.status()).split(": ", 1)[1]), ["Ada", "gljch!"])
+    equal(await g.page.evaluate("document.querySelector('#ask').hidden"), True)
+
+    # Esc while input() is waiting stops the program and hides the bar.
+    await g.run('input("Waiting...")', 0)
+    await g.until("!document.querySelector('#ask').hidden")
+    await g.esc()
+    equal(await g.status(), "stopped")
+    equal(await g.page.evaluate("document.querySelector('#ask').hidden"), True)
+
+
+@phone_test
+async def input_sits_above_the_bar_on_a_phone(g):
+    await g.run('input("say:")', 0)
+    await g.until("!document.querySelector('#ask').hidden")
+    boxes = await g.page.evaluate("""() => {
+        const ask = document.querySelector('#ask').getBoundingClientRect();
+        const bar = document.querySelector('.bar').getBoundingClientRect();
+        return { askBottom: ask.bottom, barTop: bar.top, askTop: ask.top };
+    }""")
+    assert boxes["askTop"] > 0 and boxes["askBottom"] <= boxes["barTop"], boxes
+    await g.esc()
+    equal(await g.page.evaluate("document.querySelector('#ask').hidden"), True)
+
+
+@test
 async def a_no_is_taken_for_an_answer(g):
     await g.page.evaluate(SPY)
     await g.page.evaluate("window.refuse = ['audio']")

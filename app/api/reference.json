@@ -1,6 +1,7 @@
 [
   { "name": "print", "signature": "print(...things)", "summary": "Write text at the cursor, then a new line. Scrolls at the bottom.", "group": "Text", "since": "0.1", "verified": false },
   { "name": "write", "signature": "write(...things)", "summary": "Same, but stays on the line.", "group": "Text", "since": "0.1", "verified": false },
+  { "name": "input", "signature": "input([prompt])", "summary": "Ask the user to type a line of text, and return what they typed.", "group": "Text", "since": "0.2", "verified": false },
   { "name": "at", "signature": "at(x, y)", "summary": "Move the text cursor.", "group": "Text", "since": "0.1", "verified": false },
   { "name": "text", "signature": "text(s, x, y)", "summary": "Write text at an exact spot.", "group": "Text", "since": "0.1", "verified": false },
   { "name": "size", "signature": "size(px)", "summary": "Text size for what comes next. Multiples of 8 look sharpest.", "group": "Text", "since": "0.1", "verified": false },

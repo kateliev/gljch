@@ -17,6 +17,7 @@ import { createSound } from './engine/sound/index.js';
 import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
 import { makeLink, makeShortLink, takeLink } from './interface/link/index.js';
+import { createAsk } from './interface/ask/index.js';
 import { createOffer } from './interface/offer/index.js';
 import { createOrientation } from './interface/phone/orientation.js';
 import { createPhone } from './interface/phone/index.js';
@@ -50,6 +51,7 @@ const sensors = createSensors({ getAudio: () => sound.wake(), getOutput: () => s
 const screen = createScreen({ lower: $('#screen'), upper: $('#paint') }, { onResize: sensors.setScreen });
 
 const offer = createOffer($('#offer'), { texts: offerTexts });
+const ask = createAsk($('#ask'), { onAnswer: sensors.answerInput });
 
 const recorder = createRecorder({
   screen,
@@ -91,6 +93,7 @@ const runner = createRunner({
     if (name === 'snap') recorder.snap();
     else if (name === 'record') recorder.record(value);
     else if (name === 'orientation') orientation.ask(value);
+    else if (name === 'input') ask.open(value);
     else sensors.request({ name, value });
   },
   onEnd({ reason, kind, message, line, code }) {
@@ -98,6 +101,7 @@ const runner = createRunner({
     const program = running;
     setRunning(null);
     clearTimeout(askingTimer);
+    ask.close();
     sensors.stop();
     orientation.letGo();
     if (reason !== 'done') recorder.stop(); // a still picture can be recorded, too
@@ -134,6 +138,7 @@ function run({ keepFocus = false } = {}) {
   isTouched = true;
   isBooting = false;
   sound.wake();
+  ask.close();
   recorder.stop();
   orientation.letGo();
   overwrite.restore();
@@ -201,6 +206,7 @@ async function rerun() {
 function stop() {
   live = null;
   send.close();
+  ask.close();
   runner.stop();
   sound.silence();
   sensors.stopChirp();

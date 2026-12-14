@@ -15,6 +15,7 @@ export const GRID_W = 32;
 export const GRID_H = 24;
 export const CHIRP_SLOTS = 8;
 export const CHIRP_MAX_JSON_BYTES = 128;
+export const INPUT_MAX_BYTES = 512;
 
 // Camera pictures are as wide as a program asks, up to this, and have the shape
 // of the screen.
@@ -44,6 +45,8 @@ const WHOLE = {
   chirps: 1,
   chirpBusy: 1,
   chirpLengths: CHIRP_SLOTS,
+  inputAnswers: 1,
+  inputLength: 1,
 
   // The camera writes its two pictures in turns: the latest is number
   // pictureCount & 1.
@@ -81,6 +84,7 @@ const FRACTIONS = {
 
 const BYTES = {
   chirpBytes: CHIRP_SLOTS * CHIRP_MAX_JSON_BYTES,
+  inputBytes: INPUT_MAX_BYTES,
 };
 
 const count = (slots) => Object.values(slots).reduce((sum, length) => sum + length, 0);

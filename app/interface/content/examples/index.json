@@ -13,7 +13,7 @@
   { "file": "wall.js", "title": "Spray the real wall", "note": "For a phone. The camera is the wall, your finger is the can, and record(10) makes a clip to show around." },
   { "file": "clap.js", "title": "Clap bursts", "note": "The program listens. beat() is true once for every clap or drum, and mic() says how loud it is." },
   { "file": "pass.js", "title": "Pass it on", "note": "Tap to fling a glowing spark off the screen as a sound chirp. Another phone running this catches it through the air." },
-  { "file": "talk.js", "title": "Talk through the air", "note": "Type a short message and press Enter to chirp it. Other devices running this hear it and print it on screen." },
+  { "file": "talk.js", "title": "Talk through the air", "note": "Tap or press Enter to chirp a short message with input(). Other devices running this hear it and print it on screen." },
   { "file": "pour.js", "title": "Pour", "note": "Sand that runs downhill when you tilt the phone. gravity points down, whichever way you hold it." },
   { "file": "shake.js", "title": "Shake to clear", "note": "shaken() is true once for every shake. On a computer, use the shake button of the pretend phone." },
   { "file": "starburst.js", "title": "Starburst with sound", "note": "A for loop draws 120 lines from the centre; each one beeps a little higher." },

@@ -1,7 +1,7 @@
 // The page's side of the sensors: it writes what they say into shared memory,
 // where the running program finds it. Nothing of it ever leaves the page.
 
-import { createBuffers, openMemory, SENSORS, USUAL_CAMERA_WIDTH } from './layout.js';
+import { createBuffers, INPUT_MAX_BYTES, openMemory, SENSORS, USUAL_CAMERA_WIDTH } from './layout.js';
 import { createBody } from './body.js';
 import { createCamera } from './camera.js';
 import { createMicrophone } from './microphone.js';
@@ -113,6 +113,16 @@ export function createSensors({ getAudio, getOutput, onChange }) {
     },
 
     stopChirp: chirp.stop,
+
+    answerInput(text) {
+      const encoded = new TextEncoder().encode(String(text ?? ''));
+      let end = Math.min(encoded.length, INPUT_MAX_BYTES);
+      while (end > 0 && end < encoded.length && (encoded[end] & 0xc0) === 0x80) end--;
+      memory.inputBytes.set(encoded.subarray(0, end), 0);
+      Atomics.store(memory.inputLength, 0, end);
+      Atomics.add(memory.inputAnswers, 0, 1);
+      Atomics.notify(memory.inputAnswers, 0);
+    },
 
     request({ name, value }) {
       if (Object.hasOwn(requests, name)) requests[name](value);

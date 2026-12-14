@@ -1,6 +1,9 @@
 import { state } from '../engine/machine/state.js';
-import { autoPresent } from '../engine/machine/display.js';
+import { autoPresent, present } from '../engine/machine/display.js';
+import { post } from '../engine/machine/post.js';
 import { toCss } from './css-colour.js';
+
+const inputDecoder = new TextDecoder();
 
 const LINE_HEIGHT = 1.25;
 const widths = new Map();
@@ -41,6 +44,17 @@ export function text(string, x, y) {
   usePen('alphabetic');
   state.ctx.fillText(String(string), x, y);
   autoPresent();
+}
+
+export function input(prompt = '') {
+  present();
+  if (!self.crossOriginIsolated) return '';
+  const { inputAnswers, inputLength, inputBytes } = state.memory;
+  const seen = Atomics.load(inputAnswers, 0);
+  post({ type: 'request', name: 'input', value: String(prompt ?? '') });
+  Atomics.wait(inputAnswers, 0, seen);
+  const length = Atomics.load(inputLength, 0);
+  return inputDecoder.decode(inputBytes.slice(0, length));
 }
 
 // Centred on the capitals, and in whole pixels, so neighbouring letters'
