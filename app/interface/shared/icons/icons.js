@@ -24,11 +24,12 @@ const ICONS = {
   save: 'save',
   share: 'share',
   phone: 'smartphone',
-  send: 'send_to_mobile',
+  send: 'qr_code',
   tape: 'voicemail',
   shake: 'vibration',
   camera: 'videocam',
   'camera-off': 'videocam_off',
+  warning: 'warning',
   mic: 'mic',
   'mic-off': 'mic_off',
 };

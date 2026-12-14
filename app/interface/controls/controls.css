@@ -15,6 +15,9 @@
 }
 .bar .button { border-width: 0; min-height: 44px; }
 .bar .button + .button, .bar .status + .button { border-left: var(--border); }
+/* The save buttons, then the status, then stop and run. The status scrolls, so
+   its line is the button's before it (lines.css). */
+.bar .button:has(+ .status) { border-right: var(--border); }
 .bar .button:active { translate: none; }
 
 .status {
@@ -47,6 +50,8 @@
 .bar:has(.status[data-kind="error"]) { flex-wrap: wrap; }
 .bar .status[data-kind="error"] {
   order: -1;
+  display: flex;
+  align-items: flex-start;
   flex: 1 0 100%;
   max-height: none;
   padding: 0;
@@ -56,7 +61,9 @@
   white-space: pre-wrap;
   overflow: visible;
 }
+.status__icon { margin: 13px 0 0 16px; color: var(--error); }
 .status[data-kind="error"] .status__text {
+  flex: 1;
   display: block;
   max-height: min(40vh, 240px);
   padding: 12px 16px;
@@ -125,8 +132,10 @@
   }
   .bar .status { order: -1; flex: 1 0 100%; padding: 3px 12px; border-left: 0; line-height: 24px; white-space: normal; max-height: 78px; overflow-y: auto; }
   .bar .button { flex: none; width: 46px; min-width: 0; min-height: 46px; padding: 0; border-top: var(--border); }
-  .bar .status + .button { width: 44px; border-left: 0; } /* first button on the row: no line at its left */
-  .bar .status[data-kind="error"] { border-bottom: 0; } /* the buttons have one above them */
+  .bar .button:first-child { width: 44px; } /* first button on the row: no line at its left */
+  .bar .button:has(+ .status) { border-right: 0; } /* stop has the line */
+  .bar .status[data-kind="error"] { display: block; border-bottom: 0; } /* the buttons have one above them */
+  .status__icon { display: none; }
 }
 
 /* A phone on its side has room beside the buttons, and none above them. */
@@ -135,6 +144,6 @@
   .bar .status:is(*, [data-kind="error"]) { order: 0; flex: 1 1 0; padding: 0 14px; border: 0; line-height: 44px; white-space: nowrap; overflow: hidden; }
   .status[data-kind="error"] .status__text { display: inline; max-height: none; padding: 0; overflow-y: visible; }
   .bar:has(.status[data-kind="error"]) .status + .button { margin-left: 0; }
-  .bar .button, .bar .status + .button { width: auto; min-height: 44px; padding: 0 12px; border-top: 0; }
-  .bar .status + .button { border-left: var(--border); }
+  .bar .button:is(*, :first-child) { width: auto; min-height: 44px; padding: 0 12px; border-top: 0; }
+  .bar .button:has(+ .status) { border-right: var(--border); }
 }

@@ -1,6 +1,7 @@
 // Buttons, keys and the status line. Every key has a button, for phones.
 
 import { $ } from '../shared/scripts/dom.js';
+import { setIcon } from '../shared/icons/icons.js';
 
 export function createControls(actions) {
   const status = $('#status');
@@ -92,6 +93,12 @@ export function createControls(actions) {
     inside.textContent = status.title = text;
     status.replaceChildren(inside);
     status.dataset.kind = kind;
+    if (kind === 'error') {
+      const icon = document.createElement('i');
+      setIcon(icon, 'warning');
+      icon.classList.add('status__icon');
+      status.prepend(icon);
+    }
     if (!button) return;
     const element = document.createElement('button');
     element.className = 'status__button';
