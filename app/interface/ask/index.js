@@ -1,41 +1,65 @@
-// Floating input bar for input([prompt]). Sits above the bottom bar on phones
-// and rises above the virtual keyboard using visualViewport.
+// Floating prompt window for input([prompt]), built on the shared window module.
+// Dynamically centers in the remaining screen space (moving live when the help
+// sidebar opens or resizes) and grows taller when typed text wraps.
 
 import { $ } from '../shared/scripts/dom.js';
+import { createWindow } from '../shared/scripts/window.js';
+
+const MIN_FIELD_HEIGHT = 44;
 
 export function createAsk(form, { onAnswer }) {
   form.innerHTML = `
-    <label class="ask__prompt" for="ask-field" hidden></label>
-    <input class="ask__field" id="ask-field" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send">
-    <button class="button button--solid ask__send" type="submit">ok</button>`;
+    <label class="window__head ask__prompt" for="ask-field" hidden></label>
+    <div class="ask__row">
+      <textarea class="ask__field" id="ask-field" rows="1" autocomplete="off" spellcheck="false" enterkeyhint="send"></textarea>
+      <button class="button button--solid ask__send" type="submit">ok</button>
+    </div>`;
 
   const label = $('.ask__prompt', form);
   const field = $('.ask__field', form);
+  let maxWindowHeight = 320;
 
-  function position() {
-    if (form.hidden || !window.visualViewport) return;
-    const { height, offsetTop } = window.visualViewport;
-    const keyboard = Math.max(0, Math.round(window.innerHeight - height - offsetTop));
-    form.style.setProperty('--ask-keyboard', `${keyboard}px`);
+  function fitHeight(maxTotal = maxWindowHeight) {
+    field.style.height = '0px';
+    const headHeight = label.hidden ? 0 : label.offsetHeight;
+    const limit = Math.max(MIN_FIELD_HEIGHT, maxTotal - headHeight - 4);
+    const wanted = Math.max(MIN_FIELD_HEIGHT, field.scrollHeight);
+    field.style.height = `${Math.min(wanted, limit)}px`;
+    field.style.overflowY = wanted > limit ? 'auto' : 'hidden';
   }
 
-  window.visualViewport?.addEventListener('resize', position);
-  window.visualViewport?.addEventListener('scroll', position);
+  const win = createWindow(form, {
+    maxWidth: 560,
+    onLayout({ maxHeight }) {
+      maxWindowHeight = maxHeight;
+      fitHeight(maxHeight);
+    },
+  });
+
+  field.addEventListener('input', () => {
+    fitHeight();
+    win.layout();
+  });
+
+  field.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
 
   function open(prompt = '') {
     label.textContent = prompt;
     label.hidden = !prompt;
     field.value = '';
-    form.hidden = false;
-    position();
+    win.open();
     field.focus({ preventScroll: true });
   }
 
   function close() {
-    if (form.hidden) return;
-    form.hidden = true;
+    if (!win.isOpen) return;
     field.blur();
-    form.style.removeProperty('--ask-keyboard');
+    win.close();
   }
 
   form.addEventListener('submit', (event) => {

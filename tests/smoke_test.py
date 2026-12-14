@@ -831,6 +831,81 @@ async def input_sits_above_the_bar_on_a_phone(g):
 
 
 @test
+async def input_window_follows_sidebar_and_grows_with_text(g):
+    await g.run('input("Message:")', 0)
+    await g.until("!document.querySelector('#ask').hidden")
+
+    before = await g.page.evaluate("""() => {
+        const b = document.querySelector('#ask').getBoundingClientRect();
+        return { left: b.left, right: b.right, width: b.width, height: b.height, centerX: (b.left + b.right) / 2 };
+    }""")
+    equal(before["width"] % 8, 0)
+    assert abs(before["centerX"] - 640) < 16, before
+
+    # Opening the help sidebar moves the window into the center of the remaining space.
+    await g.page.click("#open-help")
+    await g.until("!document.querySelector('#help').hidden")
+    with_help = await g.page.evaluate("""() => {
+        const b = document.querySelector('#ask').getBoundingClientRect();
+        const h = document.querySelector('#help').getBoundingClientRect();
+        return { right: b.right, width: b.width, centerX: (b.left + b.right) / 2, helpLeft: h.left };
+    }""")
+    equal(with_help["width"] % 8, 0)
+    assert with_help["right"] < with_help["helpLeft"], with_help
+    assert abs(with_help["centerX"] - with_help["helpLeft"] / 2) < 16, with_help
+
+    # Typing long text wraps and dynamically increases the window height.
+    await g.page.fill("#ask-field", "a" * 260)
+    grown = await g.page.evaluate("document.querySelector('#ask').getBoundingClientRect().height")
+    assert grown > before["height"] + 30, (before["height"], grown)
+
+    # Closing help moves the window back to the center of the screen.
+    await g.page.click("#open-help")
+    await g.until("document.querySelector('#help').hidden")
+    after = await g.page.evaluate("""() => {
+        const b = document.querySelector('#ask').getBoundingClientRect();
+        return (b.left + b.right) / 2;
+    }""")
+    assert abs(after - 640) < 16, after
+
+    await g.esc()
+    equal(await g.page.evaluate("document.querySelector('#ask').hidden"), True)
+
+
+@test
+async def input_window_is_stylable_and_destroyable_by_ui_commands(g):
+    await g.run("""ui.color('#ff2bd6')
+        ui.thick(6)
+        ui.wiggle(12)
+        ui.glitch(40)
+        ui.hatch(45, 4, 6)
+        ui.shadow(20)
+        input('wreck me:')""", 0)
+    await g.until("!document.querySelector('#ask').hidden")
+    styles = await g.page.evaluate("""() => {
+        const winBefore = getComputedStyle(document.querySelector('#ask'), '::before');
+        const headBefore = getComputedStyle(document.querySelector('.ask__prompt'), '::before');
+        const shadowAfter = getComputedStyle(document.querySelector('#ask'), '::after');
+        const field = getComputedStyle(document.querySelector('#ask-field'));
+        return {
+          borderFilter: winBefore.filter,
+          headFilter: headBefore.filter,
+          shadowFilter: shadowAfter.filter,
+          shadowBg: shadowAfter.backgroundImage,
+          borderWidth: winBefore.borderTopWidth,
+          fieldFilter: field.filter,
+        };
+    }""")
+    assert "ui-wiggle" in styles["borderFilter"] and "ui-glitch" in styles["borderFilter"], styles
+    assert "ui-wiggle" in styles["headFilter"] and "ui-wiggle" in styles["shadowFilter"], styles
+    assert "repeating-linear-gradient" in styles["shadowBg"], styles
+    equal(styles["borderWidth"], "6px")
+    equal(styles["fieldFilter"], "none")  # the typed text itself stays readable
+    await g.esc()
+    equal(await g.status(), "stopped")
+
+
+@test
 async def a_no_is_taken_for_an_answer(g):
     await g.page.evaluate(SPY)
     await g.page.evaluate("window.refuse = ['audio']")

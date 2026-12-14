@@ -15,7 +15,7 @@
 
 /* Where there is room, the code stays beside the help, as long as it keeps some. */
 @media (min-width: 1100px) {
-  body.is-help-open .stage { --help-room: min(var(--help-w, 560px), 100vw - 520px); }
+  body.is-help-open { --help-room: min(var(--help-w, 560px), 100vw - 520px); }
 }
 
 .help__grip {

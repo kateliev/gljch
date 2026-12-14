@@ -1,0 +1,40 @@
+/* Floating UI windows, managed by shared/scripts/window.js.
+   Sizes are whole hatching steps (--step) and coordinates whole pixels so the
+   hatched .shadow never lands on a half-pixel. */
+
+.window {
+  position: fixed;
+  z-index: var(--z-window);
+  left: var(--win-x, 50%);
+  top: var(--win-y, 50%);
+  width: var(--win-w, 320px);
+  max-height: var(--win-max-h, 80dvh);
+  display: flex;
+  flex-direction: column;
+  border: var(--border);
+  background: var(--paper);
+  color: var(--ink);
+}
+.window[hidden] { display: none; }
+
+.window__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: var(--border);
+  color: var(--dim);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.window__head[hidden] { display: none; }
+
+.window__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}

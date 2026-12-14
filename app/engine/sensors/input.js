@@ -5,7 +5,7 @@ import { keyToNumber } from './keys.js';
 
 const TAP_MS = 300; // longer is holding, not tapping
 const TAP_PX = 14; // further is drawing
-const REACTS = 'button, input, a, [role="separator"]'; // touching these is for them, not for the program
+const REACTS = 'button, input, textarea, a, [role="separator"]'; // touching these is for them, not for the program
 
 // isRunning(): whether a program is there to get the keys
 export function listenToInput(memory, { isRunning }) {
