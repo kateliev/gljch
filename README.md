@@ -190,9 +190,21 @@ nothing to run by hand.
 
 ## License
 
-[MIT](LICENSE) © Vassil Kateliev. The examples in `app/interface/content/examples/` are
-public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)): copy
-them, change them, sign them. Whatever you make with gljch is yours.
+[GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`) ©
+Vassil Kateliev. If you modify gljch or run a modified version over a network, you must
+make its complete source code available to users under the same license. Contributions
+are accepted under the same terms, with no CLA ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
+- **Whatever you make with gljch is yours.** Programs you write, links you share, and
+  pictures or clips you capture (`Alt+C`, `snap()`, `record()`) are your own work and
+  are not covered by gljch's license.
+- **Examples are public domain.** Everything in `app/interface/content/examples/` is
+  dedicated to the public domain under
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): copy them, change
+  them, sign them.
+- **Name and brand.** The **gljch** name and `gljch.com` are covered by
+  [TRADEMARK.md](TRADEMARK.md). Forks and hosted derivatives are welcome under
+  `AGPL-3.0-or-later`, under a name of their own.
 
 Loaded from Google Fonts: IBM Plex Mono and Press Start 2P (SIL Open Font
 License), Material Symbols (Apache License 2.0).

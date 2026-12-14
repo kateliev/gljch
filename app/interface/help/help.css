@@ -59,6 +59,7 @@
 .help__pages ul { margin: 6px 0; padding-left: 20px; list-style: square; }
 .help__pages li { margin: 4px 0; }
 .help__pages :is(code, kbd) { font: inherit; border: 1px solid var(--dim); padding: 0 4px; overflow-wrap: anywhere; }
+.help__pages a { color: var(--ink); }
 .listing { margin: 10px 0; border: var(--border); }
 .listing pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: var(--text-small)/1.6 var(--font-code); }
 
