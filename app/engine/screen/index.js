@@ -11,13 +11,19 @@ export function createScreen({ lower, upper }, { onResize }) {
   const above = upper.getContext('2d');
   let pending = null;
   let isPainted = false; // whether there is anything on the upper layer
+  let rafId = 0;
 
   function show(image) {
     pending?.close();
     pending = image;
+    if (!rafId) rafId = requestAnimationFrame(draw);
   }
 
   function drawPending() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
     if (!pending) return;
     above.globalCompositeOperation = 'copy';
     above.drawImage(pending, 0, 0, upper.width, upper.height);
@@ -27,8 +33,8 @@ export function createScreen({ lower, upper }, { onResize }) {
   }
 
   function draw() {
+    rafId = 0;
     drawPending();
-    requestAnimationFrame(draw);
   }
 
   // The program is over, or its user has had enough: what it painted joins the
@@ -46,6 +52,7 @@ export function createScreen({ lower, upper }, { onResize }) {
     const { innerWidth: width, innerHeight: height } = window;
     onResize(width, height);
     if (lower.width === width && lower.height === height) return;
+    drawPending();
     for (const canvas of [lower, upper]) {
       const old = document.createElement('canvas');
       old.width = canvas.width;
@@ -54,6 +61,7 @@ export function createScreen({ lower, upper }, { onResize }) {
       canvas.width = width;
       canvas.height = height;
       canvas.getContext('2d').drawImage(old, 0, 0, width, height);
+      old.width = old.height = 0;
     }
   }
 
@@ -83,11 +91,17 @@ export function createScreen({ lower, upper }, { onResize }) {
   function film(frames) {
     const canvas = picture();
     const stream = canvas.captureStream(frames);
-    let timer = requestAnimationFrame(function next() {
-      drawOn(canvas);
-      timer = requestAnimationFrame(next);
+    const minGap = (1000 / frames) * 0.9;
+    let last = performance.now();
+    let filmRaf = requestAnimationFrame(function next(now) {
+      if (now - last >= minGap) {
+        last = now;
+        drawPending();
+        drawOn(canvas);
+      }
+      filmRaf = requestAnimationFrame(next);
     });
-    return { stream, stop: () => cancelAnimationFrame(timer) };
+    return { stream, stop: () => cancelAnimationFrame(filmRaf) };
   }
 
   let timer;
@@ -96,7 +110,6 @@ export function createScreen({ lower, upper }, { onResize }) {
     timer = setTimeout(fit, RESIZE_DELAY_MS);
   });
   fit();
-  requestAnimationFrame(draw);
 
   return { show, settle, size, picture, film };
 }

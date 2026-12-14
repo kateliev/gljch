@@ -22,13 +22,17 @@ export function createOffer(panel, { texts }) {
   const preview = $('.offer__preview', panel);
   const recording = $('.offer__recording', panel);
   let address = null;
+  let clipVideo = null;
 
   function show({ blob, kind, name }) {
     close();
     const file = new File([blob], name, { type: blob.type });
     address = URL.createObjectURL(blob);
     const element = document.createElement(kind === 'clip' ? 'video' : 'img');
-    if (kind === 'clip') Object.assign(element, { muted: true, loop: true, autoplay: true, playsInline: true });
+    if (kind === 'clip') {
+      Object.assign(element, { muted: true, loop: true, autoplay: !document.hidden, playsInline: true });
+      clipVideo = element;
+    }
     element.src = address;
     preview.replaceChildren(element);
     $('.offer__name', panel).textContent = texts[kind];
@@ -41,10 +45,21 @@ export function createOffer(panel, { texts }) {
 
   function close() {
     row.hidden = true;
+    if (clipVideo) {
+      clipVideo.pause();
+      clipVideo.removeAttribute('src');
+      clipVideo = null;
+    }
     preview.replaceChildren();
     if (address) URL.revokeObjectURL(address);
     address = null;
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!clipVideo) return;
+    if (document.hidden) clipVideo.pause();
+    else clipVideo.play().catch(() => {});
+  });
 
   // seconds: how many are left, or null when it is over
   function showRecording(seconds) {

@@ -262,6 +262,61 @@ async def a_flood_does_not_freeze_the_page(g):
 
 
 @test
+async def hidden_tabs_and_idle_pages_stay_quiet(g):
+    # 1. Truly idle: zero requestAnimationFrame wakeups.
+    idle_rafs = await g.page.evaluate("""async () => {
+        let count = 0;
+        const orig = window.requestAnimationFrame;
+        window.requestAnimationFrame = (fn) => { count++; return orig(fn); };
+        await new Promise((r) => setTimeout(r, 160));
+        window.requestAnimationFrame = orig;
+        return count;
+    }""")
+    equal(idle_rafs, 0)
+
+    # 2. Hidden tab: running worker pauses at 0 frames/s and resumes on visibility restore.
+    await g.page.evaluate("""() => {
+        window.__frames = 0;
+        const ctx = document.querySelector('#paint').getContext('2d');
+        const origDraw = ctx.drawImage.bind(ctx);
+        ctx.drawImage = (...args) => { window.__frames++; return origDraw(...args); };
+    }""")
+    await g.run('let n = 0; while (true) { n++; cls(n % 2 ? "red" : "blue"); frame() }', 250)
+    assert await g.page.evaluate("window.__frames") >= 2
+
+    hidden_frames = await g.page.evaluate("""async () => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        await new Promise((r) => setTimeout(r, 80));
+        const start = window.__frames;
+        await new Promise((r) => setTimeout(r, 300));
+        return window.__frames - start;
+    }""")
+    equal(hidden_frames, 0)
+
+    resumed_frames = await g.page.evaluate("""async () => {
+        const start = window.__frames;
+        Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+        document.dispatchEvent(new Event('visibilitychange'));
+        await new Promise((r) => setTimeout(r, 250));
+        return window.__frames - start;
+    }""")
+    assert resumed_frames >= 2, resumed_frames
+
+    # 3. Stopping suspends AudioContext once idle.
+    await g.esc()
+    suspends = await g.page.evaluate("""async () => {
+        let count = 0;
+        const orig = AudioContext.prototype.suspend;
+        AudioContext.prototype.suspend = function (...args) { count++; return orig.apply(this, args); };
+        await new Promise((r) => setTimeout(r, 800));
+        AudioContext.prototype.suspend = orig;
+        return count;
+    }""")
+    assert suspends >= 1, suspends
+
+
+@test
 async def run_again_replaces_the_program(g):
     await g.run('while (true) { cls("red"); frame() }', 300)
     await g.run('while (true) { cls("blue"); frame() }', 500)
@@ -562,7 +617,7 @@ async def the_text_of_a_program_says_what_it_needs(g):
         ("let beat = 0; function mid(a) { return a }; mid(beat); const heading = 1", []),
         ("'mic()' + `cam()`", []),
         ("while (held('a')) {", ["keys"]),
-        ("chirp.hear()", ["mic"]),
+        ("chirp.hear()", ["chirp", "mic"]),
         ("chirp.send(1); chirp.mode('ghost'); chirp.busy()", []),
         ("let chirp = { hear() {} }; chirp.hear()", []),
     ]:

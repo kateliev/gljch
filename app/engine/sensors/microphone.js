@@ -46,6 +46,7 @@ export function loudnessOf(samples) {
 export function createMicrophone(memory, { getAudio, onOpen, onClose }) {
   let track = null;
   let source = null;
+  let currentAudio = null;
   let timer = 0;
   let lastOpening = 0;
 
@@ -56,6 +57,7 @@ export function createMicrophone(memory, { getAudio, onOpen, onClose }) {
     track = next;
     track.onended = onLost; // unplugged, or no longer allowed
     const audio = getAudio();
+    currentAudio = audio;
     const ear = new AnalyserNode(audio, { fftSize: 2048, smoothingTimeConstant: 0, minDecibels: -85, maxDecibels: -20 });
     source = audio.createMediaStreamSource(new MediaStream([track]));
     source.connect(ear); // and no further, or it would hear itself
@@ -94,12 +96,18 @@ export function createMicrophone(memory, { getAudio, onOpen, onClose }) {
     source?.disconnect();
     if (track) track.onended = null;
     track?.stop();
-    track = source = null;
+    track = source = currentAudio = null;
     memory.loudness.fill(0);
     memory.bands.fill(0);
   }
 
-  return { open, close, get track() { return track; } };
+  return {
+    open,
+    close,
+    get track() { return track; },
+    get source() { return source; },
+    get audio() { return currentAudio; },
+  };
 }
 
 // Up fast, down slowly: that looks like sound.

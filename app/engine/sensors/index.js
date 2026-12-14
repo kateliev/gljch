@@ -22,7 +22,11 @@ export function createSensors({ getAudio, getOutput, onChange }) {
   const body = createBody(memory);
   const camera = createCamera(memory);
   const chirp = createChirpModem({ memory, getAudio, getOutput });
-  const mic = createMicrophone(memory, { getAudio, onOpen: chirp.attachMic, onClose: chirp.detachMic });
+  function syncChirp() {
+    if (isRunning && needed.chirp && mic.source) chirp.attachMic(mic.source, mic.audio);
+    else chirp.detachMic();
+  }
+  const mic = createMicrophone(memory, { getAudio, onOpen: syncChirp, onClose: chirp.detachMic });
   const devices = { camera, mic, motion: body };
   const switches = Object.fromEntries(Object.entries(devices).map(([name, { open, close }]) => [name, createSwitch({
     open,
@@ -82,10 +86,12 @@ export function createSensors({ getAudio, getOutput, onChange }) {
     async start(needs) {
       isRunning = true;
       needed = needs;
+      syncChirp();
       startMovement(needs.movement);
       const configured = needs.camera && camera.configure({ facing: needs.facing, w: USUAL_CAMERA_WIDTH });
       const answers = Object.entries(switches).map(([name, device]) => (needs[name] ? device.start() : device.stop()));
       await Promise.all([configured, ...answers]);
+      syncChirp();
     },
 
     // Somebody pressed its button.

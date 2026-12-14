@@ -42,6 +42,8 @@ const WHOLE = {
   shakes: 1,
   beats: 1,
   screenChanges: 1,
+  framesInFlight: 1,
+  pageHidden: 1,
   chirps: 1,
   chirpBusy: 1,
   chirpLengths: CHIRP_SLOTS,

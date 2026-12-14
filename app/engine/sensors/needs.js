@@ -9,6 +9,7 @@ const WORDS = {
   camera: ['camera()', 'cam()', 'camPixels()', 'camColor()', 'camW', 'camH', 'torch()', ...MOVEMENT],
   movement: MOVEMENT, // in front of the camera; `motion` is the phone's own
   mic: ['mic()', 'fft()', 'bass()', 'mid()', 'treble()', 'beat()', 'chirp.hear()'],
+  chirp: ['chirp.hear()'],
   motion: ['tilt', 'heading', 'accel', 'gravity', 'shaken()'],
   keys: ['key()', 'held()'],
 };

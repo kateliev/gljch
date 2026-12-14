@@ -1,5 +1,5 @@
 import { state } from '../engine/machine/state.js';
-import { autoPresent, present } from '../engine/machine/display.js';
+import { autoPresent, noteScroll, present } from '../engine/machine/display.js';
 import { post } from '../engine/machine/post.js';
 import { toCss } from './css-colour.js';
 
@@ -125,4 +125,5 @@ function scroll(distance) {
     ctx.fillRect(0, H - distance, W, distance);
   }
   ctx.restore();
+  noteScroll(distance);
 }

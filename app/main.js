@@ -104,7 +104,11 @@ const runner = createRunner({
     ask.close();
     sensors.stop();
     orientation.letGo();
-    if (reason !== 'done') recorder.stop(); // a still picture can be recorded, too
+    if (reason !== 'done') {
+      sound.silence();
+      recorder.stop(); // a still picture can be recorded, too
+    }
+    sound.hold(false);
     isBooting = false;
     if (reason === 'error') {
       overwrite.setUnder(true); // or nobody could read it
@@ -138,6 +142,7 @@ function run({ keepFocus = false } = {}) {
   isTouched = true;
   isBooting = false;
   sound.wake();
+  sound.hold(true);
   ask.close();
   recorder.stop();
   orientation.letGo();
@@ -350,6 +355,9 @@ overwrite.set(true); // on from the start: the page shows it pressed
 const wasRestored = tabs.restore();
 const wasLinked = await openLink();
 addEventListener('hashchange', openLink);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running && !crossOriginIsolated) stop();
+});
 onNewer(() => {
   if (!running) setStatus('there is a newer gljch.', '', { label: 'load it', onClick: () => location.reload() });
 });

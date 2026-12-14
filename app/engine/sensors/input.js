@@ -100,6 +100,13 @@ export function listenToInput(memory, { isRunning }) {
     keys.clear();
     fingers.clear();
   }
+  function syncVisibility() {
+    const hidden = document.hidden ? 1 : 0;
+    Atomics.store(memory.pageHidden, 0, hidden);
+    if (!hidden && globalThis.crossOriginIsolated) Atomics.notify(memory.pageHidden, 0);
+    if (hidden) letGo();
+  }
   addEventListener('blur', letGo);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+  document.addEventListener('visibilitychange', syncVisibility);
+  syncVisibility();
 }

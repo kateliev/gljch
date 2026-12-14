@@ -3,10 +3,12 @@
 // typed in another.
 
 const MAX_STEPS = 300;
+const MAX_CHARS = 5_000_000; // cap retained undo string memory per tab
 const PAUSE_MS = 600; // typing on without a pause is undone together, word by word; so is changing a number
 
 export function addHistory(input) {
   let steps = [snapshot()];
+  let totalChars = steps[0].text.length;
   let at = 0;
   let typedAt = -Infinity;
   let lastKind = null;
@@ -22,10 +24,18 @@ export function addHistory(input) {
     typedAt = now;
     lastKind = kind;
 
-    steps.length = at + 1; // typing after an undo drops what could be redone
-    if (isMore) steps[at] = snapshot();
-    else steps.push(snapshot());
-    if (steps.length > MAX_STEPS) steps.shift();
+    while (steps.length > at + 1) totalChars -= steps.pop().text.length; // typing after an undo drops what could be redone
+    const next = snapshot();
+    if (isMore) {
+      totalChars += next.text.length - steps[at].text.length;
+      steps[at] = next;
+    } else {
+      steps.push(next);
+      totalChars += next.text.length;
+    }
+    while (steps.length > MAX_STEPS || (steps.length > 2 && totalChars > MAX_CHARS)) {
+      totalChars -= steps.shift().text.length;
+    }
     at = steps.length - 1;
   }
 

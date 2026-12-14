@@ -21,6 +21,14 @@ export function createWindow(element, {
   let isListening = false;
   let inLayout = false;
   let rafId = 0;
+  let lastW = -1;
+  let lastH = -1;
+
+  function setVarIfChanged(name, value) {
+    if (element.style.getPropertyValue(name) !== value) {
+      element.style.setProperty(name, value);
+    }
+  }
 
   function freeSpace(step, edge, shadow) {
     const vp = window.visualViewport;
@@ -87,8 +95,8 @@ export function createWindow(element, {
       const width = Math.max(step, Math.floor(rawWidth / step) * step);
       const maxHeight = Math.floor(room.height);
 
-      element.style.setProperty('--win-w', `${width}px`);
-      element.style.setProperty('--win-max-h', `${maxHeight}px`);
+      setVarIfChanged('--win-w', `${width}px`);
+      setVarIfChanged('--win-max-h', `${maxHeight}px`);
 
       onLayout?.({ width, maxHeight, room });
 
@@ -96,8 +104,10 @@ export function createWindow(element, {
       const x = Math.floor(room.left + (room.width - width) / 2);
       const y = Math.max(Math.floor(room.top), Math.floor(room.top + (room.height - height) / 2));
 
-      element.style.setProperty('--win-x', `${x}px`);
-      element.style.setProperty('--win-y', `${y}px`);
+      setVarIfChanged('--win-x', `${x}px`);
+      setVarIfChanged('--win-y', `${y}px`);
+      lastW = element.offsetWidth;
+      lastH = height;
     } finally {
       inLayout = false;
     }
@@ -111,11 +121,18 @@ export function createWindow(element, {
     });
   }
 
-  const resizeObserver = new ResizeObserver(() => {
-    if (!inLayout) layout();
+  const resizeObserver = new ResizeObserver((entries) => {
+    if (inLayout) return;
+    if (entries.length === 1 && entries[0].target === element
+      && element.offsetWidth === lastW && element.offsetHeight === lastH) return;
+    scheduleLayout();
   });
 
-  const mutationObserver = new MutationObserver(() => layout());
+  const mutationObserver = new MutationObserver((records) => {
+    const isVisibilityChange = records.some((r) => r.attributeName === 'hidden' || r.attributeName === 'class');
+    if (isVisibilityChange) layout();
+    else scheduleLayout();
+  });
 
   function attach() {
     if (isListening) return;
@@ -133,9 +150,9 @@ export function createWindow(element, {
     }
     mutationObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
     mutationObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    window.addEventListener('resize', layout);
-    window.visualViewport?.addEventListener('resize', layout);
-    window.visualViewport?.addEventListener('scroll', layout);
+    window.addEventListener('resize', scheduleLayout);
+    window.visualViewport?.addEventListener('resize', scheduleLayout);
+    window.visualViewport?.addEventListener('scroll', scheduleLayout);
   }
 
   function detach() {
@@ -147,9 +164,9 @@ export function createWindow(element, {
     }
     resizeObserver.disconnect();
     mutationObserver.disconnect();
-    window.removeEventListener('resize', layout);
-    window.visualViewport?.removeEventListener('resize', layout);
-    window.visualViewport?.removeEventListener('scroll', layout);
+    window.removeEventListener('resize', scheduleLayout);
+    window.visualViewport?.removeEventListener('resize', scheduleLayout);
+    window.visualViewport?.removeEventListener('scroll', scheduleLayout);
   }
 
   function open() {

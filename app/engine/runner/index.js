@@ -3,8 +3,10 @@
 
 import { loadRasterFonts } from '../fonts/raster.js';
 import { findLooseBracket } from '../javascript.js';
+import { openMemory } from '../sensors/layout.js';
 
 const FONT_TIMEOUT_MS = 2500;
+const WORKER_TIMEOUT_MS = 5000;
 const SYNTAX_TIMEOUT_MS = 1000;
 const START_PAUSES_MS = [0, 100, 300, 1000]; // before each try to start a worker
 
@@ -17,20 +19,30 @@ const after = (ms, value) => new Promise((resolve) => setTimeout(resolve, ms, va
 // onEnd({ reason: 'done' | 'stopped' | 'error', kind?, message?, line?, code? })
 export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, onRequest, onEnd }) {
   const fonts = Promise.race([loadRasterFonts(), after(FONT_TIMEOUT_MS, [])]);
+  const memory = buffers ? openMemory(buffers) : null;
+  let preparing = Promise.resolve();
   let spare = prepare();
   let current = null;
   let lastRun = 0;
 
-  async function prepare() {
+  function prepare() {
+    const job = preparing.then(makeWorker);
+    preparing = job.catch(() => {});
+    return job;
+  }
+
+  async function makeWorker() {
     const faces = await fonts;
     let worker;
     for (const pause of START_PAUSES_MS) {
       if (pause) await after(pause);
       worker = await startWorker();
-      if (!worker.failure) break;
+      if (!worker.failure) {
+        worker.postMessage({ type: 'prepare', fonts: faces });
+        return worker;
+      }
       worker.terminate();
     }
-    worker.postMessage({ type: 'prepare', fonts: faces });
     return worker;
   }
 
@@ -41,8 +53,16 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
   function startWorker() {
     return new Promise((resolve) => {
       const worker = new Worker(workerUrl, { type: 'module' });
-      worker.onmessage = () => resolve(worker);
+      const timer = setTimeout(() => {
+        worker.failure = 'the machine did not start, try again';
+        resolve(worker);
+      }, WORKER_TIMEOUT_MS);
+      worker.onmessage = () => {
+        clearTimeout(timer);
+        resolve(worker);
+      };
       worker.onerror = (event) => { // while still spare: remember it for when it is needed
+        clearTimeout(timer);
         event.preventDefault();
         worker.failure = messageOf(event);
         resolve(worker);
@@ -54,9 +74,13 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
   async function run(code, ready) {
     stop();
     const id = ++lastRun;
-    const next = spare;
+    if (ready) {
+      await ready;
+      if (id !== lastRun) return;
+    }
+    const next = spare ?? prepare();
     spare = null;
-    const [worker] = await Promise.all([next ?? prepare(), ready]);
+    const worker = await next;
     const { width, height } = screen.size(); // now: getting ready can change it
     spare ??= prepare();
     if (id !== lastRun) { // stopped or run again in the meantime
@@ -67,7 +91,10 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
     current = worker;
     worker.onmessage = ({ data }) => {
       if (worker !== current) return data.image?.close();
-      if (data.type === 'frame') screen.show(data.image);
+      if (data.type === 'frame') {
+        if (memory) Atomics.sub(memory.framesInFlight, 0, 1);
+        screen.show(data.image);
+      }
       else if (data.type === 'sound') onSound(data);
       else if (data.type === 'effect') onEffect(data);
       else if (data.type === 'request') onRequest(data);
@@ -79,6 +106,7 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
       if (worker === current) finish({ reason: 'error', message: messageOf(event) });
     };
     if (worker.failure) return finish({ reason: 'error', message: worker.failure });
+    if (memory) Atomics.store(memory.framesInFlight, 0, 0);
     worker.postMessage({ type: 'run', code, width, height, buffers });
   }
 

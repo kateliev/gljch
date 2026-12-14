@@ -54,6 +54,10 @@ export function createChirpModem({ memory, getAudio, getOutput }) {
 
   function onChunk(samples, endTime, sampleRate) {
     if (!decoder || !samples.length) return;
+    if (globalThis.document?.hidden) {
+      decoder.reset();
+      return;
+    }
     const startTime = endTime - samples.length / sampleRate;
     if (endTime >= deafFrom && startTime <= deafUntil) {
       decoder.reset();
@@ -127,6 +131,7 @@ export function createChirpModem({ memory, getAudio, getOutput }) {
   }
 
   async function attachMic(source, audio) {
+    if (source === micSource && decoder) return;
     detachMic();
     const id = ++attachId;
     const sampleRate = audio.sampleRate;
@@ -138,7 +143,10 @@ export function createChirpModem({ memory, getAudio, getOutput }) {
         await ensureWorklet(audio);
         if (id !== attachId) return;
         const node = new AudioWorkletNode(audio, 'chirp-tap');
-        node.port.onmessage = ({ data }) => onChunk(data.samples, data.time, sampleRate);
+        node.port.onmessage = ({ data }) => {
+          onChunk(data.samples, data.time, sampleRate);
+          if (micNode === node) node.port.postMessage(data.samples, [data.samples.buffer]);
+        };
         // Silent sink guarantees the audio graph pulls the worklet in every browser.
         const sink = audio.createGain();
         sink.gain.value = 0;

@@ -29,7 +29,9 @@ export function createEditor(stage, { onInput, onNumberChange }) {
     current.element.classList.add('is-open');
   }
 
-  document.addEventListener('selectionchange', () => current?.showPair());
+  document.addEventListener('selectionchange', () => {
+    if (current && document.activeElement?.closest('.editor__page') === current.element) current.showPair();
+  });
 
   return {
     createPage: (code) => createPage(frame, code, { onInput, onNumberChange }),
