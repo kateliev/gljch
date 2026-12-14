@@ -25,6 +25,7 @@ const ICONS = {
   share: 'share',
   phone: 'smartphone',
   send: 'send_to_mobile',
+  tape: 'voicemail',
   shake: 'vibration',
   camera: 'videocam',
   'camera-off': 'videocam_off',

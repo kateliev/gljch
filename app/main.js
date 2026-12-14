@@ -22,6 +22,7 @@ import { createOffer } from './interface/offer/index.js';
 import { createOrientation } from './interface/phone/orientation.js';
 import { createPhone } from './interface/phone/index.js';
 import { createSend } from './interface/send/index.js';
+import { createTape } from './interface/tape/index.js';
 import { createSenses } from './interface/senses/index.js';
 import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
@@ -31,6 +32,7 @@ import { loadContent } from './interface/content/index.js';
 import { offer as offerTexts } from './interface/content/offer.js';
 import { phone as phoneTexts } from './interface/content/phone.js';
 import { send as sendTexts } from './interface/content/send.js';
+import { tape as tapeTexts } from './interface/content/tape.js';
 import { permissions } from './interface/content/permissions.js';
 import { download } from './interface/shared/scripts/download.js';
 import * as api from './api/index.js';
@@ -211,6 +213,7 @@ async function rerun() {
 function stop() {
   live = null;
   send.close();
+  tape.close();
   ask.close();
   runner.stop();
   sound.silence();
@@ -249,6 +252,16 @@ const orientation = createOrientation({
 });
 
 const send = createSend($('#send-panel'), { texts: sendTexts, onCopy: copy });
+
+const tape = createTape($('#tape-panel'), {
+  texts: tapeTexts,
+  getAudio: () => sound.wake(),
+  onReceive(program) {
+    isTouched = true;
+    tabs.openNew({ ...program, saved: '' });
+    setRunningStatus(`loaded from tape, ${RUN_HINT}`);
+  },
+});
 
 // A phone needs no pretend phone.
 const simulator = isTouch ? null : createSimulator($('#simulator'), { onPose: sensors.simulate, onShake: sensors.shake });
@@ -299,7 +312,15 @@ async function copy(link) {
 async function sendToPhone() {
   if (!tabs.current) return; // still starting up
   tabs.commitName();
+  tape.close();
   send.open(await makeShortLink(tabs.current));
+}
+
+function openTape() {
+  if (!tabs.current) return;
+  tabs.commitName();
+  send.close();
+  tape.open(tabs.current);
 }
 
 // Opens the program in a link, and does not run it: it is somebody else's.
@@ -347,6 +368,7 @@ const controls = createControls({
   capture: captureAll,
   copyLink,
   sendToPhone,
+  openTape,
 });
 
 drawIcons();

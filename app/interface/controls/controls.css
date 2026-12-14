@@ -22,7 +22,6 @@
   align-self: center;
   padding: 0 14px;
   border: 0;
-  border-left: var(--border);
   line-height: 44px;
   color: var(--dim);
   font-size: var(--text-small);
@@ -72,7 +71,6 @@
 
 /* On looks pressed, like a button held down. */
 #overwrite.is-on { background: var(--fill); color: var(--paper); }
-#overwrite .overwrite__label { display: inline-flex; align-items: center; gap: 6px; }
 
 /* The masthead: one block with the logo and all the buttons about the screen.
    Nothing covers it, so that the mess can be captured. Every button is a square
@@ -127,15 +125,16 @@
   }
   .bar .status { order: -1; flex: 1 0 100%; padding: 3px 12px; border-left: 0; line-height: 24px; white-space: normal; max-height: 78px; overflow-y: auto; }
   .bar .button { flex: none; width: 46px; min-width: 0; min-height: 46px; padding: 0; border-top: var(--border); }
-  .bar .button:first-child { width: 44px; } /* no line at its side */
+  .bar .status + .button { width: 44px; border-left: 0; } /* first button on the row: no line at its left */
   .bar .status[data-kind="error"] { border-bottom: 0; } /* the buttons have one above them */
 }
 
 /* A phone on its side has room beside the buttons, and none above them. */
 @media (max-height: 560px) and (min-width: 600px) {
   .bar:is(*, :has(.status[data-kind="error"])) { flex-wrap: nowrap; width: var(--bar-w); }
-  .bar .status:is(*, [data-kind="error"]) { order: 0; flex: 1 1 0; padding: 0 14px; border: 0; border-left: var(--border); line-height: 44px; white-space: nowrap; overflow: hidden; }
+  .bar .status:is(*, [data-kind="error"]) { order: 0; flex: 1 1 0; padding: 0 14px; border: 0; line-height: 44px; white-space: nowrap; overflow: hidden; }
   .status[data-kind="error"] .status__text { display: inline; max-height: none; padding: 0; overflow-y: visible; }
   .bar:has(.status[data-kind="error"]) .status + .button { margin-left: 0; }
-  .bar .button:is(*, :first-child) { width: auto; min-height: 44px; padding: 0 12px; border-top: 0; }
+  .bar .button, .bar .status + .button { width: auto; min-height: 44px; padding: 0 12px; border-top: 0; }
+  .bar .status + .button { border-left: var(--border); }
 }

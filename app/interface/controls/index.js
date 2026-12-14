@@ -18,6 +18,7 @@ export function createControls(actions) {
   $('#capture').onclick = actions.capture;
   $('#link').onclick = actions.copyLink;
   $('#send').onclick = actions.sendToPhone;
+  $('#tape').onclick = actions.openTape;
   $('#fullscreen').onclick = toggleFullscreen;
 
   // On a small screen some buttons are behind this one: options.css. A press

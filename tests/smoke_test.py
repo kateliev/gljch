@@ -1778,6 +1778,126 @@ async def a_program_too_big_for_a_qr_code_says_so(g):
     assert not await g.page.is_visible("#send-panel")
 
 
+@test
+async def datasette_tape_survives_walkman_drift_wow_and_dropout(g):
+    result = await g.page.evaluate("""async () => {
+        const { encodeProgramToTape, createTapeDecoder, decompressProgram, decodeProgramFromPcm } = await import('/engine/chirp/tape.js');
+        const simulateCassette = (pcm, txRate, rxRate, { alpha, wowDepth = 0.002, wowHz = 4, snrDb = 10, echoMs = 15, echoGain = 0.35, dropoutAtSec = 0, dropoutMs = 0 }) => {
+          const outLen = Math.round(((pcm.length / txRate) / alpha + 0.2) * rxRate);
+          const warped = new Float32Array(outLen);
+          let srcPos = -0.05 * txRate;
+          for (let i = 0; i < outLen; i++) {
+            const instSpeed = alpha * (1 + wowDepth * Math.sin(2 * Math.PI * wowHz * (i / rxRate)));
+            if (srcPos >= 0 && srcPos < pcm.length - 1) {
+              const idx = Math.floor(srcPos), frac = srcPos - idx;
+              warped[i] = pcm[idx] * (1 - frac) + pcm[idx + 1] * frac;
+            }
+            srcPos += (txRate / rxRate) * instSpeed;
+          }
+          if (dropoutMs > 0) {
+            const s = Math.round(dropoutAtSec * rxRate);
+            const e = Math.min(outLen, s + Math.round((dropoutMs / 1000) * rxRate));
+            for (let i = s; i < e; i++) warped[i] = 0;
+          }
+          const out = new Float32Array(outLen);
+          const delay = Math.round((echoMs / 1000) * rxRate);
+          let sigPower = 0;
+          for (let i = 0; i < outLen; i++) {
+            out[i] += warped[i];
+            if (i + delay < outLen) out[i + delay] += warped[i] * echoGain;
+            sigPower += warped[i] * warped[i];
+          }
+          const std = Math.sqrt(Math.max(1e-6, sigPower / outLen) / (10 ** (snrDb / 10)));
+          let seed = 424242;
+          const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+          for (let i = 0; i < outLen; i++) {
+            const u1 = Math.max(1e-7, rand()), u2 = rand();
+            out[i] += Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * std;
+          }
+          return out;
+        };
+
+        const program = {
+          name: 'walkman.js',
+          code: '// Recorded on cassette! Здравей 📼\\nwhile (true) { color(rnd(360)); circle(rnd(W), rnd(H), 20); frame() }\\n',
+        };
+        const tape = await encodeProgramToTape(program, { sampleRate: 44100 });
+        const fast = simulateCassette(tape.pcm, 44100, 48000, { alpha: 1.045, dropoutAtSec: 2.1, dropoutMs: 140 });
+        let fastComp = null;
+        const dec = createTapeDecoder({ sampleRate: 48000, onComplete: (c) => { fastComp = c; } });
+        for (let i = 0; i < fast.length; i += 128) dec.push(fast.subarray(i, i + 128));
+        const gotFast = fastComp ? await decompressProgram(fastComp) : null;
+
+        const slow = simulateCassette(tape.pcm, 44100, 48000, { alpha: 0.96 });
+        const gotSlow = await decodeProgramFromPcm(slow, 48000);
+        return { want: program, gotFast, gotSlow };
+    }""")
+    equal(result["gotFast"], result["want"])
+    equal(result["gotSlow"], result["want"])
+
+
+@test
+async def datasette_saves_wav_and_loads_it_into_a_new_tab_without_running(g):
+    code = 'print("from tape 📼")\ncls("red")\n'
+    await g.page.fill(CODE, code)
+    await g.page.fill(NAME, "mixtape.js")
+    await g.page.click("#tape")
+    await g.page.wait_for_selector("#tape-panel", state="visible")
+    download = await captured(g, lambda: g.page.click("[data-tape-wav]"))
+    equal(download.suggested_filename, "mixtape.wav")
+    wav_bytes = pathlib.Path(await download.path()).read_bytes()
+    assert wav_bytes[:4] == b"RIFF" and wav_bytes[8:12] == b"WAVE", wav_bytes[:12]
+    await g.esc()
+    assert not await g.page.is_visible("#tape-panel")
+
+    await g.page.fill(CODE, "// other tab")
+    await g.page.fill(NAME, "other.js")
+    async with g.page.expect_file_chooser() as chooser:
+        await g.page.click("#load")
+    await (await chooser.value).set_files({"name": "mixtape.wav", "mimeType": "audio/wav", "buffer": wav_bytes})
+    await g.until("document.querySelector('.tab.is-open .tab__name').value === 'mixtape.js'")
+    equal(await g.code(), code)
+    # Never auto-runs somebody else's recording.
+    await g.page.wait_for_timeout(400)
+    assert await g.pixel(5, 5) != [255, 0, 0, 255]
+
+
+@test
+async def datasette_listens_over_the_microphone_into_a_new_tab(g):
+    if not await can_hear(g):
+        return
+    want_code = 'print("over the air!")\ncls("red")\n'
+    await g.page.evaluate("""async (code) => {
+        const { encodeProgramToTape } = await import('/engine/chirp/tape.js');
+        window.__tapeTracks = [];
+        navigator.mediaDevices.getUserMedia = async () => {
+          const ac = new AudioContext();
+          if (ac.state === 'suspended') await ac.resume();
+          const dest = ac.createMediaStreamDestination();
+          // Play back 3% fast to mimic an off-speed cassette Walkman!
+          const { pcm } = await encodeProgramToTape({ name: 'airtape.js', code }, { sampleRate: ac.sampleRate });
+          const buf = ac.createBuffer(1, pcm.length, ac.sampleRate);
+          buf.copyToChannel(pcm, 0);
+          const src = ac.createBufferSource();
+          src.buffer = buf;
+          src.playbackRate.value = 1.03;
+          src.connect(dest);
+          src.start(ac.currentTime + 0.2);
+          window.__tapeTracks.push(...dest.stream.getTracks());
+          return dest.stream;
+        };
+    }""", want_code)
+    await g.page.click("#tape")
+    await g.page.wait_for_selector("#tape-panel", state="visible")
+    await g.page.click("[data-tape-listen]")
+    await g.until("document.querySelector('.tab.is-open .tab__name').value === 'airtape.js'", timeout=15000)
+    equal(await g.code(), want_code)
+    assert not await g.page.is_visible("#tape-panel")
+    live = await g.page.evaluate("window.__tapeTracks.filter((t) => t.readyState === 'live').length")
+    equal(live, 0)
+    assert await g.pixel(5, 5) != [255, 0, 0, 255]
+
+
 # --- Screen overwrite -------------------------------------------------------
 
 async def seen(g, *places):
@@ -2086,6 +2206,7 @@ async def running_hides_nothing_on_a_phone(g):
     await type_and_play(g, "while (true) { color('red'); rect(0, 0, W, 400); frame() }")
     equal((await on_screen(g), await g.page.is_visible("#editor"), await g.page.evaluate("fullscreens")), (ALL, True, 0))
     equal(await seen(g, (380, 300), (380, 600), (200, 9)), [RED, BLACK, WHITE])  # the paint, what it left alone, the masthead's frame
+    await g.page.click("#open-options")
     await g.page.click("#overwrite")
     equal(await is_covered(g), False)
     await g.page.click("#logo")
@@ -2235,7 +2356,7 @@ async def nothing_overlaps_on_a_small_screen(g):
 @test
 async def what_is_for_the_code_is_at_the_code(g):
     equal(await g.page.evaluate("['.bar', '.top'].map((place) => [...document.querySelectorAll(`${place} .button:not(.sense)`)].map((button) => button.id))"),
-          [["overwrite", "load", "save", "link", "send", "stop", "run"], ["show-code", "capture", "open-simulator", "fullscreen", "open-help", "open-options"]])
+          [["load", "save", "link", "send", "tape", "stop", "run"], ["show-code", "capture", "overwrite", "open-simulator", "fullscreen", "open-help", "open-options"]])
 
 
 @test

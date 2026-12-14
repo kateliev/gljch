@@ -8,13 +8,13 @@
    ::before copies the widths. And no line on an element that scrolls: it would
    cut its own line off. Wrap it instead, like .listing. */
 
-:where(.status, .ear, .button, .listing, .reference h3, .example, .send__bar, .help__search, .window__head) { position: relative; }
+:where(.status, .ear, .button, .listing, .reference h3, .example, .send__bar, .tape__stripes, .help__search, .window__head) { position: relative; }
 
-:is(.editor, .bar, .button, .status, .ear, .help__page, .listing, .reference h3, .example, .simulator, .send__window, .send__bar, .offer__file, .top, .options, .help__search, .window, .window__head) {
+:is(.editor, .bar, .button, .status, .ear, .help__page, .listing, .reference h3, .example, .simulator, .send__window, .send__bar, .tape__stripes, .offer__file, .top, .options, .help__search, .window, .window__head) {
   border-color: transparent !important; /* whatever a module's own border says */
 }
 
-:is(.editor, .bar, .button, .status, .ear, .help__page, .listing, .reference h3, .example, .simulator, .send__window, .send__bar, .offer__file, .top, .options, .help__search, .window, .window__head)::before {
+:is(.editor, .bar, .button, .status, .ear, .help__page, .listing, .reference h3, .example, .simulator, .send__window, .send__bar, .tape__stripes, .offer__file, .top, .options, .help__search, .window, .window__head)::before {
   content: "";
   position: absolute;
   inset: calc(-1 * var(--line));
@@ -25,7 +25,7 @@
 }
 
 /* Lines and shadows: what programs can change, and nothing else */
-:is(.editor, .bar, .button, .status, .ear, .help__page, .listing, .reference h3, .example, .simulator, .send__window, .send__bar, .offer__file, .top, .options, .help__search, .window, .window__head)::before,
+:is(.editor, .bar, .button, .status, .ear, .help__page, .listing, .reference h3, .example, .simulator, .send__window, .send__bar, .tape__stripes, .offer__file, .top, .options, .help__search, .window, .window__head)::before,
 .shadow::after, .ears::after, .tabs__more--next::after {
   filter: var(--ui-filter, none);
   opacity: var(--ui-lines-opacity, 1);
