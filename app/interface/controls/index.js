@@ -1,7 +1,7 @@
 // Buttons, keys and the status line. Every key has a button, for phones.
 
 import { $ } from '../shared/scripts/dom.js';
-import { setIcon } from '../shared/icons/icons.js';
+import { glyph } from '../shared/icons/icons.js';
 
 export function createControls(actions) {
   const status = $('#status');
@@ -95,8 +95,9 @@ export function createControls(actions) {
     status.dataset.kind = kind;
     if (kind === 'error') {
       const icon = document.createElement('i');
-      setIcon(icon, 'warning');
-      icon.classList.add('status__icon');
+      icon.className = 'icon status__icon';
+      icon.dataset.glyph = glyph('warning'); // drawn by CSS: the status text stays only the message
+      icon.setAttribute('aria-hidden', 'true');
       status.prepend(icon);
     }
     if (!button) return;

@@ -41,6 +41,12 @@ export function setIcon(element, name) {
   element.setAttribute('aria-hidden', 'true');
 }
 
+// The font's name for an icon, for CSS to draw (content: attr(data-glyph)), so
+// that the icon adds no text to what it sits in.
+export function glyph(name) {
+  return ICONS[name];
+}
+
 export function drawIcons(root = document) {
   for (const element of root.querySelectorAll('[data-icon]')) setIcon(element, element.dataset.icon);
 }
