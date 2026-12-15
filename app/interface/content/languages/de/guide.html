@@ -1,0 +1,92 @@
+<h2>gljch: Übernimm den Bildschirm</h2>
+<p>gljch ist eine Live-Coding-Maschine in deinem Browser. Dein Code schwebt direkt über dem, was er macht, wie bei Hydra oder einem VJ-Set. Es gibt kein kleines Ausgabefenster und keinen ordentlichen Rahmen: <b>Der ganze Bildschirm ist die Leinwand</b>, und die Schmiererei auch.</p>
+<p>Du schreibst ganz normales JavaScript, die Sprache, in der jede Website läuft. Das Programm läuft von oben nach unten, eine Zeile nach der anderen. Jeder Befehl hier (<code>print</code>, <code>circle</code>, <code>beep</code>) ist eine gewöhnliche JS-Funktion, und <code>ctx</code> ist die echte Zeichenfläche des Browsers. Es gibt keine Extrasprache, die du lernen und danach wieder verlernen musst.</p>
+
+<h3>Die Regeln der Maschine</h3>
+<ul>
+  <li><b>Niemand räumt für dich auf.</b> Was du zeichnest, bleibt, auch wenn das Programm stoppt. Der nächste Lauf malt über den letzten. Du willst einen sauberen Bildschirm? <code>cls()</code>.</li>
+  <li><b>Für immer ist normal.</b> <code>while (true) { ... }</code> hält etwas endlos am Laufen, und nichts friert ein.</li>
+  <li><b>Esc ist die Bremse.</b> Sie stoppt jedes Programm sofort und repariert den Editor. Das <b>gljch</b>-Logo macht dasselbe, und nichts kann es je verdecken. Du kannst die Maschine nicht kaputt machen, also probier alles aus.</li>
+  <li><b>Zeig es mit <code>frame()</code>.</b> Ruf in Animationsschleifen <code>frame()</code> einmal pro Runde auf, damit der Bildschirm flüssig aktualisiert wird.</li>
+</ul>
+
+<h3>Tasten</h3>
+<ul>
+  <li><kbd>Strg</kbd> <kbd>Enter</kbd> ausführen</li>
+  <li><kbd>Esc</kbd> Bremse: alles stoppen, den Editor zurückholen</li>
+  <li><kbd>Alt</kbd> <kbd>↑</kbd> oder <kbd>↓</kbd> ändert die Zahl am Cursor. Wenn das Programm lief, läuft es mit der neuen Zahl noch einmal. Mit <kbd>Shift</kbd> werden die Schritte größer</li>
+  <li><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>↑</kbd> oder <kbd>↓</kbd> schiebt die Zeile am Cursor, oder die markierten Zeilen, nach oben oder unten</li>
+  <li><kbd>Tab</kbd> und <kbd>Shift</kbd> <kbd>Tab</kbd> rücken die markierten Zeilen nach rechts oder links</li>
+  <li><kbd>Strg</kbd> <kbd>S</kbd> speichern, <kbd>Strg</kbd> <kbd>O</kbd> laden</li>
+  <li><kbd>Alt</kbd> <kbd>C</kbd> alles auf dem Bildschirm als Bild festhalten</li>
+  <li><kbd>Alt</kbd> <kbd>N</kbd> neuer Tab, <kbd>Alt</kbd> <kbd>W</kbd> schließt ihn, <kbd>Alt</kbd> <kbd>1</kbd> bis <kbd>9</kbd> springt zu einem Tab</li>
+  <li><kbd>F1</kbd> diese Hilfe</li>
+  <li><kbd>F2</kbd> Screen overwrite an / aus</li>
+  <li><kbd>Strg</kbd> <kbd>Shift</kbd> <kbd>H</kbd> den Code verstecken oder zeigen</li>
+</ul>
+
+<h3>Tabs</h3>
+<p>Jeder Tab ist ein eigenes Programm. <b>Run</b> startet den vorderen, und er läuft weiter, während du dir einen anderen ansiehst. Starte einen zweiten, und er malt über den ersten: Die Schmiererei bleibt. Der Browser merkt sich deine Tabs. Ein Quadrat hinter dem Namen heißt, dass das Programm nicht in einer Datei gespeichert ist.</p>
+
+<h3>Zeig es jemandem</h3>
+<p>Oben speichert die <b>Kamera</b> ein Bild von allem auf dem Bildschirm: dem Code, der Schmiererei, sogar einem falschen Absturz. Unter dem Code kopiert <b>link</b> einen Link, in dem dein ganzes Programm steckt. Wer ihn öffnet, bekommt den Code in einem neuen Tab und muss Run drücken.</p>
+
+<p>Ein Programm kann das auch: <code>snap()</code> macht ein Bild und <code>record(10)</code> einen Clip von zehn Sekunden, mit Ton, aber ohne den Code. Nichts wird gespeichert, bis du den Knopf drückst, der dann erscheint.</p>
+
+<h3>Screen overwrite</h3>
+<p>Am Anfang ist es an. <b>An:</b> Dein Programm malt über alles, wie auf dem einzigen Bildschirm eines alten Computers: über den Code, die Knöpfe, das Fenster selbst. Wo es nichts malt, ändert sich nichts. <code>cls()</code> begräbt alles. Nur der obere Rand des Bildschirms bleibt, damit du die Schmiererei noch festhalten kannst. <b>Aus:</b> Das Programm malt hinter den Code, und du kannst ihn die ganze Zeit lesen.</p>
+<p>Alles begraben, und du willst den Code sehen? Drück oben <b>&lt;&gt;</b>: Der Code taucht auf, und das Programm läuft weiter. Drück noch einmal, und er sinkt. <kbd>Esc</kbd> stoppt das Programm und holt alles zurück.</p>
+<h3>Mach den Editor kaputt</h3>
+<p>Die <code>editor.</code>-Befehle schütteln, kippen, invertieren, zerreißen das Codefenster, blenden es aus oder lassen es „abstürzen“, mit Screen overwrite an oder aus. Die <code>ui.</code>-Befehle ändern die Linien und Schatten der ganzen Oberfläche (Farbe, Dicke, Unschärfe, Wackeln, Störungen, die Schraffur), aber nie ihren Text. <code>ui.color()</code> färbt auch die gefüllten Knöpfe um. Ein Programm kann deinen echten Code nie ändern, deshalb holt Esc ihn immer zurück.</p>
+
+<h3>Der Bildschirm</h3>
+<ul>
+  <li><code>W</code> und <code>H</code>: Breite und Höhe des Bildschirms in Pixeln. (0, 0) ist die linke obere Ecke.</li>
+  <li>Farben: jede CSS-Farbe (<code>"hotpink"</code>, <code>"#0ff"</code>) oder eine Zahl von 0 bis 360 für einen Farbton im Regenbogen. Mit <code>hue()</code> mischst du eigene.</li>
+  <li><code>blend("add")</code> lässt Farben leuchten, wo sie sich überlagern, wie bei einem VJ-Set. <code>fade(0.1)</code> hinterlässt Spuren.</li>
+</ul>
+
+<h3>Maus, Tasten und Finger</h3>
+<ul>
+  <li><code>mouse.x</code>, <code>mouse.y</code> und <code>mouse.down</code>: Schau sie dir einfach in deiner Schleife an.</li>
+  <li><code>held("ArrowUp")</code> ist true, solange die Taste gedrückt ist. <code>key()</code> liefert jeden Tastendruck einmal.</li>
+  <li>Während du im Code tippst, gehören die Tasten dem Code. Klick daneben, um sie dem Programm zu geben.</li>
+</ul>
+
+<h3>Bilder</h3>
+<ul>
+  <li>Zieh ein JPG-, PNG- oder WEBP-Bild auf den Bildschirm, öffne eins mit dem <b>Bild</b>-Knopf oben oder füg eins mit <kbd>Strg</kbd> <kbd>V</kbd> ein. Es landet auf dem Bildschirm, bei der übrigen Schmiererei.</li>
+  <li><code>image(pic(), 0, 0, W)</code> zeichnet dieses Bild. <code>grab()</code> ist alles, was auf dem Bildschirm war, als das Programm startete.</li>
+  <li>Ein Programm sieht nur seine eigene Farbe. <code>image(grab(), 0, 0)</code> holt den Bildschirm hinein, und <code>ctx.getImageData(0, 0, W, H)</code> gibt ihn dir als Zahlen zum Verdrehen und Verbiegen. Das Beispiel <b>Wirbel</b> macht genau das.</li>
+  <li>Ein Bild von einer Webseite: Kopier es dort und füg es hier ein. Ein Programm kann keins selbst holen.</li>
+</ul>
+
+<h3>Das Handy</h3>
+<ul>
+  <li><code>image(cam(), 0, 0, W, H)</code> füllt den Bildschirm mit dem, was die Kamera sieht. <code>camPixels()</code> gibt es dir als Zahlen.</li>
+  <li><code>motionCenter()</code> ist die Stelle, an der sich vor der Kamera etwas bewegt. Wink, und es folgt dir.</li>
+  <li><code>tilt.x</code> und <code>tilt.y</code> sagen, wie das Handy geneigt ist, von -1 bis 1. <code>gravity</code> zeigt dahin, wohin Dinge fallen.</li>
+  <li><code>shaken()</code> ist bei jedem Schütteln einmal true.</li>
+  <li><code>mic()</code> sagt, wie laut es um dich herum ist, und <code>beat()</code> ist bei jedem Klatschen einmal true. Der Browser fragt dich vorher. Sagst du Nein, läuft das Programm trotzdem und hört nichts.</li>
+  <li>Was die Sensoren sehen und hören, bleibt auf deinem Gerät. Sie gehen aus, sobald das Programm stoppt, und ein Programm kann nichts ins Internet schicken.</li>
+  <li>Einen Computer kann man nicht kippen, deshalb hat er eine Handy-Attrappe mit Schiebereglern und einem Schüttel-Knopf. Oder halte <kbd>Shift</kbd> gedrückt und beweg die Maus.</li>
+</ul>
+
+<h3>Auf dem Handy</h3>
+<ul>
+  <li><b>Send</b> unter dem Code zeigt dein Programm als QR-Code: Richte die Kamera des Handys darauf. Das ganze Programm steckt darin und geht über keinen Server.</li>
+  <li>Nichts läuft, bis du <b>Run</b> drückst.</li>
+  <li>Das Bild ist hinter dem Code, oder mit Screen overwrite darüber. Die Leisten oben und unten bleiben immer. Der Knopf links neben der Hilfe oben öffnet die Optionen: Vollbild, die Kamera und das Mikrofon.</li>
+  <li>Das <b>gljch</b>-Logo stoppt das Programm und holt den Code zurück. Tippen mit <b>drei Fingern</b> macht dasselbe, überall.</li>
+  <li>Tippen mit <b>zwei Fingern</b> zeigt den Code, während das Programm läuft, und versteckt ihn wieder. Das macht auch <b>&lt;&gt;</b>.</li>
+  <li><code>orientationLock()</code> verhindert, dass sich der Bildschirm dreht, wenn du das Handy kippst. Android macht das nur im Vollbild. Nimm auf dem iPhone die Sperre des Handys selbst.</li>
+  <li>Auf dem iPhone behält der Browser seine Leisten. Für den ganzen Bildschirm tippe auf <b>Teilen</b> und dann auf <b>Zum Home-Bildschirm</b>.</li>
+</ul>
+
+<h3>Unter der Haube (für Neugierige)</h3>
+<p>Dein Code läuft in einem <b>Web Worker</b>, einem eigenen Thread, deshalb kann eine Endlosschleife die Seite nicht einfrieren. Der Worker zeichnet auf seiner eigenen, versteckten Leinwand und schickt etwa 60-mal pro Sekunde ein Bild an den Bildschirm. Töne gehen zurück an die Seite, die sie abspielt, und Esc beendet den Worker einfach.</p>
+<p>Einem Programm, das in einer Schleife festhängt, kann man nichts sagen. Deshalb schreibt die Seite, was Maus und Tasten tun, in <b>gemeinsamen Speicher</b>: Die Seite schreibt, und dein Programm schaut nach, wann es will.</p>
+
+<h3>Frei und deins</h3>
+<p>Was du hier machst – Programme, Links, Bilder, Clips –, gehört dir. Die eingebauten Beispiele sind gemeinfrei (CC0): Kopier sie, mach sie kaputt, schreib deinen Namen drauf.</p>
+<p>gljch selbst hat keine Konten, keine Werbung und keine Punkte. Es ist freie Software unter der GNU Affero General Public License v3.0 oder neuer, und sein Quellcode liegt auf <a href="https://github.com/kateliev/gljch" target="_blank" rel="noopener">github.com/kateliev/gljch</a>.</p>

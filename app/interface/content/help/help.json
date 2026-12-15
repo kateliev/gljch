@@ -1,0 +1,23 @@
+{
+  "tabs": { "guide": "guide", "reference": "reference", "examples": "examples" },
+  "language": "Language",
+  "grip": { "title": "Drag to resize, double-click for the usual width", "label": "Help width" },
+  "close": { "title": "Close help (F1)", "label": "Close help" },
+  "nothing": "Nothing matches. Fewer letters, or another word?",
+  "reference": {
+    "title": "Reference",
+    "intro": "<p>Every command is a plain JS function. Arguments in [brackets] are optional.</p>\n<p>No magic: press <b>peek</b> to see how a command is made. Somebody wrote it, and you can write your own. In there, <code>state</code> remembers your colour, size and canvas, and <code>autoPresent()</code> puts the picture on the screen.</p>",
+    "search": "search commands",
+    "peek": "peek",
+    "peekInside": "Peek inside {name}"
+  },
+  "examples": {
+    "title": "Examples",
+    "intro": "<p>Load one, run it, then change a number and run it again. That's the whole method.</p>",
+    "search": "search examples and their code",
+    "load": "load",
+    "copy": "copy",
+    "copied": "copied",
+    "selectIt": "select it"
+  }
+}

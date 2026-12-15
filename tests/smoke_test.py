@@ -187,6 +187,68 @@ async def peek_shows_how_a_command_is_made(g):
     assert not await source.is_visible()
 
 
+# --- languages --------------------------------------------------------------
+
+CONTENT = ROOT / "app/interface/content"
+LANGUAGES = [path for path in (CONTENT / "languages").iterdir() if path.is_dir()]
+CODE_IN_HTML = re.compile(r"<code>(.*?)</code>", re.S)
+CODE_IN_WORDS = re.compile(r'"[^"]*"|[\w.]+\([^()]*(?:\([^()]*\)[^()]*)*\)|\{ [^}]* \}|--\w+')  # "quoted", calls(), { objects }, --properties
+
+
+def code_in(text):
+    return sorted(CODE_IN_WORDS.findall(text))
+
+
+@test
+async def a_translation_never_changes_the_code(g):
+    """Code is always English, in the help of every language too: only the words around it change."""
+    english = (CONTENT / "help/guide.html").read_text("utf-8")
+    records = json.loads((ROOT / "app/api/reference.json").read_text("utf-8"))
+    summaries = {record["name"]: record["summary"] for record in records}
+    groups = {record["group"] for record in records}
+    notes = {example["file"]: example["note"] for example in EXAMPLES}
+    listed = re.findall(r"code: '(\w+)'", (CONTENT / "languages/index.js").read_text("utf-8"))
+    equal(sorted(listed), sorted(["en", *(path.name for path in LANGUAGES)]))
+    for folder in LANGUAGES:
+        guide = (folder / "guide.html").read_text("utf-8")
+        equal((folder.name, sorted(CODE_IN_HTML.findall(guide))), (folder.name, sorted(CODE_IN_HTML.findall(english))))
+        reference = json.loads((folder / "reference.json").read_text("utf-8"))
+        equal(set(reference["groups"]), groups)
+        equal(set(reference["commands"]), set(summaries))
+        for name, summary in reference["commands"].items():
+            equal((folder.name, name, code_in(summary)), (folder.name, name, code_in(summaries[name])))
+        examples = json.loads((folder / "examples.json").read_text("utf-8"))
+        equal(set(examples), set(notes))
+        for file, example in examples.items():
+            equal((folder.name, file, code_in(example["note"])), (folder.name, file, code_in(notes[file])))
+
+
+@test
+async def the_help_and_the_tooltips_change_language(g):
+    await g.page.keyboard.press("F1")
+    code = await g.page.text_content("#page-examples .listing")
+    await g.page.click(".help__language")
+    await g.page.click('[data-language="bg"]')
+    await g.until("document.querySelector('#tab-guide').textContent === 'наръчник'")
+    equal(await g.page.get_attribute("#run", "title"), "Пусни (Ctrl+Enter)")
+    equal(await g.page.get_attribute("#run", "aria-label"), "Run")  # what is on the buttons stays English
+    equal(await g.page.text_content("#run .button__label"), "run")
+    equal(await g.page.text_content("#page-examples .listing"), code)
+    await g.page.click("#tab-reference")
+    assert await g.page.get_by_role("button", name="Надникни в circle").is_visible()
+    await g.page.click(".tabs__new")  # a tooltip that comes later is translated too
+    await g.until("document.querySelector('.tab.is-open .tab__name').title === 'Щракни, за да смениш името'")
+    await g.page.reload()  # and it is remembered
+    await g.page.wait_for_selector("[data-load]", state="attached")
+    await g.until("document.querySelector('#tab-guide').textContent === 'наръчник'")
+    await g.page.keyboard.press("F1")
+    await g.page.click(".help__language")
+    await g.page.click('[data-language="en"]')
+    await g.until("document.querySelector('#tab-guide').textContent === 'guide'")
+    equal(await g.page.get_attribute("#run", "title"), "Run (Ctrl+Enter)")
+    equal(await g.page.get_attribute(".tab.is-open .tab__name", "title"), "Click to rename")
+
+
 # --- layers -----------------------------------------------------------------
 
 IMPORT = re.compile(r"""^\s*(?:import|export)\s*(?:[\w\s$*{},]+\bfrom\s*)?['"]([^'"]+)|\bimport\(\s*['"]([^'"]+)""", re.M)
@@ -2356,7 +2418,7 @@ async def nothing_overlaps_on_a_small_screen(g):
 @test
 async def what_is_for_the_code_is_at_the_code(g):
     equal(await g.page.evaluate("['.bar', '.top'].map((place) => [...document.querySelectorAll(`${place} .button:not(.sense)`)].map((button) => button.id))"),
-          [["load", "save", "link", "send", "tape", "stop", "run"], ["show-code", "capture", "overwrite", "open-simulator", "fullscreen", "open-help", "open-options"]])
+          [["load", "save", "link", "send", "tape", "stop", "run"], ["show-code", "capture", "picture", "overwrite", "open-simulator", "fullscreen", "open-options", "open-help"]])
 
 
 @test

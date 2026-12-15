@@ -5,7 +5,7 @@
    the corners, with square ends: a drop shadow. Only those edges are drawn, so the block itself
    may be see-through. Needs a position other than static. A block with a border
    of its own says how thick it is in --frame, or the shadow covers it. */
-:is(.top, .bar, .options, .simulator, .send__window, .window) { --frame: var(--line); }
+:is(.top, .bar, .options, .help__languages, .simulator, .send__window, .window) { --frame: var(--line); }
 .shadow { box-shadow: 0 0 0 var(--shadow-gap) var(--paper); }
 .shadow::after {
   --s: var(--shadow);

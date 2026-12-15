@@ -28,7 +28,9 @@ import { createSimulator } from './interface/simulator/index.js';
 import { createTabs } from './interface/tabs/index.js';
 import { countVisit } from './interface/visits/index.js';
 import { onNewer } from './interface/offline/index.js';
-import { loadContent } from './interface/content/index.js';
+import { loadContent, translate } from './interface/content/index.js';
+import { languages } from './interface/content/languages/index.js';
+import { chooseLanguage, rememberLanguage, translateTips } from './interface/language/index.js';
 import { offer as offerTexts } from './interface/content/offer.js';
 import { phone as phoneTexts } from './interface/content/phone.js';
 import { send as sendTexts } from './interface/content/send.js';
@@ -412,13 +414,27 @@ onNewer(() => {
 
 let help = null;
 const content = await loadContent();
+const codes = languages.map(({ code }) => code);
+let language = chooseLanguage(codes);
+const translated = await translate(content, language); // what a language lacks is English, so it never fails
+translateTips(translated.tips);
 
-help = createHelp($('#help'), { ...content, api }, {
+help = createHelp($('#help'), translated, { api, languages }, {
   onLoad(example) {
     isTouched = true;
     tabs.openSample(example);
     setRunningStatus(`loaded, ${RUN_HINT}`);
     if (innerWidth < NARROW) help.toggle(false);
+  },
+  // Only the help and the tooltips change. A slow answer for a language that was
+  // left again since is not shown.
+  async onLanguage(code) {
+    language = code;
+    rememberLanguage(code);
+    const next = await translate(content, code);
+    if (code !== language) return;
+    translateTips(next.tips);
+    help.show(next);
   },
 });
 

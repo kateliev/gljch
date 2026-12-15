@@ -41,6 +41,26 @@
 .help__tabs { z-index: 1; align-self: flex-start; margin-bottom: calc(-1 * var(--line)); }
 .help__tabs::before { content: none; }
 
+/* The globe opens the languages: a list under it, framed like the options on a phone. */
+.help__tabs:has(.help__languages:not([hidden])) { z-index: 3; } /* over the grip */
+.help__language[aria-expanded="true"] { background: var(--fill); color: var(--paper); }
+.help__languages {
+  position: absolute;
+  top: calc(100% - var(--line)); /* on the line the tabs stand on, where the page starts */
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 180px;
+  border: var(--border);
+  background: var(--paper);
+}
+.help__languages[hidden] { display: none; }
+.help__languages .button { justify-content: flex-start; height: var(--masthead-h); min-width: 0; min-height: 0; padding: 0 14px; border-width: 0; border-bottom: var(--border); }
+.help__languages .button:last-child { margin-bottom: calc(-1 * var(--line)); } /* its line is on the frame */
+.help__languages .button:active { translate: none; }
+.help__languages .button:focus-visible { outline-offset: -8px; }
+.help__languages .button[aria-pressed="true"] { background: var(--fill); color: var(--paper); }
+
 .help__page {
   position: relative;
   flex: 1;

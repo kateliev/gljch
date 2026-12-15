@@ -1,0 +1,33 @@
+{
+  "tabs": {
+    "guide": "Anleitung",
+    "reference": "Befehle",
+    "examples": "Beispiele"
+  },
+  "language": "Sprache",
+  "grip": {
+    "title": "Ziehen, um die Breite zu ändern, Doppelklick für die übliche Breite",
+    "label": "Breite der Hilfe"
+  },
+  "close": {
+    "title": "Hilfe schließen (F1)",
+    "label": "Hilfe schließen"
+  },
+  "nothing": "Nichts passt. Weniger Buchstaben oder ein anderes Wort?",
+  "reference": {
+    "title": "Befehle",
+    "intro": "<p>Jeder Befehl ist eine ganz normale JS-Funktion. Argumente in [Klammern] sind freiwillig.</p>\n<p>Keine Magie: Drück <b>spicken</b>, um zu sehen, wie ein Befehl gemacht ist. Jemand hat ihn geschrieben, und du kannst deine eigenen schreiben. Darin merkt sich <code>state</code> deine Farbe, Größe und Leinwand, und <code>autoPresent()</code> bringt das Bild auf den Bildschirm.</p>",
+    "search": "Befehle suchen",
+    "peek": "spicken",
+    "peekInside": "In {name} spicken"
+  },
+  "examples": {
+    "title": "Beispiele",
+    "intro": "<p>Lade eins, starte es, ändere dann eine Zahl und starte es noch mal. Das ist die ganze Methode.</p>",
+    "search": "Beispiele und ihren Code durchsuchen",
+    "load": "laden",
+    "copy": "kopieren",
+    "copied": "kopiert",
+    "selectIt": "markier es"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "name.js": {
+    "title": "Dein Name, überall",
+    "note": "Das erste Programm, das alle schreiben. Schreib deinen Namen zwischen die Anführungszeichen und probier dann size(12) oder size(200)."
+  },
+  "tags.js": {
+    "title": "Tags",
+    "note": "Dein Name an die Wand geworfen, in zufälligen Größen und Winkeln. ctx ist die echte Leinwand des Browsers: save, translate, rotate, restore."
+  },
+  "orbit.js": {
+    "title": "Umlaufbahn",
+    "note": "Zwölf Lichter kreisen mit Spuren. blend(\"add\") lässt Überlappungen leuchten, fade() hinterlässt die Spuren."
+  },
+  "maze.js": {
+    "title": "10-PRINT-Labyrinth",
+    "note": "Ein berühmtes einzeiliges Programm von 1982, im Vollbild: Jede Zelle bekommt eine zufällige Diagonale."
+  },
+  "spray.js": {
+    "title": "Spraydose",
+    "note": "Deine eigene Funktion: spray() wirft 40 Punkte um eine Stelle. Ändere den Radius, die Farbe, den Weg."
+  },
+  "draw.js": {
+    "title": "Mit der Maus malen",
+    "note": "Halt die Taste gedrückt oder nimm einen Finger. mouse.x, mouse.y und mouse.down sind immer aktuell."
+  },
+  "arrows.js": {
+    "title": "Steuer einen Punkt",
+    "note": "Lenk mit den Pfeiltasten. held() fragt, ob eine Taste gedrückt ist, key() liefert jeden Druck einmal."
+  },
+  "mosaic.js": {
+    "title": "Spiegelmosaik",
+    "note": "Die Kamera in großen Quadraten. camPixels() ist eine lange Reihe von Zahlen, vier für jedes Pixel."
+  },
+  "motion-spray.js": {
+    "title": "Bewegungsspray",
+    "note": "Mal mit dem ganzen Körper. motionAt() sagt, wie viel sich an einer Stelle bewegt, motionCenter(), wo die Mitte davon ist."
+  },
+  "slit-scan.js": {
+    "title": "Slit-Scan",
+    "note": "Immer nur eine Spalte der Kamera, nebeneinander, sodass das Bild viele Momente auf einmal zeigt."
+  },
+  "swirl.js": {
+    "title": "Strudel",
+    "note": "Verdreh dein Gesicht um deinen Finger. Jedes Pixel fragt: Wo komme ich her?"
+  },
+  "twirl.js": {
+    "title": "Wirbel",
+    "note": "Zieh ein Bild auf den Bildschirm und starte dann das Programm. grab() ist, was auf dem Bildschirm war, ctx.getImageData() macht daraus Zahlen zum Verschieben."
+  },
+  "wall.js": {
+    "title": "Sprüh an die echte Wand",
+    "note": "Fürs Handy. Die Kamera ist die Wand, dein Finger die Dose, und record(10) macht einen Clip zum Herzeigen."
+  },
+  "clap.js": {
+    "title": "Klatsch-Funken",
+    "note": "Das Programm hört zu. beat() ist bei jedem Klatschen oder Trommelschlag einmal true, und mic() sagt, wie laut es ist."
+  },
+  "pass.js": {
+    "title": "Weitergeben",
+    "note": "Tippe, und ein leuchtender Funke fliegt als Zwitscherton vom Bildschirm. Ein anderes Handy, auf dem das läuft, fängt ihn durch die Luft."
+  },
+  "talk.js": {
+    "title": "Sprich durch die Luft",
+    "note": "Tippe oder drück Enter, um mit input() eine kurze Nachricht zu zwitschern. Andere Geräte, auf denen das läuft, hören sie und schreiben sie auf den Bildschirm."
+  },
+  "pour.js": {
+    "title": "Rieseln",
+    "note": "Sand, der bergab rinnt, wenn du das Handy kippst. gravity zeigt nach unten, egal wie du es hältst."
+  },
+  "shake.js": {
+    "title": "Schütteln zum Löschen",
+    "note": "shaken() ist bei jedem Schütteln einmal true. Am Computer nimm den Schüttel-Knopf der Handy-Attrappe."
+  },
+  "starburst.js": {
+    "title": "Sternenexplosion mit Ton",
+    "note": "Eine for-Schleife zeichnet 120 Linien aus der Mitte, und jede piept ein bisschen höher."
+  },
+  "beat.js": {
+    "title": "Four on the Floor",
+    "note": "Ein Beat mit einem Hintergrund, der sich bei jedem Schritt ändert. Arrays und % (der Rest) zählen mit."
+  },
+  "plasma.js": {
+    "title": "Plasma",
+    "note": "Drei Sinuswellen, zusammengezählt und in Farbe verwandelt. Daraus waren die Demos der 1990er gemacht."
+  },
+  "raw-canvas.js": {
+    "title": "Keine DSL: die rohe Leinwand",
+    "note": "ctx ist die eigene Canvas-2D-API des Browsers. Alles von MDN funktioniert hier, und so wächst das zu echtem Web-Code heran."
+  },
+  "vandal.js": {
+    "title": "Verwüste den Editor",
+    "note": "Das Programm sprüht seinen eigenen Quelltext über sich und schüttelt den Code. Mit Screen overwrite aus geht das Spray unter den Code."
+  },
+  "broken-screen.js": {
+    "title": "Kaputter Bildschirm",
+    "note": "Die Linien und Schatten der Oberfläche gehören auch dir: Färb sie um, lass sie wackeln, zerreiß sie, dreh die Schraffur. Der Text bleibt lesbar."
+  },
+  "format-c.js": {
+    "title": "FORMAT C:",
+    "note": "Eine falsche Katastrophe. Nichts Echtes passiert, und Esc holt alles zurück."
+  }
+}
