@@ -55,7 +55,8 @@
 
 <h3>Bilder</h3>
 <ul>
-  <li>Zieh ein JPG-, PNG- oder WEBP-Bild auf den Bildschirm, öffne eins mit dem <b>Bild</b>-Knopf oben oder füg eins mit <kbd>Strg</kbd> <kbd>V</kbd> ein. Es landet auf dem Bildschirm, bei der übrigen Schmiererei.</li>
+  <li>Zieh ein JPG-, PNG- oder WEBP-Bild auf den Bildschirm, öffne eins mit dem <b>Bild</b>-Knopf oben oder füg eins mit <kbd>Strg</kbd> <kbd>V</kbd> ein. Es landet in seiner echten Größe: da, wo du es fallen lässt, oder in der Mitte.</li>
+  <li>Der Bildschirm ist ein Fenster auf eine Wand, die doppelt so groß ist. Drück oben die <b>Hand</b> und zieh, um dich auf ihr zu bewegen und Bilder nebeneinander zu legen. <b>Zurück zur Mitte</b> ist unten in der Leiste, und <kbd>Esc</kbd> legt die Hand weg. Ein Programm malt immer da, wo der Bildschirm ist, und solange es läuft, bewegt er sich nicht.</li>
   <li><code>image(pic(), 0, 0, W)</code> zeichnet dieses Bild. <code>grab()</code> ist alles, was auf dem Bildschirm war, als das Programm startete.</li>
   <li>Ein Programm sieht nur, was es selbst gemalt hat. <code>image(grab(), 0, 0)</code> holt den Bildschirm hinein, und <code>ctx.getImageData(0, 0, W, H)</code> gibt ihn dir als Zahlen zum Verdrehen und Verbiegen. Das Beispiel <b>Wirbel</b> macht genau das.</li>
   <li>Ein Bild von einer Webseite: Kopier es dort und füg es hier ein. Ein Programm kann keins selbst holen.</li>

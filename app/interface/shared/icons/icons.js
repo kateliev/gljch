@@ -28,6 +28,7 @@ const ICONS = {
   send: 'qr_code',
   tape: 'voicemail',
   picture: 'image',
+  hand: 'pan_tool',
   shake: 'vibration',
   camera: 'videocam',
   'camera-off': 'videocam_off',

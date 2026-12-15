@@ -67,7 +67,8 @@ async function decodeAudioBytes(bytes) {
   }
 }
 
-// onPicture(name, bitmap): an ImageBitmap, which is the receiver's to close
+// onPicture(name, bitmap, at): an ImageBitmap, which is the receiver's to close,
+// and where it was dropped on the screen: { x, y }, or nothing
 export function createFiles({ onLoad, onPicture, onSave, onProblem }) {
   async function save(program) {
     const { code } = program; // what is saved now, whatever is typed meanwhile
@@ -102,10 +103,10 @@ export function createFiles({ onLoad, onPicture, onSave, onProblem }) {
   // picture button only pictures.
   const readAll = (list, only) => [...list].reduce((before, file) => before.then(() => read(file, only)), Promise.resolve());
 
-  async function read(file, { pictures = true, programs = true } = {}) {
+  async function read(file, { pictures = true, programs = true, at } = {}) {
     const isImage = looksLikePicture(file) || file.type.startsWith('image/') || OTHER_PICTURE_EXT.test(file.name);
     if (isImage && !pictures) return onProblem(`${file.name} is a picture: the picture button at the top is for it`);
-    if (looksLikePicture(file)) return readPicture(file);
+    if (looksLikePicture(file)) return readPicture(file, at);
     if (isImage) return onProblem(`${file.name}: only JPG, PNG and WEBP pictures`);
     if (!programs) return onProblem(`${file.name}: only JPG, PNG and WEBP pictures`);
     const looksLikeAudio = file.type.startsWith('audio/') || AUDIO_EXT.test(file.name);
@@ -113,7 +114,7 @@ export function createFiles({ onLoad, onPicture, onSave, onProblem }) {
     if (file.size > limit) return onProblem(`${file.name} is too big to be a program`);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      if (isPicture(bytes)) return pictures ? readPicture(file) : onProblem(`${file.name} is a picture: the picture button at the top is for it`);
+      if (isPicture(bytes)) return pictures ? readPicture(file, at) : onProblem(`${file.name} is a picture: the picture button at the top is for it`);
       if (looksLikeAudio || isRiffWav(bytes)) {
         const { pcm, sampleRate } = await decodeAudioBytes(bytes);
         const program = await decodeProgramFromPcm(pcm, sampleRate);
@@ -126,12 +127,12 @@ export function createFiles({ onLoad, onPicture, onSave, onProblem }) {
     }
   }
 
-  async function readPicture(file) {
+  async function readPicture(file, at) {
     if (file.size > MAX_PICTURE_BYTES) return onProblem(`${file.name} is too big a picture`);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (!isPicture(bytes)) return onProblem(`${file.name}: only JPG, PNG and WEBP pictures`);
-      onPicture(file.name, await decodePicture(bytes));
+      onPicture(file.name, await decodePicture(bytes), at);
     } catch {
       onProblem(`could not open ${file.name} as a picture`);
     }
@@ -151,7 +152,7 @@ export function createFiles({ onLoad, onPicture, onSave, onProblem }) {
       if (!isFiles(event) && !isLink(event)) return;
       event.preventDefault();
       const { files } = event.dataTransfer;
-      if (files.length) readAll(files);
+      if (files.length) readAll(files, { at: { x: event.clientX, y: event.clientY } });
       else onProblem('a picture from a web page: copy it there, and paste it here');
     });
     // A picture copied in another program or a browser. Text goes into the code, as always.

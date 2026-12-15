@@ -1,0 +1,14 @@
+/* While the hand is on, the screen can be dragged, also through the code, which
+   stays as it was but cannot be pressed meanwhile. The bars can. */
+
+body.is-moving-wall {
+  cursor: grab;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+body.is-moving-wall.is-grabbing { cursor: grabbing; }
+body.is-moving-wall .stage { pointer-events: none; }
+body.is-moving-wall .bar { pointer-events: auto; cursor: auto; }

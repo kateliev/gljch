@@ -16,6 +16,7 @@ import { createSensors } from './engine/sensors/index.js';
 import { createSound } from './engine/sound/index.js';
 import { needsOf } from './engine/sensors/needs.js';
 import { createOverwrite } from './interface/overwrite/index.js';
+import { createHand } from './interface/hand/index.js';
 import { makeLink, makeShortLink, takeLink } from './interface/link/index.js';
 import { createAsk } from './interface/ask/index.js';
 import { createOffer } from './interface/offer/index.js';
@@ -86,6 +87,8 @@ const tabs = createTabs($('#tabs'), {
   onProblem: (message) => setStatus(message, 'error'),
 });
 
+const hand = createHand({ onMove: screen.move });
+
 const overwrite = createOverwrite({ editor: $('#editor'), crash: $('#crash'), onCrashTap: () => stop(), onSettle: screen.settle });
 
 const runner = createRunner({
@@ -146,6 +149,7 @@ function run({ keepFocus = false } = {}) {
   if (phone && !crossOriginIsolated) return setStatus(phoneTexts.cannotRun, 'error');
   isTouched = true;
   isBooting = false;
+  setHand(false);
   sound.wake();
   sound.hold(true);
   ask.close();
@@ -177,15 +181,41 @@ function picturesFor(needs) {
 }
 
 // It joins the mess, and a program that uses it starts again with it.
-function takePicture(name, bitmap) {
+function takePicture(name, bitmap, at) {
   isTouched = true;
+  stopBoot();
   picture?.close();
   picture = bitmap;
   if (!running) screen.settle(); // what the last program painted stays above until then, and would hide it
-  screen.paste(bitmap);
+  screen.paste(bitmap, at);
   const needs = running ? needsOf(running.code) : {};
   if (running && running === live && live === tabs.current && (needs.picture || needs.mess)) rerun();
   else setRunningStatus(`${name} is on the screen: pic() has it, grab() all of the screen`);
+}
+
+// The start picture runs by itself. Anything the user does with the screen ends it.
+function stopBoot() {
+  if (isBooting) runner.stop();
+}
+
+// --- the wall
+
+const WALL_HINT = 'drag the screen';
+
+// Only between runs: the paint of a program stays where the screen is.
+function toggleHand() {
+  if (hand.isOn) return setHand(false);
+  if (running) return setStatus('stop the program first, then move the wall');
+  stopBoot();
+  setHand(true);
+}
+
+function setHand(on) {
+  if (on === hand.isOn) return;
+  hand.set(on);
+  controls.setHand(on);
+  if (!on) return setStatus('ready');
+  setStatus(WALL_HINT, '', { label: 'back to the middle', onClick: screen.home });
 }
 
 // --- camera, microphone and motion
@@ -237,6 +267,7 @@ async function rerun() {
 // Esc: always ends the program, all its effects, and shows the code.
 function stop() {
   live = null;
+  setHand(false);
   send.close();
   tape.close();
   ask.close();
@@ -397,6 +428,7 @@ const controls = createControls({
   sendToPhone,
   openTape,
   openPicture: files.loadPicture,
+  toggleHand,
 });
 
 drawIcons();

@@ -55,7 +55,8 @@
 
 <h3>Pictures</h3>
 <ul>
-  <li>Drop a JPG, PNG or WEBP picture on the screen, open one with the <b>picture</b> button at the top, or paste one with <kbd>Ctrl</kbd> <kbd>V</kbd>. It lands on the screen, with the rest of the mess.</li>
+  <li>Drop a JPG, PNG or WEBP picture on the screen, open one with the <b>picture</b> button at the top, or paste one with <kbd>Ctrl</kbd> <kbd>V</kbd>. It lands as big as it is: where you dropped it, or in the middle.</li>
+  <li>The screen is a window onto a wall twice as big. Press the <b>hand</b> at the top and drag to move around it, to put pictures side by side. <b>Back to the middle</b> is in the bar below, and <kbd>Esc</kbd> puts the hand away. A program always paints where the screen is, and can't be moved while it runs.</li>
   <li><code>image(pic(), 0, 0, W)</code> draws that picture. <code>grab()</code> is everything that was on the screen when the program started.</li>
   <li>A program sees only its own paint. <code>image(grab(), 0, 0)</code> puts the screen in it, and <code>ctx.getImageData(0, 0, W, H)</code> gives it to you as numbers to twist and bend. The <b>Twirl</b> example does.</li>
   <li>A picture on a web page: copy it there, and paste it here. A program can't fetch one itself.</li>

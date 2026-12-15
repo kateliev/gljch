@@ -21,6 +21,7 @@ export function createControls(actions) {
   $('#send').onclick = actions.sendToPhone;
   $('#tape').onclick = actions.openTape;
   $('#picture').onclick = actions.openPicture;
+  $('#hand').onclick = actions.toggleHand;
   $('#fullscreen').onclick = toggleFullscreen;
 
   // On a small screen some buttons are behind this one: options.css. A press
@@ -115,9 +116,15 @@ export function createControls(actions) {
   }
 
   // The logo shows that it can stop something.
+  function setHand(on) {
+    const hand = $('#hand');
+    hand.classList.toggle('is-on', on);
+    hand.setAttribute('aria-pressed', on);
+  }
+
   function setRunning(isRunning) {
     $('#logo').classList.toggle('is-running', isRunning);
   }
 
-  return { setStatus, setRunning, setOverwrite, toggleFullscreen };
+  return { setStatus, setRunning, setOverwrite, setHand, toggleFullscreen };
 }

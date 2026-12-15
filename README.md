@@ -44,9 +44,14 @@ but it was the first bug that did exactly what the product promises, so we shipp
 
 The buttons at the code window are for the program in it: load, save, copy a link,
 send it to a phone, stop, run. The masthead at the top is for everything: show the
-code, capture the screen, put a picture on it, a pretend phone to tilt and shake, full screen, the camera
+code, capture the screen, put a picture on it, move around the wall, a pretend phone to tilt and shake, full screen, the camera
 and the microphone on or off, help. The logo is the stop button, on every device, and
 no program can cover it.
+
+The screen is a window onto a wall twice as big as the screen, both ways. The
+hand at the top moves it around, between runs. Pictures land on the wall, and
+programs paint on the part that is showing: `W`, `H` and `(0, 0)` are always the
+screen's. A capture is what is on the screen.
 
 ## On a phone
 
@@ -143,7 +148,7 @@ app/                    the website: everything in here is published, nothing el
   api/                  2. the commands a program can use, and their reference
   interface/            3. everything around it
     editor/  tabs/  files/  link/  capture/  controls/  help/  overwrite/  offline/
-    phone/  send/  senses/  simulator/  offer/  visits/  language/
+    phone/  send/  senses/  simulator/  offer/  visits/  language/  hand/
     content/            what the user reads: examples and help, and languages/ for them
     shared/             fonts, icons, images, styles and scripts for all of these
 archive/                the prototypes

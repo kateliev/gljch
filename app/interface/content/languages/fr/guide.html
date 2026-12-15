@@ -55,7 +55,8 @@
 
 <h3>Images</h3>
 <ul>
-  <li>Glisse une image JPG, PNG ou WEBP sur l'écran, ouvre-en une avec le bouton <b>image</b> en haut, ou colle-en une avec <kbd>Ctrl</kbd> <kbd>V</kbd>. Elle atterrit sur l'écran, avec le reste du gribouillis.</li>
+  <li>Glisse une image JPG, PNG ou WEBP sur l'écran, ouvre-en une avec le bouton <b>image</b> en haut, ou colle-en une avec <kbd>Ctrl</kbd> <kbd>V</kbd>. Elle atterrit à sa vraie taille : là où tu la lâches, ou au milieu.</li>
+  <li>L'écran est une fenêtre sur un mur deux fois plus grand. Appuie sur la <b>main</b> en haut et fais glisser pour t'y promener et mettre des images côte à côte. <b>Retour au milieu</b> est dans la barre en bas, et <kbd>Esc</kbd> range la main. Un programme peint toujours là où est l'écran, et tant qu'il tourne, l'écran ne bouge pas.</li>
   <li><code>image(pic(), 0, 0, W)</code> dessine cette image. <code>grab()</code>, c'est tout ce qui était sur l'écran quand le programme a démarré.</li>
   <li>Un programme ne voit que sa propre peinture. <code>image(grab(), 0, 0)</code> y met l'écran, et <code>ctx.getImageData(0, 0, W, H)</code> te le donne en nombres à tordre et à plier. L'exemple <b>Tourbillon</b> le fait.</li>
   <li>Une image sur une page web : copie-la là-bas, et colle-la ici. Un programme ne peut pas en télécharger une tout seul.</li>
