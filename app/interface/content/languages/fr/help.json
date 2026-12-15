@@ -1,0 +1,33 @@
+{
+  "tabs": {
+    "guide": "guide",
+    "reference": "commandes",
+    "examples": "exemples"
+  },
+  "language": "Langue",
+  "grip": {
+    "title": "Fais glisser pour changer la largeur, double-clic pour la largeur habituelle",
+    "label": "Largeur de l'aide"
+  },
+  "close": {
+    "title": "Fermer l'aide (F1)",
+    "label": "Fermer l'aide"
+  },
+  "nothing": "Rien ne correspond. Moins de lettres, ou un autre mot ?",
+  "reference": {
+    "title": "Commandes",
+    "intro": "<p>Chaque commande est une fonction JS ordinaire. Les arguments entre [crochets] sont facultatifs.</p>\n<p>Pas de magie : appuie sur <b>jeter un œil</b> pour voir comment une commande est faite. Quelqu'un l'a écrite, et tu peux écrire la tienne. Là-dedans, <code>state</code> se souvient de ta couleur, de ta taille et de ta toile, et <code>autoPresent()</code> met l'image à l'écran.</p>",
+    "search": "chercher des commandes",
+    "peek": "jeter un œil",
+    "peekInside": "Jeter un œil dans {name}"
+  },
+  "examples": {
+    "title": "Exemples",
+    "intro": "<p>Charges-en un, lance-le, puis change un nombre et relance-le. C'est toute la méthode.</p>",
+    "search": "chercher dans les exemples et leur code",
+    "load": "charger",
+    "copy": "copier",
+    "copied": "copié",
+    "selectIt": "sélectionne-le"
+  }
+}

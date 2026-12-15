@@ -16,4 +16,6 @@ export const languages = [
   { code: 'en', name: 'English' },
   { code: 'bg', name: 'Български' },
   { code: 'de', name: 'Deutsch' },
+  { code: 'fr', name: 'Français' },
+  { code: 'ru', name: 'Русский' },
 ];

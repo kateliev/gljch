@@ -1,0 +1,102 @@
+{
+  "name.js": {
+    "title": "Ton nom, partout",
+    "note": "Le premier programme que tout le monde écrit. Mets ton nom entre les guillemets, puis essaie size(12) ou size(200)."
+  },
+  "tags.js": {
+    "title": "Tags",
+    "note": "Ton nom jeté sur le mur à des tailles et des angles au hasard. ctx est la vraie toile du navigateur : save, translate, rotate, restore."
+  },
+  "orbit.js": {
+    "title": "Orbite",
+    "note": "Douze lumières qui tournent en laissant des traînées. blend(\"add\") fait briller les croisements, et fade() laisse les traînées."
+  },
+  "maze.js": {
+    "title": "Labyrinthe 10 PRINT",
+    "note": "Un célèbre programme d'une ligne de 1982, en plein écran : chaque case reçoit une diagonale au hasard."
+  },
+  "spray.js": {
+    "title": "Bombe de peinture",
+    "note": "Ta propre fonction : spray() jette 40 points autour d'un endroit. Change le rayon, la couleur, le chemin."
+  },
+  "draw.js": {
+    "title": "Dessine avec la souris",
+    "note": "Garde le bouton appuyé, ou utilise un doigt. mouse.x, mouse.y et mouse.down sont toujours à jour."
+  },
+  "arrows.js": {
+    "title": "Conduis un point",
+    "note": "Dirige avec les flèches. held() demande si une touche est enfoncée, et key() donne chaque appui une fois."
+  },
+  "mosaic.js": {
+    "title": "Mosaïque miroir",
+    "note": "La caméra en gros carrés. camPixels() est une longue rangée de nombres, quatre pour chaque pixel."
+  },
+  "motion-spray.js": {
+    "title": "Peinture en mouvement",
+    "note": "Peins avec tout ton corps. motionAt() dit combien ça bouge à un endroit, et motionCenter() où en est le milieu."
+  },
+  "slit-scan.js": {
+    "title": "Slit-scan",
+    "note": "Une seule colonne de la caméra à la fois, côte à côte, alors l'image montre beaucoup d'instants en même temps."
+  },
+  "swirl.js": {
+    "title": "Remous",
+    "note": "Tords ton visage autour de ton doigt. Chaque pixel se demande : d'où est-ce que je viens ?"
+  },
+  "twirl.js": {
+    "title": "Tourbillon",
+    "note": "Glisse une image sur l'écran, puis lance le programme. grab() est ce qui était sur l'écran, et ctx.getImageData() le change en nombres à déplacer."
+  },
+  "wall.js": {
+    "title": "Tague le vrai mur",
+    "note": "Pour un téléphone. La caméra est le mur, ton doigt est la bombe, et record(10) fait un clip à montrer à tout le monde."
+  },
+  "clap.js": {
+    "title": "Des étincelles au clap",
+    "note": "Le programme écoute. beat() vaut true une fois pour chaque clap ou coup de batterie, et mic() dit à quel point c'est fort."
+  },
+  "pass.js": {
+    "title": "Fais passer",
+    "note": "Touche l'écran pour lancer une étincelle brillante qui s'envole en gazouillis sonore. Un autre téléphone avec ce programme l'attrape à travers l'air."
+  },
+  "talk.js": {
+    "title": "Parle à travers l'air",
+    "note": "Touche l'écran ou appuie sur Entrée pour gazouiller un petit message avec input(). Les autres appareils avec ce programme l'entendent et l'écrivent à l'écran."
+  },
+  "pour.js": {
+    "title": "Verse",
+    "note": "Du sable qui coule vers le bas quand tu penches le téléphone. gravity pointe vers le bas, quelle que soit la façon dont tu le tiens."
+  },
+  "shake.js": {
+    "title": "Secoue pour effacer",
+    "note": "shaken() vaut true une fois pour chaque secousse. Sur un ordinateur, utilise le bouton pour secouer du faux téléphone."
+  },
+  "starburst.js": {
+    "title": "Explosion d'étoiles sonore",
+    "note": "Une boucle for dessine 120 lignes depuis le centre. Chacune bipe un peu plus haut."
+  },
+  "beat.js": {
+    "title": "Boum boum boum boum",
+    "note": "Un rythme avec un fond qui change à chaque pas. Les tableaux et % (le reste) tiennent le compte."
+  },
+  "plasma.js": {
+    "title": "Plasma",
+    "note": "Trois ondes sinusoïdales additionnées et changées en couleur. C'est de ça qu'étaient faites les démos des années 1990."
+  },
+  "raw-canvas.js": {
+    "title": "Sans DSL : la toile brute",
+    "note": "ctx est la propre API Canvas 2D du navigateur. Tout ce qui est sur MDN marche ici, et c'est comme ça que ça devient du vrai code web."
+  },
+  "vandal.js": {
+    "title": "Vandalise l'éditeur",
+    "note": "Le programme bombe son propre code par-dessus lui-même et secoue le code. Avec Screen overwrite désactivé, la peinture passe sous le code."
+  },
+  "broken-screen.js": {
+    "title": "Écran cassé",
+    "note": "Les lignes et les ombres de l'interface sont à toi aussi : recolore-les, fais-les trembler, déchire-les, tourne les hachures. Le texte reste lisible."
+  },
+  "format-c.js": {
+    "title": "FORMAT C:",
+    "note": "Une fausse catastrophe. Rien de réel ne se passe, et Échap ramène tout."
+  }
+}

@@ -1,0 +1,92 @@
+<h2>gljch : prends le contrôle de l'écran</h2>
+<p>gljch est une machine de live coding dans ton navigateur. Ton code flotte juste au-dessus de ce qu'il dessine, comme avec Hydra ou pendant un set de VJ. Pas de petite fenêtre de résultat, pas de joli cadre : <b>tout l'écran est la toile</b>, et le gribouillis aussi.</p>
+<p>Tu écris du JavaScript tout simple, la langue de tous les sites web. Le programme va de haut en bas, une ligne après l'autre. Chaque commande ici (<code>print</code>, <code>circle</code>, <code>beep</code>) est une fonction JS ordinaire, et <code>ctx</code> est la vraie toile de dessin du navigateur. Pas de langage spécial à apprendre, puis à oublier.</p>
+
+<h3>Les règles de la machine</h3>
+<ul>
+  <li><b>Personne ne range derrière toi.</b> Ce que tu dessines reste, même quand le programme s'arrête. Le lancement suivant peint par-dessus le dernier. Tu veux un écran propre ? <code>cls()</code>.</li>
+  <li><b>Pour toujours, c'est normal.</b> <code>while (true) { ... }</code> fait tourner quelque chose sans fin, et rien ne se bloque.</li>
+  <li><b>Échap, c'est le frein.</b> Il arrête tout programme tout de suite et répare l'éditeur. Le logo <b>gljch</b> fait pareil, et rien ne peut jamais le cacher. Tu ne peux pas casser la machine, alors essaie tout.</li>
+  <li><b>Montre-le avec <code>frame()</code>.</b> Dans les boucles d'animation, appelle <code>frame()</code> une fois par tour pour que l'écran se mette à jour en douceur.</li>
+</ul>
+
+<h3>Touches</h3>
+<ul>
+  <li><kbd>Ctrl</kbd> <kbd>Entrée</kbd> lancer</li>
+  <li><kbd>Échap</kbd> frein : tout arrêter, rendre l'éditeur</li>
+  <li><kbd>Alt</kbd> <kbd>↑</kbd> ou <kbd>↓</kbd> change le nombre sous le curseur. Si le programme tournait, il repart avec le nouveau nombre. Avec <kbd>Maj</kbd>, les pas sont plus grands</li>
+  <li><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>↑</kbd> ou <kbd>↓</kbd> déplace la ligne du curseur, ou les lignes sélectionnées, vers le haut ou le bas</li>
+  <li><kbd>Tab</kbd> et <kbd>Maj</kbd> <kbd>Tab</kbd> décalent les lignes sélectionnées à droite ou à gauche</li>
+  <li><kbd>Ctrl</kbd> <kbd>S</kbd> enregistrer, <kbd>Ctrl</kbd> <kbd>O</kbd> charger</li>
+  <li><kbd>Alt</kbd> <kbd>C</kbd> capturer tout l'écran en image</li>
+  <li><kbd>Alt</kbd> <kbd>N</kbd> nouvel onglet, <kbd>Alt</kbd> <kbd>W</kbd> le fermer, <kbd>Alt</kbd> <kbd>1</kbd> à <kbd>9</kbd> aller à un onglet</li>
+  <li><kbd>F1</kbd> cette aide</li>
+  <li><kbd>F2</kbd> Screen overwrite activé / désactivé</li>
+  <li><kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>H</kbd> cacher ou montrer le code</li>
+</ul>
+
+<h3>Onglets</h3>
+<p>Chaque onglet est un programme à part. <b>Run</b> lance celui de devant, et il continue pendant que tu en regardes un autre. Lance-en un deuxième, et il peint par-dessus le premier : le gribouillis reste. Le navigateur se souvient de tes onglets. Un carré après le nom veut dire que le programme n'est pas enregistré dans un fichier.</p>
+
+<h3>Montre-le à quelqu'un</h3>
+<p>En haut, l'<b>appareil photo</b> enregistre une image de tout l'écran : le code, le gribouillis, même un faux plantage. Sous le code, <b>link</b> copie un lien qui contient tout ton programme. Qui l'ouvre reçoit le code dans un nouvel onglet, et doit appuyer sur Run.</p>
+
+<p>Un programme peut le faire aussi : <code>snap()</code> fait une image et <code>record(10)</code> un clip de dix secondes, avec le son mais sans le code. Rien n'est enregistré tant que tu n'appuies pas sur le bouton qui apparaît.</p>
+
+<h3>Screen overwrite</h3>
+<p>Au début, il est activé. <b>Activé :</b> ton programme peint par-dessus tout, comme sur l'unique écran d'un vieil ordinateur : le code, les boutons, la fenêtre elle-même. Là où il ne peint rien, rien ne change. <code>cls()</code> enterre tout. Seul le haut de l'écran reste, pour que tu puisses encore capturer le gribouillis. <b>Désactivé :</b> le programme peint derrière le code, et tu peux le lire tout le temps.</p>
+<p>Tout est enterré et tu veux voir le code ? Appuie sur <b>&lt;&gt;</b> en haut : le code remonte et le programme continue. Appuie encore, et il coule. <kbd>Échap</kbd> arrête le programme et ramène tout.</p>
+<h3>Démolis l'éditeur</h3>
+<p>Les commandes <code>editor.</code> secouent, penchent, inversent, déchirent, effacent ou « plantent » la fenêtre du code, avec Screen overwrite activé ou non. Les commandes <code>ui.</code> changent les lignes et les ombres de toute l'interface (couleur, épaisseur, flou, tremblement, parasites, hachures), mais jamais son texte. <code>ui.color()</code> recolore aussi les boutons pleins. Un programme ne peut jamais changer ton vrai code, alors Échap le ramène toujours.</p>
+
+<h3>L'écran</h3>
+<ul>
+  <li><code>W</code> et <code>H</code> : la largeur et la hauteur de l'écran en pixels. (0, 0) est le coin en haut à gauche.</li>
+  <li>Couleurs : n'importe quelle couleur CSS (<code>"hotpink"</code>, <code>"#0ff"</code>), ou un nombre de 0 à 360 pour une teinte de l'arc-en-ciel. <code>hue()</code> mélange les tiennes.</li>
+  <li><code>blend("add")</code> fait briller les couleurs qui se chevauchent, comme chez les VJ. <code>fade(0.1)</code> laisse des traînées.</li>
+</ul>
+
+<h3>Souris, touches et doigts</h3>
+<ul>
+  <li><code>mouse.x</code>, <code>mouse.y</code> et <code>mouse.down</code> : regarde-les simplement dans ta boucle.</li>
+  <li><code>held("ArrowUp")</code> vaut true tant que la touche est enfoncée. <code>key()</code> donne chaque appui une fois.</li>
+  <li>Pendant que tu tapes dans le code, les touches sont au code. Clique à côté pour les donner au programme.</li>
+</ul>
+
+<h3>Images</h3>
+<ul>
+  <li>Glisse une image JPG, PNG ou WEBP sur l'écran, ouvre-en une avec le bouton <b>image</b> en haut, ou colle-en une avec <kbd>Ctrl</kbd> <kbd>V</kbd>. Elle atterrit sur l'écran, avec le reste du gribouillis.</li>
+  <li><code>image(pic(), 0, 0, W)</code> dessine cette image. <code>grab()</code>, c'est tout ce qui était sur l'écran quand le programme a démarré.</li>
+  <li>Un programme ne voit que sa propre peinture. <code>image(grab(), 0, 0)</code> y met l'écran, et <code>ctx.getImageData(0, 0, W, H)</code> te le donne en nombres à tordre et à plier. L'exemple <b>Tourbillon</b> le fait.</li>
+  <li>Une image sur une page web : copie-la là-bas, et colle-la ici. Un programme ne peut pas en télécharger une tout seul.</li>
+</ul>
+
+<h3>Le téléphone</h3>
+<ul>
+  <li><code>image(cam(), 0, 0, W, H)</code> remplit l'écran avec ce que voit la caméra. <code>camPixels()</code> te le donne en nombres.</li>
+  <li><code>motionCenter()</code>, c'est l'endroit où quelque chose bouge devant la caméra. Fais coucou, et il te suit.</li>
+  <li><code>tilt.x</code> et <code>tilt.y</code> disent comment le téléphone penche, de -1 à 1. <code>gravity</code> montre où les choses tombent.</li>
+  <li><code>shaken()</code> vaut true une fois pour chaque secousse.</li>
+  <li><code>mic()</code> dit à quel point c'est bruyant autour de toi, et <code>beat()</code> vaut true une fois pour chaque clap. Le navigateur te demande d'abord. Si tu dis non, le programme tourne quand même, et n'entend rien.</li>
+  <li>Ce que les capteurs voient et entendent reste sur ton appareil. Ils s'éteignent dès que le programme s'arrête, et un programme ne peut rien envoyer sur Internet.</li>
+  <li>On ne peut pas pencher un ordinateur, alors il a un faux téléphone, avec des curseurs et un bouton pour secouer. Ou garde <kbd>Maj</kbd> enfoncée et bouge la souris.</li>
+</ul>
+
+<h3>Sur un téléphone</h3>
+<ul>
+  <li><b>Send</b>, sous le code, montre ton programme en QR code : vise-le avec l'appareil photo du téléphone. Tout le programme est dedans, et il ne passe par aucun serveur.</li>
+  <li>Rien ne tourne tant que tu n'appuies pas sur <b>Run</b>.</li>
+  <li>L'image est derrière le code, ou par-dessus avec Screen overwrite. Les barres en haut et en bas restent toujours. Le bouton à gauche de l'aide, en haut, ouvre les options : plein écran, la caméra et le micro.</li>
+  <li>Le logo <b>gljch</b> arrête le programme et ramène le code. Toucher avec <b>trois doigts</b> fait pareil, n'importe où.</li>
+  <li>Toucher avec <b>deux doigts</b> montre le code pendant que le programme tourne, et le cache à nouveau. <b>&lt;&gt;</b> aussi.</li>
+  <li><code>orientationLock()</code> empêche l'écran de tourner quand tu penches le téléphone. Android ne le fait qu'en plein écran. Sur un iPhone, utilise le verrouillage du téléphone lui-même.</li>
+  <li>Sur un iPhone, le navigateur garde ses barres. Pour tout l'écran, touche <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</li>
+</ul>
+
+<h3>Sous le capot (pour les curieux)</h3>
+<p>Ton code tourne dans un <b>Web Worker</b>, un fil d'exécution à part, alors une boucle sans fin ne peut pas bloquer la page. Le worker dessine sur sa propre toile cachée et envoie une image à l'écran environ 60 fois par seconde. Les sons sont renvoyés à la page qui les joue, et Échap tue simplement le worker.</p>
+<p>On ne peut rien dire à un programme coincé dans une boucle. Alors ce que font la souris et les touches est écrit dans une <b>mémoire partagée</b> : la page écrit, et ton programme regarde quand il veut.</p>
+
+<h3>Libre et à toi</h3>
+<p>Tout ce que tu fais ici — programmes, liens, images, clips — est à toi. Les exemples fournis sont dans le domaine public (CC0) : copie-les, démolis-les, mets ton nom dessus.</p>
+<p>gljch n'a pas de comptes, pas de pub et pas de scores. C'est un logiciel libre sous la licence GNU Affero General Public License v3.0 ou plus récente, et son code source est sur <a href="https://github.com/kateliev/gljch" target="_blank" rel="noopener">github.com/kateliev/gljch</a>.</p>
