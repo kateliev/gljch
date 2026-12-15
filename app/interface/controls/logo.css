@@ -39,3 +39,10 @@
     height: 44px;
   }
 }
+
+@media (max-width: 359px) {
+  .logo {
+    width: 84px;
+    height: 40px;
+  }
+}

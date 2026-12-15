@@ -68,3 +68,10 @@
     --masthead: calc(var(--bar-top) + 56px);
   }
 }
+
+@media (max-width: 359px) {
+  :root {
+    --masthead-h: 44px;
+    --masthead: calc(var(--bar-top) + 52px);
+  }
+}

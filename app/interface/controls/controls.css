@@ -139,6 +139,13 @@
   .status__icon { display: none; }
 }
 
+@media (max-width: 359px) {
+  .top { padding-left: 84px; }
+  .bar { width: min(var(--bar-w), 296px); }
+  .bar .button { width: 42px; min-height: 42px; }
+  .bar .button:first-child { width: 40px; }
+}
+
 /* A phone on its side has room beside the buttons, and none above them. */
 @media (max-height: 560px) and (min-width: 600px) {
   .bar:is(*, :has(.status[data-kind="error"])) { flex-wrap: nowrap; width: var(--bar-w); }
