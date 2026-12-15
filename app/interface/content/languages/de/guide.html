@@ -14,7 +14,7 @@
 <ul>
   <li><kbd>Strg</kbd> <kbd>Enter</kbd> ausführen</li>
   <li><kbd>Esc</kbd> Bremse: alles stoppen, den Editor zurückholen</li>
-  <li><kbd>Alt</kbd> <kbd>↑</kbd> oder <kbd>↓</kbd> ändert die Zahl am Cursor. Wenn das Programm lief, läuft es mit der neuen Zahl noch einmal. Mit <kbd>Shift</kbd> werden die Schritte größer</li>
+  <li><kbd>Alt</kbd> <kbd>↑</kbd> oder <kbd>↓</kbd> ändert die Zahl am Cursor. Wenn das Programm gestartet wurde, läuft es mit der neuen Zahl noch einmal. Mit <kbd>Shift</kbd> werden die Schritte größer</li>
   <li><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>↑</kbd> oder <kbd>↓</kbd> schiebt die Zeile am Cursor, oder die markierten Zeilen, nach oben oder unten</li>
   <li><kbd>Tab</kbd> und <kbd>Shift</kbd> <kbd>Tab</kbd> rücken die markierten Zeilen nach rechts oder links</li>
   <li><kbd>Strg</kbd> <kbd>S</kbd> speichern, <kbd>Strg</kbd> <kbd>O</kbd> laden</li>
@@ -57,7 +57,7 @@
 <ul>
   <li>Zieh ein JPG-, PNG- oder WEBP-Bild auf den Bildschirm, öffne eins mit dem <b>Bild</b>-Knopf oben oder füg eins mit <kbd>Strg</kbd> <kbd>V</kbd> ein. Es landet auf dem Bildschirm, bei der übrigen Schmiererei.</li>
   <li><code>image(pic(), 0, 0, W)</code> zeichnet dieses Bild. <code>grab()</code> ist alles, was auf dem Bildschirm war, als das Programm startete.</li>
-  <li>Ein Programm sieht nur seine eigene Farbe. <code>image(grab(), 0, 0)</code> holt den Bildschirm hinein, und <code>ctx.getImageData(0, 0, W, H)</code> gibt ihn dir als Zahlen zum Verdrehen und Verbiegen. Das Beispiel <b>Wirbel</b> macht genau das.</li>
+  <li>Ein Programm sieht nur, was es selbst gemalt hat. <code>image(grab(), 0, 0)</code> holt den Bildschirm hinein, und <code>ctx.getImageData(0, 0, W, H)</code> gibt ihn dir als Zahlen zum Verdrehen und Verbiegen. Das Beispiel <b>Wirbel</b> macht genau das.</li>
   <li>Ein Bild von einer Webseite: Kopier es dort und füg es hier ein. Ein Programm kann keins selbst holen.</li>
 </ul>
 

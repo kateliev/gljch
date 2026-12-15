@@ -203,7 +203,7 @@ Before suggestions and completion, decide with the owner whether to move to Code
 ### Phase 7: the room
 - Jam mode: projector, a 5-minute timer, the keyboard passed on; the next person must change the code, not replace it.
 - Later, an optional shared session (several laptops feeding one wall). Ask before adding anything networked.
-- Interface languages: Bulgarian and English. Code and API stay English.
+- Done (December 2026): help and tooltips in Bulgarian, German, French and Russian (`app/interface/content/languages/`, `app/interface/language/`). Buttons, status, code and comments stay English; `tips.js` translates every `title` outside `#help` and `translate="no"`, and `smoke_test.py` checks code tokens and tooltip keys against drift.
 
 ### The phone
 **Done** (December 2026): phones run programs, and programs can use the phone's senses. A program gets there as a QR code with all of it inside.

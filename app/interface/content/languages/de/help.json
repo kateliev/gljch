@@ -16,7 +16,7 @@
   "nothing": "Nichts passt. Weniger Buchstaben oder ein anderes Wort?",
   "reference": {
     "title": "Befehle",
-    "intro": "<p>Jeder Befehl ist eine ganz normale JS-Funktion. Argumente in [Klammern] sind freiwillig.</p>\n<p>Keine Magie: Drück <b>spicken</b>, um zu sehen, wie ein Befehl gemacht ist. Jemand hat ihn geschrieben, und du kannst deine eigenen schreiben. Darin merkt sich <code>state</code> deine Farbe, Größe und Leinwand, und <code>autoPresent()</code> bringt das Bild auf den Bildschirm.</p>",
+    "intro": "<p>Jeder Befehl ist eine ganz normale JS-Funktion. Argumente in [Klammern] sind optional.</p>\n<p>Keine Magie: Drück <b>spicken</b>, um zu sehen, wie ein Befehl gemacht ist. Jemand hat ihn geschrieben, und du kannst deine eigenen schreiben. Darin merkt sich <code>state</code> deine Farbe, Größe und Leinwand, und <code>autoPresent()</code> bringt das Bild auf den Bildschirm.</p>",
     "search": "Befehle suchen",
     "peek": "spicken",
     "peekInside": "In {name} spicken"

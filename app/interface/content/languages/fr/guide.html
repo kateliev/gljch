@@ -1,6 +1,6 @@
 <h2>gljch : prends le contrôle de l'écran</h2>
 <p>gljch est une machine de live coding dans ton navigateur. Ton code flotte juste au-dessus de ce qu'il dessine, comme avec Hydra ou pendant un set de VJ. Pas de petite fenêtre de résultat, pas de joli cadre : <b>tout l'écran est la toile</b>, et le gribouillis aussi.</p>
-<p>Tu écris du JavaScript tout simple, la langue de tous les sites web. Le programme va de haut en bas, une ligne après l'autre. Chaque commande ici (<code>print</code>, <code>circle</code>, <code>beep</code>) est une fonction JS ordinaire, et <code>ctx</code> est la vraie toile de dessin du navigateur. Pas de langage spécial à apprendre, puis à oublier.</p>
+<p>Tu écris du JavaScript tout simple, le langage de tous les sites web. Le programme va de haut en bas, une ligne après l'autre. Chaque commande ici (<code>print</code>, <code>circle</code>, <code>beep</code>) est une fonction JS ordinaire, et <code>ctx</code> est la vraie toile de dessin du navigateur. Pas de langage spécial à apprendre, puis à oublier.</p>
 
 <h3>Les règles de la machine</h3>
 <ul>
@@ -13,8 +13,8 @@
 <h3>Touches</h3>
 <ul>
   <li><kbd>Ctrl</kbd> <kbd>Entrée</kbd> lancer</li>
-  <li><kbd>Échap</kbd> frein : tout arrêter, rendre l'éditeur</li>
-  <li><kbd>Alt</kbd> <kbd>↑</kbd> ou <kbd>↓</kbd> change le nombre sous le curseur. Si le programme tournait, il repart avec le nouveau nombre. Avec <kbd>Maj</kbd>, les pas sont plus grands</li>
+  <li><kbd>Échap</kbd> frein : tout arrêter, rétablir l'éditeur</li>
+  <li><kbd>Alt</kbd> <kbd>↑</kbd> ou <kbd>↓</kbd> change le nombre sous le curseur. Si le programme a été lancé, il repart avec le nouveau nombre. Avec <kbd>Maj</kbd>, les pas sont plus grands</li>
   <li><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>↑</kbd> ou <kbd>↓</kbd> déplace la ligne du curseur, ou les lignes sélectionnées, vers le haut ou le bas</li>
   <li><kbd>Tab</kbd> et <kbd>Maj</kbd> <kbd>Tab</kbd> décalent les lignes sélectionnées à droite ou à gauche</li>
   <li><kbd>Ctrl</kbd> <kbd>S</kbd> enregistrer, <kbd>Ctrl</kbd> <kbd>O</kbd> charger</li>
@@ -37,7 +37,7 @@
 <p>Au début, il est activé. <b>Activé :</b> ton programme peint par-dessus tout, comme sur l'unique écran d'un vieil ordinateur : le code, les boutons, la fenêtre elle-même. Là où il ne peint rien, rien ne change. <code>cls()</code> enterre tout. Seul le haut de l'écran reste, pour que tu puisses encore capturer le gribouillis. <b>Désactivé :</b> le programme peint derrière le code, et tu peux le lire tout le temps.</p>
 <p>Tout est enterré et tu veux voir le code ? Appuie sur <b>&lt;&gt;</b> en haut : le code remonte et le programme continue. Appuie encore, et il coule. <kbd>Échap</kbd> arrête le programme et ramène tout.</p>
 <h3>Démolis l'éditeur</h3>
-<p>Les commandes <code>editor.</code> secouent, penchent, inversent, déchirent, effacent ou « plantent » la fenêtre du code, avec Screen overwrite activé ou non. Les commandes <code>ui.</code> changent les lignes et les ombres de toute l'interface (couleur, épaisseur, flou, tremblement, parasites, hachures), mais jamais son texte. <code>ui.color()</code> recolore aussi les boutons pleins. Un programme ne peut jamais changer ton vrai code, alors Échap le ramène toujours.</p>
+<p>Les commandes <code>editor.</code> secouent, penchent, inversent, déchirent, estompent ou « plantent » la fenêtre du code, avec Screen overwrite activé ou non. Les commandes <code>ui.</code> changent les lignes et les ombres de toute l'interface (couleur, épaisseur, flou, tremblement, parasites, hachures), mais jamais son texte. <code>ui.color()</code> recolore aussi les boutons pleins. Un programme ne peut jamais changer ton vrai code, alors Échap le ramène toujours.</p>
 
 <h3>L'écran</h3>
 <ul>

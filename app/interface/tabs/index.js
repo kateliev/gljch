@@ -153,6 +153,8 @@ export function createTabs(strip, { editor, onClose, onProblem }) {
     const name = $('.tab__name', tab);
     name.value = program.name;
     name.readOnly = !isOpen;
+    if (isOpen) name.removeAttribute('translate');
+    else name.setAttribute('translate', 'no');
     name.title = isOpen ? 'Click to rename' : program.name;
     name.setAttribute('aria-label', isOpen ? 'Program name' : `Open ${program.name}`);
     $('.tab__close', tab).setAttribute('aria-label', `Close ${program.name}`);
@@ -237,7 +239,7 @@ export function createTabs(strip, { editor, onClose, onProblem }) {
     restore,
     commitName,
     changed() {
-      if (current) refresh(current);
+      if (current) current.tab.classList.toggle('is-changed', isChanged(current));
       remember();
     },
     setRunning(program) {

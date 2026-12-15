@@ -3,21 +3,30 @@
 // whole page and puts the translation in place of each one it knows, also of
 // those that come later or change. The English is the key, so a tooltip with no
 // translation simply stays English.
+//
+// What translates its own tooltips (#help, from help.json) or shows live text
+// and file names (translate="no") is left alone.
 
 const english = new WeakMap(); // element: its tooltip as it was written
 let words = {}; // English: translated
 let watcher = null;
 
+const skip = (element) => Boolean(element.closest('#help, [translate="no"]'));
+const translated = (text) => words[text] || text;
+
 export function translateTips(tips) {
   watcher ??= watch();
   look(watcher.takeRecords()); // before the words change, or they would be taken for English
   words = tips;
-  for (const element of document.querySelectorAll('[title]')) say(element, english.get(element) ?? element.title);
+  for (const element of document.querySelectorAll('[title]')) {
+    if (skip(element)) english.delete(element);
+    else say(element, english.get(element) ?? element.title);
+  }
 }
 
 function watch() {
   const observer = new MutationObserver(look);
-  observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
+  observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['title', 'translate'] });
   return observer;
 }
 
@@ -33,14 +42,17 @@ function look(records) {
 
 // A tooltip that is not the one put there last is new English.
 function take(element) {
-  if (!element.hasAttribute('title')) return;
+  if (!element.hasAttribute('title') || skip(element)) {
+    english.delete(element);
+    return;
+  }
   const was = english.get(element);
-  if (was !== undefined && element.title === (words[was] ?? was)) return;
+  if (was !== undefined && element.title === translated(was)) return;
   say(element, element.title);
 }
 
 function say(element, text) {
   english.set(element, text);
-  const said = words[text] ?? text;
+  const said = translated(text);
   if (element.title !== said) element.title = said;
 }

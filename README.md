@@ -173,11 +173,12 @@ cannot receive any, so what the sensors say goes into memory that both share:
 | add a name without brackets, like `W` | add a getter to `app/api/values.js`, and a record to `reference.json` |
 | add something a sensor says | give it a slot in `app/engine/sensors/layout.js`; if it has to be asked for, list its commands in `needs.js` there |
 | change what is said about the camera, the microphone and phones | edit `permissions.js`, `phone.js`, `send.js` and `offer.js` in `app/interface/content/` |
-| translate the help and the tooltips | add a folder to `app/interface/content/languages/` and list it in `index.js` there, which says what goes in it. Code is never translated: a test checks that the code in every translation is the same as in English |
+| translate the help and the tooltips | add a folder to `app/interface/content/languages/` and list it in `index.js` there, which says what goes in it. Code is never translated: a test checks that every translation keeps the same code and covers every command, example and tooltip |
+| add or change a tooltip | write `title="…"` in English as usual (put `translate="no"` on live status or file names), and update `tips.json` in every folder of `app/interface/content/languages/` |
 | add an example | add a file to `app/interface/content/examples/`, with a `// DARE:` or two at the end, and list it in `index.json` there |
 | add a part to the interface | make a folder in `app/interface/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |
 
-The tests fail if a command has no reference record, or if an example breaks.
+The tests fail if a command has no reference record, if a tooltip or translation drifts from English, or if an example breaks.
 
 ## Publishing
 

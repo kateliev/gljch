@@ -10,7 +10,12 @@
 //   examples.json    { "file.js": { title, note }, } (the code stays English)
 //   tips.json        { "English tooltip": "translated", }
 //
-// Whatever is missing is shown in English.
+// At runtime, whatever is missing or empty falls back to English. Shipped
+// languages are checked by smoke_test.py: every command, example, help key and
+// UI tooltip (every title="" outside #help and translate="no") must be there,
+// with no stale keys left behind, and every inline code token — calls(),
+// { objects }, --properties and ASCII "double-quoted" JS strings — must match
+// English (use language quotes like „…“ or « … » when quoting ordinary words).
 
 export const languages = [
   { code: 'en', name: 'English' },

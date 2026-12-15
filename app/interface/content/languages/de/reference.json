@@ -65,7 +65,7 @@
     "has": "Ist es da und erlaubt? \"camera\", \"mic\", \"motion\", \"touch\", \"vibrate\", \"torch\".",
     "camera": "Vor der ersten Benutzung: Blickrichtung \"user\" oder \"environment\" (die hinten) und wie viele Pixel breit, bis 640.",
     "pic": "Das Bild, das du auf den Bildschirm gezogen, geöffnet oder eingefügt hast: JPG, PNG oder WEBP. image(pic(), 0, 0, W) zeichnet es so breit wie den Bildschirm. Schwarz, wenn keins da ist.",
-    "grab": "Alles, was auf dem Bildschirm war, als das Programm startete, so groß wie W und H. image(grab(), 0, 0) bringt es in deine Farbe, wo ctx.getImageData() es lesen kann.",
+    "grab": "Alles, was auf dem Bildschirm war, als das Programm startete, so groß wie W und H. image(grab(), 0, 0) holt es auf deine Leinwand, wo ctx.getImageData() es lesen kann.",
     "cam": "Was die Kamera gerade sieht. image(cam(), 0, 0, W, H) füllt den Bildschirm damit.",
     "camPixels": "Dasselbe als Zahlen: Rot, Grün, Blau und Alpha, 0–255, für jedes Pixel.",
     "camW": "Wie viele Pixel breit das Kamerabild ist.",

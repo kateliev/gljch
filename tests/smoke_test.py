@@ -193,25 +193,62 @@ CONTENT = ROOT / "app/interface/content"
 LANGUAGES = [path for path in (CONTENT / "languages").iterdir() if path.is_dir()]
 CODE_IN_HTML = re.compile(r"<code>(.*?)</code>", re.S)
 CODE_IN_WORDS = re.compile(r'"[^"]*"|[\w.]+\([^()]*(?:\([^()]*\)[^()]*)*\)|\{ [^}]* \}|--\w+')  # "quoted", calls(), { objects }, --properties
+TITLE_IN_SOURCE = re.compile(r'\btitle="([^"$]+)"')
 
 
 def code_in(text):
     return sorted(CODE_IN_WORDS.findall(text))
 
 
+def shape_of(tree):
+    return {key: shape_of(value) if isinstance(value, dict) else type(value).__name__ for key, value in tree.items()}
+
+
+async def english_tips(g):
+    """Every English UI tooltip in the page, its templates and its dynamic states."""
+    in_files = {
+        match[1]
+        for path in [ROOT / "app/index.html", *(ROOT / "app/interface").rglob("*.js")]
+        if "help" not in path.parts and "language" not in path.parts
+        for match in TITLE_IN_SOURCE.finditer(path.read_text("utf-8"))
+    }
+    in_page = await g.page.evaluate("""async () => {
+        const { translateTips } = await import('/interface/language/index.js');
+        const { offer } = await import('/interface/content/offer.js');
+        const { permissions } = await import('/interface/content/permissions.js');
+        translateTips({});
+        const live = [...document.querySelectorAll('[title]')]
+          .filter((el) => !el.closest('#help, [translate="no"]'))
+          .map((el) => el.title);
+        const senses = ['camera', 'mic'].flatMap((name) => [
+          permissions[name].missing,
+          ...Object.values(permissions.buttons).map((say) => say(permissions[name].name)),
+        ]);
+        return [...live, offer.close, ...senses];
+    }""")
+    return in_files | set(in_page)
+
+
 @test
 async def a_translation_never_changes_the_code(g):
     """Code is always English, in the help of every language too: only the words around it change."""
     english = (CONTENT / "help/guide.html").read_text("utf-8")
+    english_help = json.loads((CONTENT / "help/help.json").read_text("utf-8"))
     records = json.loads((ROOT / "app/api/reference.json").read_text("utf-8"))
     summaries = {record["name"]: record["summary"] for record in records}
     groups = {record["group"] for record in records}
     notes = {example["file"]: example["note"] for example in EXAMPLES}
+    tips = await english_tips(g)
     listed = re.findall(r"code: '(\w+)'", (CONTENT / "languages/index.js").read_text("utf-8"))
     equal(sorted(listed), sorted(["en", *(path.name for path in LANGUAGES)]))
     for folder in LANGUAGES:
         guide = (folder / "guide.html").read_text("utf-8")
         equal((folder.name, sorted(CODE_IN_HTML.findall(guide))), (folder.name, sorted(CODE_IN_HTML.findall(english))))
+        help_words = json.loads((folder / "help.json").read_text("utf-8"))
+        equal((folder.name, shape_of(help_words)), (folder.name, shape_of(english_help)))
+        assert "{name}" in help_words["reference"]["peekInside"], folder.name
+        equal((folder.name, sorted(CODE_IN_HTML.findall(help_words["reference"]["intro"]))),
+              (folder.name, sorted(CODE_IN_HTML.findall(english_help["reference"]["intro"]))))
         reference = json.loads((folder / "reference.json").read_text("utf-8"))
         equal(set(reference["groups"]), groups)
         equal(set(reference["commands"]), set(summaries))
@@ -221,6 +258,11 @@ async def a_translation_never_changes_the_code(g):
         equal(set(examples), set(notes))
         for file, example in examples.items():
             equal((folder.name, file, code_in(example["note"])), (folder.name, file, code_in(notes[file])))
+        translated_tips = json.loads((folder / "tips.json").read_text("utf-8"))
+        equal((folder.name, set(translated_tips)), (folder.name, tips))
+        for tip, said in translated_tips.items():
+            assert said.strip(), (folder.name, tip)
+            equal((folder.name, tip, code_in(said)), (folder.name, tip, code_in(tip)))
 
 
 @test
@@ -238,6 +280,9 @@ async def the_help_and_the_tooltips_change_language(g):
     assert await g.page.get_by_role("button", name="Надникни в circle").is_visible()
     await g.page.click(".tabs__new")  # a tooltip that comes later is translated too
     await g.until("document.querySelector('.tab.is-open .tab__name').title === 'Щракни, за да смениш името'")
+    await g.page.type(CODE, "//")  # editing the code keeps the tab's translated tooltip
+    equal(await g.page.get_attribute(".tab.is-open .tab__name", "title"), "Щракни, за да смениш името")
+    equal(await g.page.get_attribute(".tab:not(.is-open) .tab__name", "title"), "name.js")
     await g.page.reload()  # and it is remembered
     await g.page.wait_for_selector("[data-load]", state="attached")
     await g.until("document.querySelector('#tab-guide').textContent === 'наръчник'")
@@ -247,6 +292,7 @@ async def the_help_and_the_tooltips_change_language(g):
     await g.until("document.querySelector('#tab-guide').textContent === 'guide'")
     equal(await g.page.get_attribute("#run", "title"), "Run (Ctrl+Enter)")
     equal(await g.page.get_attribute(".tab.is-open .tab__name", "title"), "Click to rename")
+    equal(await g.page.get_attribute(".help__close", "title"), "Close help (F1)")
 
 
 # --- layers -----------------------------------------------------------------
