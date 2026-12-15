@@ -47,6 +47,21 @@ export function createScreen({ lower, upper }, { onResize }) {
     above.clearRect(0, 0, upper.width, upper.height);
   }
 
+  // A picture from outside joins the mess, as big as fits, in the middle.
+  // A running program goes on over it.
+  function paste(image) {
+    const scale = Math.min(lower.width / image.width, lower.height / image.height);
+    const w = image.width * scale;
+    const h = image.height * scale;
+    below.drawImage(image, (lower.width - w) / 2, (lower.height - h) / 2, w, h);
+  }
+
+  // The mess as it is now, for a program that wants to work on it. What the
+  // program before painted is in it once it has settled.
+  function mess() {
+    return createImageBitmap(lower);
+  }
+
   // A resize stretches the old picture into the new shape.
   function fit() {
     const { innerWidth: width, innerHeight: height } = window;
@@ -111,5 +126,5 @@ export function createScreen({ lower, upper }, { onResize }) {
   });
   fit();
 
-  return { show, settle, size, picture, film };
+  return { show, settle, paste, mess, size, picture, film };
 }

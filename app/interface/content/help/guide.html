@@ -53,6 +53,14 @@
   <li>While you are typing in the code, the keys belong to the code. Click beside it to give them to the program.</li>
 </ul>
 
+<h3>Pictures</h3>
+<ul>
+  <li>Drop a JPG, PNG or WEBP picture on the screen, open one with the <b>picture</b> button at the top, or paste one with <kbd>Ctrl</kbd> <kbd>V</kbd>. It lands on the screen, with the rest of the mess.</li>
+  <li><code>image(pic(), 0, 0, W)</code> draws that picture. <code>grab()</code> is everything that was on the screen when the program started.</li>
+  <li>A program sees only its own paint. <code>image(grab(), 0, 0)</code> puts the screen in it, and <code>ctx.getImageData(0, 0, W, H)</code> gives it to you as numbers to twist and bend. The <b>Twirl</b> example does.</li>
+  <li>A picture on a web page: copy it there, and paste it here. A program can't fetch one itself.</li>
+</ul>
+
 <h3>The phone</h3>
 <ul>
   <li><code>image(cam(), 0, 0, W, H)</code> fills the screen with what the camera sees. <code>camPixels()</code> gives it to you as numbers.</li>

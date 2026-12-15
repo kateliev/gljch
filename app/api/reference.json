@@ -47,6 +47,8 @@
   { "name": "vibrate", "signature": "vibrate(ms)", "summary": "Buzz. Or a pattern: vibrate([100, 50, 100]). iPhones cannot.", "group": "The phone", "since": "0.2", "verified": false },
   { "name": "has", "signature": "has(name)", "summary": "Is it there, and allowed? \"camera\", \"mic\", \"motion\", \"touch\", \"vibrate\", \"torch\".", "group": "The phone", "since": "0.2", "verified": false },
   { "name": "camera", "signature": "camera({ facing, w })", "summary": "Before the first use: facing \"user\" or \"environment\" (the one at the back), and how many pixels wide, up to 640.", "group": "The camera", "since": "0.2", "verified": false },
+  { "name": "pic", "signature": "pic()", "summary": "The picture you dropped on the screen, opened or pasted: JPG, PNG or WEBP. image(pic(), 0, 0, W) draws it as wide as the screen. Black if there is none.", "group": "Pictures", "since": "0.2", "verified": false },
+  { "name": "grab", "signature": "grab()", "summary": "Everything that was on the screen when the program started, as big as W and H. image(grab(), 0, 0) puts it in your paint, where ctx.getImageData() can read it.", "group": "Pictures", "since": "0.2", "verified": false },
   { "name": "cam", "signature": "cam()", "summary": "What the camera sees now. image(cam(), 0, 0, W, H) fills the screen with it.", "group": "The camera", "since": "0.2", "verified": false },
   { "name": "camPixels", "signature": "camPixels()", "summary": "The same as numbers: red, green, blue and alpha, 0–255, for every pixel.", "group": "The camera", "since": "0.2", "verified": false },
   { "name": "camW", "signature": "camW", "summary": "How many pixels wide the camera picture is.", "group": "The camera", "since": "0.2", "verified": false },

@@ -26,6 +26,7 @@ const ICONS = {
   phone: 'smartphone',
   send: 'qr_code',
   tape: 'voicemail',
+  picture: 'image',
   shake: 'vibration',
   camera: 'videocam',
   'camera-off': 'videocam_off',

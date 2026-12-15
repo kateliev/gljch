@@ -71,12 +71,16 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
   }
 
   // ready: a promise to wait for before the program starts
-  async function run(code, ready) {
+  // pictures: a promise of { given, mess }, ImageBitmaps a program can ask for.
+  // The mess is the program's own; the given one stays the page's too.
+  async function run(code, ready, pictures) {
     stop();
     const id = ++lastRun;
+    const given = await pictures?.catch(() => null);
+    if (id !== lastRun) return given?.mess?.close();
     if (ready) {
       await ready;
-      if (id !== lastRun) return;
+      if (id !== lastRun) return given?.mess?.close();
     }
     const next = spare ?? prepare();
     spare = null;
@@ -85,6 +89,7 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
     spare ??= prepare();
     if (id !== lastRun) { // stopped or run again in the meantime
       worker.terminate();
+      given?.mess?.close();
       return;
     }
 
@@ -105,9 +110,13 @@ export function createRunner({ workerUrl, screen, buffers, onSound, onEffect, on
       event.preventDefault();
       if (worker === current) finish({ reason: 'error', message: messageOf(event) });
     };
-    if (worker.failure) return finish({ reason: 'error', message: worker.failure });
+    if (worker.failure) {
+      given?.mess?.close();
+      return finish({ reason: 'error', message: worker.failure });
+    }
     if (memory) Atomics.store(memory.framesInFlight, 0, 0);
-    worker.postMessage({ type: 'run', code, width, height, buffers });
+    const mess = given?.mess ? [given.mess] : [];
+    worker.postMessage({ type: 'run', code, width, height, buffers, pictures: given ?? {} }, mess);
   }
 
   async function fail({ kind, message, line }, code) {

@@ -35,6 +35,7 @@ but it was the first bug that did exactly what the product promises, so we shipp
 | Ctrl+Alt+Up, Ctrl+Alt+Down | move the line at the cursor, or the selected lines, up or down |
 | Tab, Shift+Tab | move the selected lines in or out |
 | Ctrl+S, Ctrl+O | save the program as a file, load one |
+| Ctrl+V | with a picture copied: put it on the screen, like dropping a JPG, PNG or WEBP there |
 | Alt+C | capture everything on the screen, effects included, as a PNG |
 | Alt+N, Alt+W, Alt+1 to Alt+9 | new tab, close it, go to a tab |
 | F1 | help, reference and examples |
@@ -43,7 +44,7 @@ but it was the first bug that did exactly what the product promises, so we shipp
 
 The buttons at the code window are for the program in it: load, save, copy a link,
 send it to a phone, stop, run. The masthead at the top is for everything: show the
-code, capture the screen, a pretend phone to tilt and shake, full screen, the camera
+code, capture the screen, put a picture on it, a pretend phone to tilt and shake, full screen, the camera
 and the microphone on or off, help. The logo is the stop button, on every device, and
 no program can cover it.
 

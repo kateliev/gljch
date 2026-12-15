@@ -40,8 +40,9 @@ async function loadFonts(faces) {
   }));
 }
 
-async function run({ code, width, height, buffers }) {
+async function run({ code, width, height, buffers, pictures }) {
   await fontsReady;
+  state.pictures = pictures ?? {};
   state.memory = openMemory(buffers ?? createBuffers());
   if (!state.memory.screen[0]) state.memory.screen.set([width, height]);
   forgetEvents('keyPresses', 'taps', 'shakes', 'beats', 'chirps');

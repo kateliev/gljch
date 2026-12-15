@@ -18,5 +18,6 @@ export const state = {
   source: '',
   scale: 1, // how many of its pixels make one of the screen's
   memory: null, // what the sensors say: sensors/layout.js
+  pictures: {}, // ImageBitmaps from the page: given (dropped in), mess (the screen at the start)
   startedAt: 0,
 };

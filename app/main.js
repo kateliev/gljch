@@ -47,6 +47,7 @@ let live = null; // the program that was run last, until Esc: it runs again when
 let isBooting = false;
 let askingTimer = 0;
 let isTouched = false; // the user has started to do something
+let picture = null; // the last one dropped in, opened or pasted: pic() in a program
 
 const sound = createSound();
 const sensors = createSensors({ getAudio: () => sound.wake(), getOutput: () => sound.output, onChange: onSense });
@@ -160,7 +161,29 @@ function run({ keepFocus = false } = {}) {
   if ((needs.keys || phone) && !keepFocus) document.activeElement?.blur(); // on a phone, the keyboard goes away
   if (needs.motion) simulator?.offer();
   if (phone) help?.toggle(false); // it would hide the picture
-  return runner.run(code, sensors.start(needs));
+  if (needs.picture && !picture) setStatus('running. drop a picture here for pic(), or paste one', 'running');
+  return runner.run(code, sensors.start(needs), picturesFor(needs));
+}
+
+// Only for a program that asks for them. The screen is taken now, before
+// anything else is painted on it.
+function picturesFor(needs) {
+  if (!needs.picture && !needs.mess) return null;
+  const given = needs.picture ? picture : null;
+  const mess = needs.mess ? screen.mess() : null;
+  return Promise.resolve(mess).then((taken) => ({ given, mess: taken }));
+}
+
+// It joins the mess, and a program that uses it starts again with it.
+function takePicture(name, bitmap) {
+  isTouched = true;
+  picture?.close();
+  picture = bitmap;
+  if (!running) screen.settle(); // what the last program painted stays above until then, and would hide it
+  screen.paste(bitmap);
+  const needs = running ? needsOf(running.code) : {};
+  if (running && running === live && live === tabs.current && (needs.picture || needs.mess)) rerun();
+  else setRunningStatus(`${name} is on the screen: pic() has it, grab() all of the screen`);
 }
 
 // --- camera, microphone and motion
@@ -273,12 +296,14 @@ const files = createFiles({
     tabs.openNew({ name, code });
     setRunningStatus(`loaded, ${RUN_HINT}`);
   },
+  onPicture: takePicture,
   onSave(program, name, code) {
     tabs.setSaved(program, name, code);
     setStatus(`saved ${name}`);
   },
   onProblem: (message) => setStatus(message, 'error'),
 });
+files.takeDrops(document);
 
 // Named after the program that made it
 const nameOfPicture = () => (running ?? tabs.current)?.name.replace(/\.\w+$/, '') ?? 'gljch';
@@ -369,6 +394,7 @@ const controls = createControls({
   copyLink,
   sendToPhone,
   openTape,
+  openPicture: files.loadPicture,
 });
 
 drawIcons();

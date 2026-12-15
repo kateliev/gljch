@@ -12,6 +12,7 @@ export * from './sound.js';
 export * from './chirp.js';
 export * from './input.js';
 export * from './camera.js';
+export * from './picture.js';
 export * from './movement.js';
 export * from './body.js';
 export * from './mic.js';

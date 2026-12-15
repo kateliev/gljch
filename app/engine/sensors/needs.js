@@ -12,6 +12,8 @@ const WORDS = {
   chirp: ['chirp.hear()'],
   motion: ['tilt', 'heading', 'accel', 'gravity', 'shaken()'],
   keys: ['key()', 'held()'],
+  picture: ['pic()'],
+  mess: ['grab()'],
 };
 const MAKERS = ['let', 'const', 'var', 'function', 'class'];
 
@@ -24,7 +26,7 @@ function meaningful(code) {
   });
 }
 
-// { camera: false, facing: 'user', movement: false, mic: false, motion: false, keys: true }
+// { camera: false, facing: 'user', movement: false, mic: false, motion: false, keys: true, picture: false, mess: false }
 export function needsOf(code) {
   const tokens = meaningful(code);
   const found = new Set();
