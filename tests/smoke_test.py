@@ -2285,13 +2285,21 @@ async def fingers(g, count, ms=60, apart=0):
     await g.page.wait_for_timeout(100)
 
 
+# The brake, the way to the code (behind the options on a phone) and run
 async def on_screen(g):
-    return await g.page.evaluate("""() => ['logo', 'show-code', 'run'].filter((id) => {
+    return await g.page.evaluate("""() => ['logo', 'open-options', 'run'].filter((id) => {
         const element = document.getElementById(id), { width } = element.getBoundingClientRect();
         return width && getComputedStyle(element).visibility === 'visible'; })""")
 
 
-ALL = ["logo", "show-code", "run"]
+ALL = ["logo", "open-options", "run"]
+
+
+async def press_code_button(g):
+    """On a phone it is behind the options."""
+    if not await g.page.is_visible("#show-code"):
+        await g.page.click("#open-options")
+    await g.page.click("#show-code")
 
 
 async def is_covered(g):
@@ -2326,9 +2334,9 @@ async def fingers_belong_to_the_program_that_covers_the_code(g):
     target = "document.elementFromPoint(200, 400).className"
     await type_and_play(g, "while (true) frame()")
     assert "editor" not in await g.page.evaluate(target)
-    await g.page.click("#show-code")
+    await press_code_button(g)
     equal(await g.page.evaluate(target), "editor__input")
-    await g.page.click("#show-code")
+    await press_code_button(g)
     await g.page.click("#logo")
     equal(await g.page.evaluate(target), "editor__input")
 
@@ -2464,7 +2472,7 @@ async def nothing_overlaps_on_a_small_screen(g):
 @test
 async def what_is_for_the_code_is_at_the_code(g):
     equal(await g.page.evaluate("['.bar', '.top'].map((place) => [...document.querySelectorAll(`${place} .button:not(.sense)`)].map((button) => button.id))"),
-          [["load", "save", "link", "send", "tape", "stop", "run"], ["show-code", "capture", "picture", "overwrite", "open-simulator", "fullscreen", "open-options", "open-help"]])
+          [["load", "save", "link", "send", "tape", "stop", "run"], ["capture", "picture", "hand", "show-code", "overwrite", "open-simulator", "fullscreen", "open-options", "open-help"]])
 
 
 @test
