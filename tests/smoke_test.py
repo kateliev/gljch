@@ -2417,7 +2417,8 @@ async def every_finger_is_a_touch(g):
     async def touch(kind, *points):
         await session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(points)]})
         await g.page.wait_for_timeout(80)
-    await type_and_play(g, "const seen = []\nwhile (seen.length < 5) { const now = touches.map((t) => [t.id, t.x, t.y].join()).join(' '); if (now !== (seen.at(-1) ?? '')) seen.push(now); wait(5) }\nthrow JSON.stringify([seen, mouse.x])", 400)
+    # Until the last finger comes, not a number of changes: two fingers can lift one after the other.
+    await type_and_play(g, "const seen = []\nwhile (time() < 3 && !(seen.at(-1) ?? '').startsWith('1,50,')) { const now = touches.map((t) => [t.id, t.x, t.y].join()).join(' '); if (now !== (seen.at(-1) ?? '')) seen.push(now); wait(5) }\nthrow JSON.stringify([seen, mouse.x])", 400)
     await touch("touchStart", (100, 200))
     await touch("touchStart", (100, 200), (300, 500))
     await touch("touchMove", (120, 220), (300, 500))
