@@ -300,7 +300,9 @@ async def the_help_and_the_tooltips_change_language(g):
 IMPORT = re.compile(r"""^\s*(?:import|export)\s*(?:[\w\s$*{},]+\bfrom\s*)?['"]([^'"]+)|\bimport\(\s*['"]([^'"]+)""", re.M)
 
 
-LAYERS = {"engine": {"engine"}, "api": {"api", "engine"}, "interface": {"interface/shared", "api", "engine"}}
+LAYERS = {"engine": {"engine"}, "api": {"api", "engine"}, "interface": {"interface/shared", "api", "engine"},
+          # play-html: a page of its own, which borrows parts of gljch's interface and changes none
+          "play-html": {"play-html", "interface/shared", "interface/editor", "interface/help", "interface/capture"}}
 
 
 def home(path):

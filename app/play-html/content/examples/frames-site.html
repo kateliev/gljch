@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My frames site</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    .menu { flex: 1; background: navy; padding: 16px; }
+    .menu a { display: block; color: white; margin-bottom: 8px; }
+    iframe { flex: 4; border: 0; }
+  </style>
+</head>
+<body>
+  <div style="display: flex; min-height: 100vh">
+    <div class="menu">
+      <a href="home.html" target="main">Home</a>
+      <a href="about.html" target="main">About me</a>
+    </div>
+    <iframe src="home.html" name="main"></iframe>
+  </div>
+</body>
+</html>

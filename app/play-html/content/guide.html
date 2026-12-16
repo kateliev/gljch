@@ -1,0 +1,53 @@
+<h2>play-html: make a web page while it watches</h2>
+<p>Behind the code is your page, the way a browser shows it. Type, and it changes with every letter. Press <b>play</b> to pause it, and press it again when you want to see.</p>
+<p>This is HTML and CSS only: the words and boxes of the web, and how they look. No JavaScript runs in here, so nothing can break.</p>
+
+<h3>Six things to know</h3>
+<ul>
+  <li><b>A page is a text file ending in .html.</b> The name on the tab is the file name. Click it to change it.</li>
+  <li><b>Tags open and close:</b> <code>&lt;b&gt;bold&lt;/b&gt;</code>. Some stand alone and never close: <code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;hr&gt;</code>.</li>
+  <li><b>Tags go inside each other, like boxes in boxes.</b> What opens last closes first: <code>&lt;p&gt;&lt;b&gt;…&lt;/b&gt;&lt;/p&gt;</code>. The status line says when a tag is not closed.</li>
+  <li><b>A website is a folder:</b> index.html, other pages, pictures. Every tab here is one of its files, and links use their names: <code>&lt;a href="page2.html"&gt;</code>. Click a link in your page and its tab opens.</li>
+  <li><b>Comments</b> are notes for people, and the page shows nothing of them: <code>&lt;!-- like this --&gt;</code>.</li>
+  <li><b>View source:</b> every page on the web is a file like yours. In most browsers, Ctrl+U shows it.</li>
+</ul>
+
+<h3>Help while typing</h3>
+<ul>
+  <li>Type <code>&lt;</code> and a list of tags opens. <kbd>Up</kbd> and <kbd>Down</kbd> pick one, <kbd>Enter</kbd> or <kbd>Tab</kbd> puts it in, closed already. Just go on typing if you do not want it.</li>
+  <li>Type <code>&lt;/</code> and the tag that is open comes up first: <kbd>Tab</kbd> closes it.</li>
+  <li>A space inside a tag lists what you can write there, and so does <code>style="</code>. In <code>href="</code> and <code>src="</code> come the files of your site.</li>
+  <li><kbd>Alt</kbd> <kbd>Up</kbd> and <kbd>Alt</kbd> <kbd>Down</kbd> change the number at the cursor: <code>32px</code> becomes <code>33px</code>. Add <kbd>Shift</kbd> for steps of ten.</li>
+</ul>
+
+<h3>Keys</h3>
+<ul>
+  <li><kbd>Ctrl</kbd> <kbd>Enter</kbd> show the page now, even when paused</li>
+  <li><kbd>Esc</kbd> back to the code. The <b>gljch</b> logo does the same.</li>
+  <li><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>H</kbd> hide the code and see the whole page</li>
+  <li><kbd>Ctrl</kbd> <kbd>S</kbd> save this page, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> save the whole site as a .zip, <kbd>Ctrl</kbd> <kbd>O</kbd> load pages, pictures or a .zip</li>
+  <li><kbd>Alt</kbd> <kbd>N</kbd> new page, <kbd>Alt</kbd> <kbd>W</kbd> close it, <kbd>Alt</kbd> <kbd>1</kbd> to <kbd>9</kbd> go to a tab</li>
+  <li><kbd>Alt</kbd> <kbd>C</kbd> capture the screen as a picture</li>
+  <li><kbd>F1</kbd> this help</li>
+</ul>
+
+<h3>Pictures</h3>
+<p>The <b>picture</b> button puts a picture of yours in the site. It gets a tab, and the page you are writing gets an <code>&lt;img&gt;</code> for it. You can also drop pictures on the screen, or paste one. Pictures stay in this browser until you close their tab.</p>
+
+<h3>Four layouts to build</h3>
+<ul>
+  <li><b>Two columns:</b> a box with <code>display: flex</code>, and two boxes in it with <code>flex: 1</code>.</li>
+  <li><b>Sidebar and main part:</b> the same, with <code>flex: 1</code> and <code>flex: 3</code>.</li>
+  <li><b>Header, middle and footer:</b> <code>flex-direction: column</code> and <code>min-height: 100vh</code>, and the middle with <code>flex: 1</code>.</li>
+  <li><b>The classic frames site:</b> a menu of links with <code>target="main"</code> on the left, and <code>&lt;iframe name="main"&gt;</code> on the right.</li>
+</ul>
+<p>The examples have all four: load one, and change it.</p>
+
+<h3>What the browser adds for you</h3>
+<p>A new page starts with lines that show nothing: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html&gt;</code>, a <code>&lt;head&gt;</code> with <code>&lt;meta&gt;</code> and <code>&lt;title&gt;</code>, and a <code>&lt;body&gt;</code> for everything that shows. Delete them all, and the page still works: the browser adds what is missing. They are there because a page on the web should say it is HTML, which letters it uses, how it fits a phone, and what its name is.</p>
+
+<h3>History corner</h3>
+<p>In the 1990s, a site with a menu on the left was a <code>&lt;frameset&gt;</code>: one page of <code>&lt;frame&gt;</code>s, each with a page in it. It is not in HTML any more, but browsers still show it, and there is an example. Today an <code>&lt;iframe&gt;</code> and <code>target</code> do the same.</p>
+
+<h3>Your work</h3>
+<p>Your pages stay in this browser, and nothing is sent anywhere. To keep them for real, or to put them on the web, press <b>site</b>: a .zip with every file. Unzip it and open index.html in any browser.</p>

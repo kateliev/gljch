@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Header, middle and footer</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    .page { display: flex; flex-direction: column; min-height: 100vh; }
+    .header { background: purple; color: white; padding: 16px; }
+    .middle { flex: 1; padding: 16px; }
+    .footer { background: black; color: gray; padding: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header"><h1>My site</h1></div>
+    <div class="middle">
+      <p>The middle takes all the room that is left, so the footer stays at the bottom.</p>
+    </div>
+    <div class="footer">Made by me</div>
+  </div>
+</body>
+</html>

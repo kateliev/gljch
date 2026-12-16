@@ -1,0 +1,214 @@
+// The site being made, and the page that shows it. Every tab is a file in
+// play-html/site/, kept in a cache that sw.js answers from, and the page is
+// an <iframe> on that address: links, frames and pictures work as on any
+// website.
+//
+// Without a service worker (some private windows), the page in front is shown
+// on its own, and links between pages go nowhere.
+
+const CACHE = 'play-html-site'; // the same in sw.js
+const TYPES = {
+  html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
+  txt: 'text/plain; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+  webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm',
+};
+const MAX_DEPTH = 5; // frames in frames in frames
+
+export const typeOf = (name) => TYPES[name.split('.').at(-1).toLowerCase()] ?? 'application/octet-stream';
+export const isPage = (name) => /\.html?$/i.test(name);
+
+// onVisit(name): a link in the page has opened another file of the site.
+// onKey(event): a key pressed in the page, which the editor's keys should have too.
+export function createSite(frame, { hasSite, onVisit, onKey }) {
+  const base = new URL('site/', location.href).href;
+  const urlOf = (name) => new URL(name.split('/').map(encodeURIComponent).join('/'), base).href;
+  const nameOf = (url) => (url.startsWith(base) ? decodeURIComponent(url.slice(base.length).split(/[?#]/)[0]) || 'index.html' : null);
+  const cache = hasSite ? caches.open(CACHE) : null;
+  let shown = null; // the name of the file in front
+  let isOurs = false; // the next load is one we asked for
+
+  async function write(name, body) {
+    if (!cache) return;
+    await (await cache).put(urlOf(name), new Response(body, { headers: { 'Content-Type': typeOf(name) } }));
+  }
+
+  async function remove(name) {
+    if (cache) await (await cache).delete(urlOf(name));
+  }
+
+  async function read(name) {
+    const saved = cache && await (await cache).match(urlOf(name));
+    return saved ? saved.blob() : null;
+  }
+
+  // Everything that is not in files goes: the site is the tabs, no more.
+  async function keepOnly(files) {
+    if (!cache) return;
+    const wanted = new Set(files.map(({ name }) => urlOf(name)));
+    const all = await (await cache).keys();
+    await Promise.all(all.filter(({ url }) => !wanted.has(url)).map((request) => cache.then((open) => open.delete(request))));
+  }
+
+  // Every window of the page that shows the file: the page itself, or a frame in it.
+  function windowsWith(name) {
+    const url = urlOf(name);
+    const found = [];
+    const visit = (win, depth) => {
+      try {
+        if (win.location.href.split('#')[0] === url) found.push(win);
+        for (let i = 0; i < win.frames.length && depth < MAX_DEPTH; i++) visit(win.frames[i], depth + 1);
+      } catch { /* another website, in an iframe: not ours to look into */ }
+    };
+    if (frame.contentWindow) visit(frame.contentWindow, 0);
+    return found;
+  }
+
+  // Shows a page that has changed, or another one. A page that is already on
+  // the screen, even in a frame, loads again where it is, and keeps its scroll.
+  function show(file) {
+    if (!hasSite) {
+      if (file.kind === 'picture') return;
+      shown = file.name;
+      frame.removeAttribute('src');
+      frame.srcdoc = file.code;
+      return;
+    }
+    const there = windowsWith(file.name);
+    if (there.length) for (const win of there) win.location.reload();
+    else if (isPage(file.name) || !shown) go(file.name);
+    else for (const win of windowsWith(shown)) win.location.reload(); // a picture: whatever shows it loads again
+  }
+
+  function go(name) {
+    shown = name;
+    isOurs = true;
+    frame.src = urlOf(name);
+  }
+
+  // A click in the page takes the keys there: Esc and the others still work.
+  const heard = new WeakSet(); // frames whose next pages are listened to as well
+  function listen(win, depth = 0) {
+    try {
+      win.addEventListener('keydown', onKey); // once: it is the same function every time
+      for (let i = 0; i < win.frames.length && depth < MAX_DEPTH; i++) {
+        const element = win.frames[i].frameElement;
+        if (element && !heard.has(element)) {
+          heard.add(element);
+          element.addEventListener('load', () => listen(element.contentWindow, depth + 1));
+        }
+        listen(win.frames[i], depth + 1);
+      }
+    } catch { /* another website */ }
+  }
+
+  frame.addEventListener('load', () => {
+    listen(frame.contentWindow);
+    let name = null;
+    try { name = nameOf(frame.contentWindow.location.href); } catch { /* a link to another website */ }
+    const wasOurs = isOurs;
+    isOurs = false;
+    if (!name || name === shown) return;
+    shown = name;
+    if (!wasOurs) onVisit(name);
+  });
+
+  return {
+    write, remove, read, keepOnly, show, go, urlOf,
+    get shown() { return shown; },
+    picture: () => pictureOf(frame),
+  };
+}
+
+// --- a picture of the page
+
+const SVG = 'http://www.w3.org/2000/svg';
+const NOT_XML = /[^\t\n\r -퟿-�\u{10000}-\u{10FFFF}]/gu;
+
+// A canvas as big as the screen, with the page where it is on it, frames and
+// all. Browsers can draw an SVG with a copy of a page in it, as long as
+// everything in it is inside it: pictures go along as data. Pictures from
+// other websites may not come along.
+export async function pictureOf(frame) {
+  const scale = devicePixelRatio;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(innerWidth * scale);
+  canvas.height = Math.round(innerHeight * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const box = frame.getBoundingClientRect();
+  await drawWindow(ctx, frame, box.left + frame.clientLeft, box.top + frame.clientTop, 0);
+  return canvas;
+}
+
+async function drawWindow(ctx, frame, x, y, depth) {
+  let win = null;
+  try {
+    win = frame.contentWindow;
+    if (!win?.document?.documentElement) return;
+  } catch {
+    return; // another website
+  }
+  const doc = win.document;
+  const width = frame.clientWidth;
+  const height = frame.clientHeight;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, width, height);
+  ctx.clip();
+  ctx.fillStyle = getComputedStyle(doc.documentElement).backgroundColor;
+  if (ctx.fillStyle === 'rgba(0, 0, 0, 0)' || /rgba\(.*, 0\)$/.test(ctx.fillStyle)) ctx.fillStyle = '#fff';
+  ctx.fillRect(x, y, width, height);
+  try {
+    ctx.drawImage(await imageOf(doc, width, height, win), x, y, width, height);
+  } catch { /* nothing that can be drawn */ }
+  if (depth < MAX_DEPTH) {
+    for (const inner of doc.querySelectorAll('iframe, frame')) {
+      const box = inner.getBoundingClientRect();
+      await drawWindow(ctx, inner, x + box.left + inner.clientLeft, y + box.top + inner.clientTop, depth + 1);
+    }
+  }
+  ctx.restore();
+}
+
+async function imageOf(doc, width, height, win) {
+  const copy = doc.documentElement.cloneNode(true);
+  const from = [...doc.documentElement.querySelectorAll('*')];
+  const to = [...copy.querySelectorAll('*')];
+  await Promise.all(from.map(async (element, i) => {
+    const each = to[i];
+    if (element.matches('img')) each.setAttribute('src', await dataOf(element.currentSrc || element.src).catch(() => ''));
+    else if (element.matches('input')) each.setAttribute('value', element.value);
+    else if (element.matches('link[rel~="stylesheet"]')) {
+      const style = doc.createElement('style');
+      style.textContent = await fetch(element.href).then((answer) => answer.text()).catch(() => '');
+      each.replaceWith(style);
+    } else if (element.matches('iframe, frame')) each.removeAttribute('src');
+    else if (element.matches('script, audio, video')) each.removeAttribute('src');
+  }));
+  copy.querySelectorAll('meta, title, script').forEach((element) => element.remove());
+  copy.style.translate = `${-win.scrollX}px ${-win.scrollY}px`;
+
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  const object = document.createElementNS(SVG, 'foreignObject');
+  object.setAttribute('width', width);
+  object.setAttribute('height', height);
+  object.append(copy);
+  svg.append(object);
+  const image = new Image();
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg).replace(NOT_XML, ''))}`;
+  await image.decode();
+  return image;
+}
+
+async function dataOf(src) {
+  if (!src || src.startsWith('data:')) return src;
+  const blob = await (await fetch(src)).blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}

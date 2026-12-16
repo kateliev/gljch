@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sidebar</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    .side { flex: 1; background: black; color: white; padding: 16px; }
+    .main { flex: 3; padding: 16px; }
+    .side a { color: gold; }
+  </style>
+</head>
+<body>
+  <div style="display: flex; min-height: 100vh">
+    <div class="side">
+      <h3>Menu</h3>
+      <p><a href="#games">Games</a></p>
+      <p><a href="#music">Music</a></p>
+    </div>
+    <div class="main">
+      <h1>My page</h1>
+      <h2 id="games">Games</h2>
+      <p>The menu takes one part of the room, and this takes three.</p>
+      <h2 id="music">Music</h2>
+      <p>The links in the menu jump to the id of a heading.</p>
+    </div>
+  </div>
+</body>
+</html>

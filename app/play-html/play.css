@@ -1,0 +1,80 @@
+/* What play-html has and gljch has not. Everything else is gljch's own, linked
+   from ../interface/ in index.html. */
+
+/* The page being made, under everything: where gljch has its canvas. It
+   starts under the masthead, as a page in a browser starts under its bar: a
+   page has its menu and its title at the top. Pages are white unless they say
+   otherwise, like in any browser. */
+.page {
+  position: fixed;
+  inset: var(--masthead) 0 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: calc(100% - var(--masthead));
+  border: 0;
+  background: #fff;
+  color-scheme: light;
+}
+
+/* As on a phone held upright, in the middle of the screen. */
+.page.is-phone {
+  inset: auto;
+  top: calc(var(--masthead) + 8px);
+  left: round(down, 50vw - 195px, 1px);
+  width: 390px;
+  height: min(844px, 100dvh - var(--masthead) - 24px);
+  outline: var(--line) solid var(--ink);
+}
+#phone.is-on { background: var(--fill); color: var(--paper); }
+
+/* A capture draws the page itself: see site.js. The interface goes over it. */
+html.is-capturing { background: transparent; }
+html.is-capturing .page { background: none; }
+
+/* --- suggestions while typing */
+
+.complete {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(560px, 90%);
+  margin: 0;
+  padding: 0;
+  border: var(--border);
+  background: var(--paper);
+  list-style: none;
+  font: var(--text-small)/1.4 var(--font-code);
+}
+.complete__item {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 6px 12px;
+  color: var(--dim);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.complete__item code { color: var(--ink); font: 600 var(--text)/1.4 var(--font-code); }
+.complete__item span { overflow: hidden; text-overflow: ellipsis; }
+.complete__item[aria-selected="true"] { background: var(--fill); color: var(--paper); }
+.complete__item[aria-selected="true"] code { color: var(--paper); }
+@media (hover: hover) { .complete__item:hover:not([aria-selected="true"]) { background: #333; } }
+
+/* --- a picture in a tab of its own */
+
+.editor__picture { display: grid; place-items: center; overflow: auto; padding: 24px; }
+.editor__picture figure { margin: 0; text-align: center; }
+.editor__picture img {
+  max-width: 100%;
+  max-height: calc(var(--h, 400px) - 140px);
+  background: var(--hatch);
+  outline: var(--line) solid var(--ink);
+}
+.editor__picture figcaption { margin-top: 16px; padding: 4px 8px; background: var(--paper); color: var(--dim); }
+.editor__picture code { color: var(--code-string); }
+.tab--picture { gap: 6px; }
+
+.example__files { color: var(--dim); }

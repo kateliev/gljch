@@ -1,0 +1,11 @@
+[
+  { "files": ["index.html"], "title": "Hello, web", "note": "A first page: headings, text, a list and a link. The link goes to page2.html, which is not there yet: click it, then make it with the + at the tabs." },
+  { "files": ["two-columns.html"], "title": "Two columns", "note": "A flex row with two boxes in it, each flex: 1, so they share the room. Make one flex: 2." },
+  { "files": ["sidebar.html"], "title": "Sidebar and main part", "note": "The same flex row, with flex: 1 and flex: 3: a narrow menu and a wide page." },
+  { "files": ["header-footer.html"], "title": "Header, middle and footer", "note": "A flex column at least as tall as the window (min-height: 100vh). The middle has flex: 1, so the footer stays at the bottom." },
+  { "files": ["frames-site.html", "home.html", "about.html"], "title": "The classic frames site", "note": "A menu on the left, and an iframe named main on the right. The links say target=\"main\", so their pages open in there. Three pages, three tabs." },
+  { "files": ["party.html"], "title": "Party", "note": "Things that move: :hover with a transition, transform to turn and grow, and an animation from @keyframes." },
+  { "files": ["riddles.html"], "title": "Riddles and a table", "note": "details and summary keep the answers secret until they are clicked. And a table, with rows of cells." },
+  { "files": ["magic.html"], "title": "Magic extras", "note": "Text anybody can change with contenteditable, a slider and a colour picker. They do nothing more without JavaScript, but you can play with them." },
+  { "files": ["frameset.html", "menu.html", "home.html", "about.html"], "title": "History corner: a frameset", "note": "How a site with a menu was made in the 1990s: a page of frames instead of a body. Not HTML any more, but browsers still show it." }
+]
