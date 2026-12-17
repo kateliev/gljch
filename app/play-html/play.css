@@ -17,6 +17,15 @@
   color-scheme: light;
 }
 
+/* What shows above the page, around the masthead and the help's tabs, has
+   the page's colour: main.js reads it from the page each time it loads.
+   Around a phone it stays black. */
+:root { --band: var(--page-colour, var(--paper)); }
+:root:has(.page.is-phone) { --band: var(--paper); }
+html { background: var(--band); }
+.help { background: var(--band); }
+.help__page { background: var(--paper); }
+
 /* As on a phone held upright, in the middle of the screen. */
 .page.is-phone {
   inset: auto;
@@ -29,7 +38,7 @@
 #phone.is-on { background: var(--fill); color: var(--paper); }
 
 /* A capture draws the page itself: see site.js. The interface goes over it. */
-html.is-capturing { background: transparent; }
+html.is-capturing:is(*, :has(.page.is-phone)) { background: transparent; }
 html.is-capturing .page { background: none; }
 
 /* --- suggestions while typing */
