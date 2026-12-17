@@ -43,7 +43,7 @@ export async function start({ hasSite }) {
       if (before) site.remove(before);
       queue(async () => {
         await site.write(file.name, file.kind === 'picture' ? file.blob : file.code);
-        if (tabs.current && (file === tabs.current || file.kind === 'picture')) site.show(tabs.current);
+        if (tabs.current && (file === tabs.current || file.kind === 'picture')) site.show(file === tabs.current ? file : tabs.current, { how: 'reload' });
       });
     },
     onClose(file) {
@@ -66,15 +66,16 @@ export async function start({ hasSite }) {
     if (isLive) timer = setTimeout(render, LIVE_DELAY_MS);
   }
 
-  // Writes the page in front to the site, and shows it.
-  function render() {
+  // Writes the page in front to the site, and shows it: changed in place,
+  // or loaded fresh (Ctrl+Enter).
+  function render({ fresh = false } = {}) {
     clearTimeout(timer);
     const file = tabs.current;
     if (!file || file.kind === 'picture') return show(file);
     const { code } = file;
     queue(async () => {
       await site.write(file.name, code);
-      if (file === tabs.current) site.show(file);
+      if (file === tabs.current) site.show(file, { how: fresh ? 'reload' : 'update', code });
     });
     sayHow(file);
   }
@@ -82,7 +83,7 @@ export async function start({ hasSite }) {
   // Another tab, without writing anything: what the site has is shown.
   function show(file) {
     if (!file) return;
-    queue(() => site.show(file));
+    queue(() => site.show(file, { how: 'open' }));
     sayHow(file);
   }
 
@@ -303,7 +304,7 @@ export async function start({ hasSite }) {
 
   let help = null;
   const actions = {
-    render,
+    render: () => render({ fresh: true }),
     toggleLive: () => setLive(!isLive),
     save,
     saveSite,

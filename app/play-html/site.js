@@ -6,6 +6,8 @@
 // Without a service worker (some private windows), the page in front is shown
 // on its own, and links between pages go nowhere.
 
+import { morph } from './morph.js';
+
 const CACHE = 'play-html-site'; // the same in sw.js
 const TYPES = {
   html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
@@ -63,20 +65,33 @@ export function createSite(frame, { hasSite, onVisit, onKey }) {
     return found;
   }
 
-  // Shows a page that has changed, or another one. A page that is already on
-  // the screen, even in a frame, loads again where it is, and keeps its scroll.
-  function show(file) {
-    if (!hasSite) {
-      if (file.kind === 'picture') return;
-      shown = file.name;
-      frame.removeAttribute('src');
-      frame.srcdoc = file.code;
-      return;
-    }
+  // Shows a file. how:
+  //   'update'  the code has changed: a page that is on the screen, even in a
+  //             frame, changes in place (morph.js), and loads again only if
+  //             that goes wrong
+  //   'reload'  whatever shows the file loads again, fresh
+  //   'open'    another tab: its page comes to the front, unless it is
+  //             already on the screen
+  // A picture, or a .css file, is never changed in place: the page in front
+  // loads again.
+  function show(file, { how = 'update', code = file.code } = {}) {
+    const reloadShown = () => { if (hasSite && shown) for (const win of windowsWith(shown)) win.location.reload(); };
+    if (file.kind === 'picture') return reloadShown();
+    if (!hasSite) return showAlone(file, how, code);
     const there = windowsWith(file.name);
-    if (there.length) for (const win of there) win.location.reload();
-    else if (isPage(file.name) || !shown) go(file.name);
-    else for (const win of windowsWith(shown)) win.location.reload(); // a picture: whatever shows it loads again
+    if (!there.length) return isPage(file.name) || !shown ? go(file.name) : reloadShown(); // a .css: the page that uses it loads again
+    if (how === 'open') return;
+    for (const win of there) if (how === 'reload' || !morph(win, code)) win.location.reload();
+  }
+
+  // Without a service worker the page is written into the frame itself.
+  function showAlone(file, how, code) {
+    if (how === 'open' && shown === file.name) return;
+    const isThere = shown === file.name && how === 'update' && frame.contentWindow && morph(frame.contentWindow, code);
+    if (isThere) return;
+    shown = file.name;
+    frame.removeAttribute('src');
+    frame.srcdoc = code;
   }
 
   function go(name) {

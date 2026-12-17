@@ -43,6 +43,20 @@ async def check(browser, address, device):
 
     shown = page.frame_locator("#page")
 
+    # A mark on the page's window: a reload takes it away.
+    async def mark():
+        await page.evaluate("document.querySelector('#page').contentWindow.mark = 1")
+
+    async def is_marked():
+        return await page.evaluate("document.querySelector('#page').contentWindow.mark === 1")
+
+    async def is_fresh():
+        """The page on the screen is exactly what its code makes."""
+        return await page.evaluate("""(code) => {
+            const fresh = new DOMParser().parseFromString(code, 'text/html');
+            return document.querySelector('#page').contentDocument.documentElement.outerHTML === fresh.documentElement.outerHTML; }""",
+            await page.locator(CODE).input_value())
+
     async def heading():
         return await shown.locator("h1").first.text_content(timeout=1000) if await shown.locator("h1").count() else None
 
@@ -52,11 +66,14 @@ async def check(browser, address, device):
     await wait_for("the first page does not show", lambda: _is(heading(), "Hello, web!"))
     expect((await status()).startswith("live"), f"status: {await status()}")
 
-    # The page follows the code.
+    # The page follows the code, in place: it is not loaded again.
     code = page.locator(CODE)
     text = await code.input_value()
+    await mark()
     await code.fill(text.replace("Hello, web!", "Hi there"))
     await wait_for("the page does not follow the code", lambda: _is(heading(), "Hi there"))
+    expect(await is_marked(), "typing loaded the page again")
+    expect(await is_fresh(), "the changed page is not what its code makes")
 
     # A hint for a tag that is not closed
     await code.fill(text.replace("<b>right now</b>", "<b>right now"))
@@ -112,8 +129,10 @@ async def check(browser, address, device):
     await page.locator(CODE).fill(text.replace("Hello, web!", "Not yet"))
     await page.wait_for_timeout(600)
     expect(await heading() != "Not yet", "the page changed while paused")
+    await mark()
     await page.locator(CODE).press("Control+Enter")
     await wait_for("Ctrl+Enter does not show it", lambda: _is(heading(), "Not yet"))
+    expect(not await is_marked(), "Ctrl+Enter did not load the page fresh")
     await page.click("#play")
 
     # Frames: a link in the menu opens its page in the iframe
@@ -130,6 +149,42 @@ async def check(browser, address, device):
     await wait_for("the link does not open in the iframe", lambda: _has(inner.locator("h1").text_content(timeout=1000), "About me"))
 
     await page.keyboard.press("Escape")
+    # Typing in the page with the iframe keeps the iframe where its link took it.
+    await mark()
+    frames = await page.locator(CODE).input_value()
+    await page.locator(CODE).fill(frames.replace(">Home<", ">Start<"))
+    await wait_for("the menu does not change", lambda: _is(shown.locator(".menu a").first.text_content(timeout=1000), "Start"))
+    expect(await is_marked(), "typing loaded the frames page again")
+    expect(await _has(inner.locator("h1").text_content(timeout=1000), "About me"), "typing took the iframe back to its first page")
+
+    # Every example, changed in the ways typing changes a page: each time
+    # without a reload, and each time exactly what the code makes.
+    if device is LAPTOP:
+        count = await page.locator("[data-load]").count()
+        for i in range(count):
+            await page.keyboard.press("F1")
+            await page.click("#tab-examples")
+            await page.locator("[data-load]").nth(i).click()
+            if await page.is_visible("#help"):
+                await page.keyboard.press("F1")
+            await page.wait_for_timeout(500)
+            name = await page.input_value(".tab.is-open .tab__name")
+            original = await page.locator(CODE).input_value()
+            is_frameset = "<frameset" in original
+            body = original.find(">", original.find("<body")) + 1 if "<body" in original else original.find("<head>")
+            edits = [
+                original[:body] + "\n  <p>A new one, <b>bold</b></p>" + original[body:],  # put in
+                original[:body] + "\n  <p class=\"x\" style=\"color: red\">A new one</p>" + original[body:],  # attributes
+                original.replace("</title>", " 2</title>").replace("<h1", "<h2", 1).replace("</h1>", "</h2>", 1),  # changed
+                original,  # taken out again
+            ]
+            for n, edit in enumerate(edits):
+                await mark()
+                await page.locator(CODE).fill(edit)
+                await page.wait_for_timeout(450)
+                await wait_for(f"{name}, edit {n}: not what the code makes", is_fresh)
+                if not is_frameset:
+                    expect(await is_marked(), f"{name}, edit {n}: loaded again")
 
     # The whole site as a zip
     async with page.expect_download() as info:
