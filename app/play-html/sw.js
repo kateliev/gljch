@@ -62,7 +62,7 @@ function missing(name, names) {
 <body>
 <h1>404: there is no ${escape(name)} in your site</h1>
 ${near ? `<p>There is <b>${escape(near)}</b>: capital letters count in a file name.</p>` : ''}
-<p>A link finds a page by its file name, which is the name on its tab. Make a tab called <b>${escape(name)}</b>, or link to one of these:</p>
+<p>A link finds a page by its file name, which is the name on its tab. Press <b>Esc</b> and click <b>make ${escape(name)}</b> in the bar (or <b>+</b> at the tabs), or link to one of these:</p>
 <ul>${pages.map((each) => `<li><a href="${escape(encodeURI(each))}">${escape(each)}</a></li>`).join('')}</ul>
 </body></html>`;
 }

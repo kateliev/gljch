@@ -120,8 +120,68 @@ async def check(browser, address, device):
     await shown.locator("a").first.click()
     await wait_for("the link back does not open index.html's tab",
                    lambda: _is(page.input_value(".tab.is-open .tab__name"), "index.html"))
+    expect(not await page.is_visible("#editor"), "following a link popped up the hidden code window")
 
     await page.keyboard.press("Escape")
+
+    # One-click "make <file>" from a 404 link
+    await page.locator(CODE).fill('<h1>Start</h1><a href="secret-room.html">enter</a>')
+    await wait_for("Start does not show", lambda: _is(heading(), "Start"))
+    await page.keyboard.press("Control+Shift+H")
+    await shown.locator("a").first.click()
+    await wait_for("secret-room.html does not 404", lambda: _has(heading(), "404"))
+    await page.keyboard.press("Escape")
+    expect("make secret-room.html" in (await status() or ""), f"no make button in status: {await status()}")
+    await page.click(".status__button")
+    expect(await page.input_value(".tab.is-open .tab__name") == "secret-room.html", "make button did not open secret-room.html")
+    await wait_for("secret-room.html is still 404 after making it", lambda: _is(heading(), None))
+    await page.click('.tab:has([aria-label="Open index.html"])')
+    await page.locator(CODE).fill(text)
+    await wait_for("index.html did not come back", lambda: _is(heading(), "Hello, web!"))
+
+    # X-Ray boxes (F2), Alt+click jump to tag, Ctrl+/ comment toggle, and colour swatch
+    if device is LAPTOP:
+        await page.keyboard.press("F2")
+        outline = await page.evaluate("getComputedStyle(document.querySelector('#page').contentDocument.querySelector('h1')).outlineStyle")
+        expect(outline == "dashed", f"F2 did not outline boxes: {outline}")
+        expect(await is_fresh(), "F2 boxes mutated the page's HTML")
+        await page.keyboard.press("F2")
+        outline_off = await page.evaluate("getComputedStyle(document.querySelector('#page').contentDocument.querySelector('h1')).outlineStyle")
+        expect(outline_off == "none", f"second F2 did not remove boxes: {outline_off}")
+
+        # Alt+click on <h2> in the live page jumps to <h2> in the editor
+        await page.keyboard.press("Control+Shift+H")
+        await shown.locator("h2").first.click(modifiers=["Alt"])
+        expect(await page.is_visible("#editor"), "Alt+click did not bring back the editor")
+        selected = await page.evaluate("""() => {
+            const el = document.querySelector('.editor__page.is-open .editor__input');
+            return el.value.slice(el.selectionStart, el.selectionEnd); }""")
+        expect(selected == "<h2>", f"Alt+click selected {selected!r} instead of '<h2>'")
+
+        # Ctrl+/ toggles HTML comments on and off
+        await page.keyboard.press("ArrowRight")
+        await page.keyboard.press("Control+/")
+        expect("<!-- <h2>Things I like</h2> -->" in await code.input_value(), "Ctrl+/ did not comment the line")
+        await page.keyboard.press("Control+/")
+        expect("<!-- <h2>" not in await code.input_value(), "second Ctrl+/ did not uncomment the line")
+
+        # Colour swatch appears when cursor sits on a CSS colour and updates live
+        at_black = (await code.input_value()).index("black") + 2
+        await page.evaluate(f"""() => {{
+            const el = document.querySelector('{CODE}');
+            el.focus();
+            el.setSelectionRange({at_black}, {at_black});
+            el.dispatchEvent(new KeyboardEvent('keyup', {{ key: 'ArrowRight' }}));
+        }}""")
+        expect(await page.is_visible(".editor__swatch"), "no colour swatch on 'black'")
+        await page.evaluate("""() => {
+            const picker = document.querySelector('.editor__picker');
+            picker.value = '#112233';
+            picker.dispatchEvent(new Event('input'));
+        }""")
+        expect("#112233" in await code.input_value(), "colour picker did not update code")
+        await code.fill(text)
+        await wait_for("restored page did not render", lambda: _is(heading(), "Hello, web!"))
 
     # Pause, and Ctrl+Enter
     await page.click("#play")
@@ -156,6 +216,13 @@ async def check(browser, address, device):
     await wait_for("the menu does not change", lambda: _is(shown.locator(".menu a").first.text_content(timeout=1000), "Start"))
     expect(await is_marked(), "typing loaded the frames page again")
     expect(await _has(inner.locator("h1").text_content(timeout=1000), "About me"), "typing took the iframe back to its first page")
+
+    # Send QR dialog with a 6-file multi-page site
+    await page.click("#send")
+    await wait_for("send did not open", lambda: page.is_visible("#send-panel"))
+    expect(await page.is_visible("#send-panel canvas"), "send did not show QR code")
+    await page.keyboard.press("Escape")
+    expect(not await page.is_visible("#send-panel"), "Esc did not close send dialog")
 
     # Every example, changed in the ways typing changes a page: each time
     # without a reload, and each time exactly what the code makes.
@@ -192,6 +259,41 @@ async def check(browser, address, device):
     download = await info.value
     names = set(zipfile.ZipFile(io.BytesIO(open(await download.path(), "rb").read())).namelist())
     expect({"index.html", "page2.html", "frames-site.html", "home.html", "about.html"} <= names, f"in the zip: {names}")
+
+    if device is LAPTOP:
+        # Load "One style, two pages" (zine.html + secret.html + style.css) and verify editing style.css repaints zine.html
+        await page.keyboard.press("F1")
+        await page.click("#tab-examples")
+        await page.locator("article.example", has_text="One style, two pages").locator("[data-load]").click()
+        if await page.is_visible("#help"):
+            await page.keyboard.press("F1")
+        await wait_for("zine.html did not open", lambda: _has(heading(), "NEON ZINE"))
+        await page.click('.tab:has([aria-label="Open style.css"])')
+        css_input = page.locator(CODE)
+        css_text = await css_input.input_value()
+        await css_input.fill(css_text.replace("color: gold;", "color: rgb(1, 2, 3);"))
+        await wait_for("editing style.css did not repaint zine.html", lambda: _is(
+            page.evaluate("getComputedStyle(document.querySelector('#page').contentDocument.querySelector('h1')).color"),
+            "rgb(1, 2, 3)",
+        ))
+
+        href = await page.evaluate("""async () => {
+            const { makeSiteLink } = await import('./link.js');
+            const made = await makeSiteLink([
+                { name: 'a.html', code: '<h1>From link</h1><a href="b.html">b</a>' },
+                { name: 'b.html', code: '<h1>Second from link</h1>' },
+            ]);
+            return made.href;
+        }""")
+        fresh_ctx = await browser.new_context(**LAPTOP)
+        fresh_page = await fresh_ctx.new_page()
+        await fresh_page.goto(href)
+        await fresh_page.wait_for_selector(".tab.is-open", timeout=10000)
+        await wait_for("shared link did not render a.html",
+                       lambda: _is(fresh_page.frame_locator("#page").locator("h1").first.text_content(timeout=1000), "From link"))
+        expect("#s=" not in fresh_page.url, f"hash stayed in url: {fresh_page.url}")
+        expect(await fresh_page.locator(".tab").count() == 2, "shared link did not open both tabs")
+        await fresh_ctx.close()
 
     if device is PHONE:
         boxes = await page.evaluate("""() => ['.top', '.tabs', '#editor', '.bar'].map((s) => {

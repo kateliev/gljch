@@ -20,7 +20,9 @@ export const TAGS = {
   input: { snippet: '<input type="|">', attributes: ['type', 'value', 'min', 'max'] },
   html: { block: true }, head: { block: true }, body: { block: true }, title: {},
   meta: { snippet: '<meta charset="utf-8">', attributes: ['charset', 'name', 'content'] },
+  link: { snippet: '<link rel="stylesheet" href="|">', attributes: ['rel', 'href'] },
   style: { block: true },
+  marquee: { attributes: ['direction', 'scrollamount'] },
   frameset: { snippet: '<frameset cols="|">\n</frameset>', attributes: ['cols', 'rows'] },
   frame: { snippet: '<frame src="|" name="">', attributes: ['src', 'name'] },
 };
@@ -37,6 +39,8 @@ export const VALUES = {
   target: ['_blank', 'main'],
   type: ['range', 'color'],
   charset: ['utf-8'],
+  rel: ['stylesheet'],
+  direction: ['left', 'right', 'up', 'down'],
 };
 
 const COLOURS = ['red', 'orange', 'gold', 'yellow', 'lime', 'green', 'skyblue', 'blue', 'purple', 'hotpink', 'pink', 'tomato', 'black', 'white', 'gray', '#ff0', '#00ffcc'];
@@ -63,6 +67,7 @@ export const CSS = {
   flex: ['1', '2', '3'],
   'align-items': ['center', 'stretch'],
   transform: ['rotate(10deg)', 'scale(1.5)'],
+  filter: ['invert(1)', 'hue-rotate(90deg)', 'blur(4px)', 'contrast(200%)', 'grayscale(1)'],
   transition: ['all 0.5s', 'transform 1s'],
   animation: ['spin 2s linear infinite'],
 };

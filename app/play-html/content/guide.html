@@ -7,9 +7,9 @@
   <li><b>A page is a text file ending in .html.</b> The name on the tab is the file name. Click it to change it.</li>
   <li><b>Tags open and close:</b> <code>&lt;b&gt;bold&lt;/b&gt;</code>. Some stand alone and never close: <code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;hr&gt;</code>.</li>
   <li><b>Tags go inside each other, like boxes in boxes.</b> What opens last closes first: <code>&lt;p&gt;&lt;b&gt;…&lt;/b&gt;&lt;/p&gt;</code>. The status line says when a tag is not closed.</li>
-  <li><b>A website is a folder:</b> index.html, other pages, pictures. Every tab here is one of its files, and links use their names: <code>&lt;a href="page2.html"&gt;</code>. Click a link in your page and its tab opens.</li>
-  <li><b>Comments</b> are notes for people, and the page shows nothing of them: <code>&lt;!-- like this --&gt;</code>.</li>
-  <li><b>View source:</b> every page on the web is a file like yours. In most browsers, Ctrl+U shows it.</li>
+  <li><b>A website is a folder:</b> index.html, other pages, a .css style sheet, pictures. Every tab here is one of its files, and links use their names: <code>&lt;a href="page2.html"&gt;</code>. Click a link in your page and its tab opens — or if that file does not exist yet, the bar offers a one-click <b>make …</b> button to create it.</li>
+  <li><b>Comments</b> are notes for people, and the page shows nothing of them: <code>&lt;!-- like this --&gt;</code>. Press <kbd>Ctrl</kbd> <kbd>/</kbd> on any line to switch it off and back on.</li>
+  <li><b>View source &amp; drop any page here:</b> every page on the web is a text file like yours. In most browsers, <kbd>Ctrl</kbd> <kbd>U</kbd> shows it — or press <kbd>Ctrl</kbd> <kbd>S</kbd> ("Webpage, HTML Only") on a simple web page and drag that <code>.html</code> file onto this screen to edit it!</li>
 </ul>
 
 <h3>Help while typing</h3>
@@ -18,6 +18,8 @@
   <li>Type <code>&lt;/</code> and the tag that is open comes up first: <kbd>Tab</kbd> closes it.</li>
   <li>A space inside a tag lists what you can write there, and so does <code>style="</code>. In <code>href="</code> and <code>src="</code> come the files of your site.</li>
   <li><kbd>Alt</kbd> <kbd>Up</kbd> and <kbd>Alt</kbd> <kbd>Down</kbd> change the number at the cursor: <code>32px</code> becomes <code>33px</code>. Add <kbd>Shift</kbd> for steps of ten.</li>
+  <li>Click any colour in CSS (like <code>hotpink</code> or <code>#00ffcc</code>) and a colour square pops up above it: click it to pick a new colour live.</li>
+  <li><kbd>Alt</kbd>+click anything on your web page behind the code to jump straight to the tag that made it.</li>
 </ul>
 
 <h3>Keys</h3>
@@ -25,6 +27,8 @@
   <li><kbd>Ctrl</kbd> <kbd>Enter</kbd> load the page fresh, from the start, even when paused. While you type, only what changed changes.</li>
   <li><kbd>Esc</kbd> back to the code. The <b>gljch</b> logo does the same.</li>
   <li><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>H</kbd> hide the code and see the whole page</li>
+  <li><kbd>F2</kbd> outline every box on the page with dashed lines, so invisible <code>&lt;div&gt;</code> boxes show up</li>
+  <li><kbd>Ctrl</kbd> <kbd>/</kbd> comment a line (or selected lines) out and back in</li>
   <li><kbd>Ctrl</kbd> <kbd>S</kbd> save this page, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> save the whole site as a .zip, <kbd>Ctrl</kbd> <kbd>O</kbd> load pages, pictures or a .zip</li>
   <li><kbd>Alt</kbd> <kbd>N</kbd> new page, <kbd>Alt</kbd> <kbd>W</kbd> close it, <kbd>Alt</kbd> <kbd>1</kbd> to <kbd>9</kbd> go to a tab</li>
   <li><kbd>Alt</kbd> <kbd>C</kbd> capture the screen as a picture</li>
@@ -47,7 +51,7 @@
 <p>A new page starts with lines that show nothing: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html&gt;</code>, a <code>&lt;head&gt;</code> with <code>&lt;meta&gt;</code> and <code>&lt;title&gt;</code>, and a <code>&lt;body&gt;</code> for everything that shows. Delete them all, and the page still works: the browser adds what is missing. They are there because a page on the web should say it is HTML, which letters it uses, how it fits a phone, and what its name is.</p>
 
 <h3>History corner</h3>
-<p>In the 1990s, a site with a menu on the left was a <code>&lt;frameset&gt;</code>: one page of <code>&lt;frame&gt;</code>s, each with a page in it. It is not in HTML any more, but browsers still show it, and there is an example. Today an <code>&lt;iframe&gt;</code> and <code>target</code> do the same.</p>
+<p>In the 1990s, a site with a menu on the left was a <code>&lt;frameset&gt;</code>: one page of <code>&lt;frame&gt;</code>s, each with a page in it, often topped with a rolling <code>&lt;marquee&gt;</code>. Neither is in official HTML any more, yet every browser still obeys both — try the example.</p>
 
-<h3>Your work</h3>
-<p>Your pages stay in this browser, and nothing is sent anywhere. To keep them for real, or to put them on the web, press <b>site</b>: a .zip with every file. Unzip it and open index.html in any browser.</p>
+<h3>Your work &amp; sharing</h3>
+<p>Your pages stay in this browser, and nothing is sent anywhere. Press <b>link</b> to copy a link with every text file of your site packed after <code>#</code>, or <b>send</b> to open your site on a phone via QR code. To keep pictures too, or put your site on the web, press <b>site</b>: unzip <code>my-site.zip</code> and open <code>index.html</code> in any browser.</p>

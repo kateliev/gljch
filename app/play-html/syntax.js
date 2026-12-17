@@ -98,7 +98,7 @@ export function css(code, { inBlock = false } = {}) {
     else if (first === '#' && (isValue || depth === 0)) kind = isValue ? 'number' : 'selector';
     else if (/^-?[\d.]/.test(text)) kind = 'number';
     else if (first === '@') kind = 'tag';
-    else if (/^[a-z_-]/i.test(first)) kind = depth === 0 ? 'selector' : isValue ? 'text' : 'property';
+    else if (/^[a-z_-]/i.test(first)) kind = depth === 0 ? 'selector' : isValue ? 'value' : 'property';
     else if (depth === 0 && /[.#:>*]/.test(first)) kind = 'selector';
     tokens.push({ kind, text });
   }

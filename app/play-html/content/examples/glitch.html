@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glitch Booth</title>
+  <style>
+    body { background: black; color: lime; font-family: monospace; text-align: center; padding: 24px; }
+    .poster {
+      display: inline-block;
+      padding: 24px;
+      background: linear-gradient(135deg, hotpink, gold, #00ffcc);
+      color: black;
+      border: 4px solid white;
+      filter: hue-rotate(0deg) contrast(140%);
+    }
+    img { max-width: 280px; filter: hue-rotate(120deg) contrast(220%); }
+  </style>
+</head>
+<body>
+  <h1>⚡ CSS GLITCH BOOTH</h1>
+  <div class="poster">
+    <div style="font-size: 96px">👽</div>
+    <h2>ALIEN ID CARD</h2>
+    <p>Put the cursor on <b>0deg</b> in <code>hue-rotate(0deg)</code> and hold <b>Alt+Up</b>!</p>
+  </div>
+</body>
+</html>
+<!-- DARE: Drop or paste any photo onto this screen! Every <img> gets deep-fried by the img { filter: ... } rule above. -->
+<!-- DARE: Try filter: invert(1) or blur(4px) with Alt+Up and Alt+Down. -->

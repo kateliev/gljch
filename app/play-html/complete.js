@@ -9,7 +9,7 @@ import { BARE, CSS, EVERY_TAG, TAGS, VALUES, VOID } from './words.js';
 const MAX_SHOWN = 8;
 
 // files(): the names of the site's files. hintOf(kind, name): a few words about it.
-export function createComplete(list, { files, hintOf }) {
+export function createComplete(list, { files, hintOf, isCss = () => false }) {
   let input = null;
   let found = null; // { from, to, items: [{ label, snippet, kind }] }
   let chosen = 0;
@@ -41,7 +41,7 @@ export function createComplete(list, { files, hintOf }) {
     const isTyping = event.inputType === 'insertText' || (event.inputType === 'insertCompositionText' && event.data);
     if (!isTyping && !(found && event.inputType?.startsWith('delete'))) return close();
     const { value: code, selectionStart: cursor, selectionEnd } = input;
-    found = cursor === selectionEnd ? suggest(code, cursor, files()) : null;
+    found = cursor === selectionEnd ? suggest(code, cursor, files(), { isCss: isCss() }) : null;
     chosen = 0;
     show();
   }
@@ -115,8 +115,12 @@ function charWidth(style) {
 const starts = (prefix) => (word) => word.toLowerCase().startsWith(prefix.toLowerCase());
 
 // { from, to, items } or null. Exported for the tests.
-export function suggest(code, cursor, files = []) {
+export function suggest(code, cursor, files = [], { isCss = false } = {}) {
   const before = code.slice(0, cursor);
+  if (isCss) {
+    if (before.lastIndexOf('/*') > before.lastIndexOf('*/')) return null;
+    return before.lastIndexOf('{') > before.lastIndexOf('}') ? inCss(before.slice(before.lastIndexOf('{') + 1), cursor) : null;
+  }
   if (before.lastIndexOf('<!--') > before.lastIndexOf('-->')) return null; // in a comment
   let m;
 
@@ -162,7 +166,8 @@ function inTag(text, name, cursor, files) {
     if (!attribute) return null;
     const key = attribute.toLowerCase();
     if (key === 'style') return inCss(value, cursor);
-    const options = ['href', 'src'].includes(key) ? files.filter((file) => file !== value) : VALUES[key] ?? [];
+    const matches = name === 'link' && key === 'href' ? files.filter((file) => /\.css$/i.test(file)) : files;
+    const options = ['href', 'src'].includes(key) ? (matches.length ? matches : files).filter((file) => file !== value) : VALUES[key] ?? [];
     const kind = ['href', 'src'].includes(key) ? 'file' : 'value';
     return result(cursor - value.length, cursor, options.filter(starts(value)).map((option) => ({ label: option, snippet: option, kind, name: option })));
   }

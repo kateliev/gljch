@@ -9,6 +9,7 @@ import { problemOf } from './check.js';
 import { createComplete } from './complete.js';
 import { createEditor } from './editor.js';
 import { createHelp } from './help.js';
+import { createSend, makeSiteLink, takeSiteLink } from './link.js';
 import { createSite, isPage } from './site.js';
 import { createTabs } from './tabs.js';
 import { makeZip, readZip } from './zip.js';
@@ -30,9 +31,13 @@ export async function start({ hasSite }) {
   const complete = createComplete($('#complete'), {
     files: () => tabs.files.map(({ name }) => name),
     hintOf: (kind, name) => hints.get(`${kind}:${name}`) ?? '',
+    isCss: () => /\.css$/i.test(tabs.current?.name ?? ''),
   });
   const editor = createEditor($('#stage'), { onInput, complete });
-  const site = createSite(frame, { hasSite, onVisit, onKey: (event) => onKey(event) });
+  const site = createSite(frame, { hasSite, onVisit, onPick, onKey: (event) => onKey(event) });
+  const sendPanel = createSend($('#send-panel'), {
+    onCopy: (href) => copyText(href, 'copied a link to your site'),
+  });
   const tabs = createTabs($('#tabs'), {
     editor,
     onOpen(file) {
@@ -50,6 +55,7 @@ export async function start({ hasSite }) {
       site.remove(file.name);
       setStatus(`closed ${file.name}, it is not in the site any more.`, '', { label: 'bring it back', onClick: () => { tabs.reopen(); setStatus('ready'); } });
     },
+    onNew: () => newPage(),
     onProblem: (message) => setStatus(message, 'error'),
   });
 
@@ -90,20 +96,47 @@ export async function start({ hasSite }) {
   function sayHow(file) {
     if (file.kind === 'picture') return setStatus(`${file.name} is in the site: <img src="${file.name}"> shows it`);
     if (!hasSite) return setStatus('only this page shows here: this browser window allows no links between pages', 'running');
-    const problem = problemOf(file.code);
+    const problem = isPage(file.name) ? problemOf(file.code) : null;
     if (!isLive) setStatus('paused: the page waits for play, or Ctrl+Enter');
     else if (problem) setStatus(problem);
     else setStatus(`live: ${file.name}`, 'running');
   }
 
-  // A link in the page went to another file of the site: its tab opens too.
-  function onVisit(name) {
+  // A link in the page went to another file of the site: its tab opens too,
+  // or if it is not there yet, the status line offers to make it.
+  function onVisit(name, { inFrame = false } = {}) {
     const file = tabs.find(name);
-    if (!file || file === tabs.current) return;
+    if (!file) {
+      setStatus(`no ${name} yet.`, '', { label: `make ${name}`, onClick: () => makeMissing(name) });
+      return;
+    }
+    if (inFrame || file === tabs.current) return;
     isVisiting = true;
-    tabs.open(file);
+    tabs.open(file, { showCode: false });
     isVisiting = false;
     sayHow(file);
+  }
+
+  function makeMissing(name) {
+    const code = /\.css$/i.test(name) ? 'body {\n  \n}\n' : null;
+    tabs.openBlank(name, code);
+    render({ fresh: true });
+  }
+
+  function newPage() {
+    const missing = site.shown && isPage(site.shown) && !tabs.find(site.shown) ? site.shown : null;
+    if (missing) makeMissing(missing);
+    else tabs.openBlank();
+  }
+
+  function onPick({ name, tag, index }) {
+    const file = tabs.find(name);
+    if (!file || file.kind === 'picture') return;
+    if (file !== tabs.current) tabs.open(file);
+    editor.show(true);
+    const found = file.page.jumpToTag?.(tag, index);
+    if (found) setStatus(`line ${found.line} of ${file.name}: <${tag}>`);
+    else setStatus(`<${tag}>: the browser added this tag for you`);
   }
 
   function setLive(on) {
@@ -137,11 +170,12 @@ export async function start({ hasSite }) {
       status.prepend(icon);
     }
     if (!button) return;
+    inside.textContent = `${text} `;
     const element = document.createElement('button');
     element.className = 'status__button';
     element.textContent = button.label;
     element.onclick = button.onClick;
-    inside.append(' ', element);
+    status.append(element);
   }
 
   // --- files
@@ -210,6 +244,28 @@ export async function start({ hasSite }) {
     setStatus(`saved ${name}`);
   }
 
+  async function copyText(value, message) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus(message);
+    } catch {
+      setStatus('could not copy the link automatically', 'error');
+    }
+  }
+
+  async function copySiteLink() {
+    const made = await makeSiteLink(tabs.files, tabs.current);
+    if (!made) return setStatus('add a page first: pictures do not travel in links', 'error');
+    const note = made.skippedPictures ? ' (pictures stay on this device; use site .zip for them)' : '';
+    await copyText(made.href, `copied a link to ${made.count} ${made.count === 1 ? 'page' : 'pages'}${note}`);
+  }
+
+  async function sendSite() {
+    const made = await makeSiteLink(tabs.files, tabs.current);
+    if (!made) return setStatus('add a page first: pictures do not travel in links', 'error');
+    sendPanel.open(made.href, { skippedPictures: made.skippedPictures });
+  }
+
   function saveSite() {
     tabs.commitName();
     const encoder = new TextEncoder();
@@ -268,6 +324,13 @@ export async function start({ hasSite }) {
 
   function toggleCode() { editor.show(!editor.isVisible); }
 
+  function toggleBoxes() {
+    const on = site.setBoxes();
+    $('#boxes').classList.toggle('is-on', on);
+    $('#boxes').setAttribute('aria-pressed', on);
+    setStatus(on ? 'boxes on: dashed lines show every box (Alt+click anything to find its tag)' : 'boxes off');
+  }
+
   function togglePhone() {
     const on = frame.classList.toggle('is-phone');
     $('#phone').classList.toggle('is-on', on);
@@ -286,6 +349,10 @@ export async function start({ hasSite }) {
 
   // Esc and the logo: back to the code, whatever is open.
   function backToCode() {
+    if (sendPanel.isOpen) {
+      sendPanel.close();
+      return;
+    }
     complete.close();
     editor.show(true);
     editor.focus();
@@ -308,25 +375,31 @@ export async function start({ hasSite }) {
     toggleLive: () => setLive(!isLive),
     save,
     saveSite,
+    copyLink: copySiteLink,
+    send: sendSite,
     load: () => pick('.html,.htm,.zip,.css,.txt,image/*', openFiles),
     picture: () => pick('image/*', openFiles),
     capture: captureAll,
     toggleCode,
+    toggleBoxes,
     togglePhone,
     toggleFullscreen,
     toggleHelp: () => help?.toggle(),
     backToCode,
-    newTab: () => tabs.openBlank(),
+    newTab: newPage,
     closeTab: () => tabs.closeCurrent(),
   };
 
   $('#play').onclick = actions.toggleLive;
   $('#save').onclick = actions.save;
   $('#save-site').onclick = actions.saveSite;
+  $('#link').onclick = actions.copyLink;
+  $('#send').onclick = actions.send;
   $('#load').onclick = actions.load;
   $('#picture').onclick = actions.picture;
   $('#capture').onclick = actions.capture;
   $('#show-code').onclick = actions.toggleCode;
+  $('#boxes').onclick = actions.toggleBoxes;
   $('#phone').onclick = actions.togglePhone;
   $('#fullscreen').onclick = actions.toggleFullscreen;
   $('#open-help').onclick = actions.toggleHelp;
@@ -339,6 +412,7 @@ export async function start({ hasSite }) {
     if (ctrl && event.key === 'Enter') action = actions.render;
     else if (event.key === 'Escape') action = actions.backToCode;
     else if (event.key === 'F1') action = actions.toggleHelp;
+    else if (event.key === 'F2') action = actions.toggleBoxes;
     else if (ctrl && event.shiftKey && event.code === 'KeyH') action = actions.toggleCode;
     else if (ctrl && event.shiftKey && event.code === 'KeyS') action = actions.saveSite;
     else if (ctrl && !event.shiftKey && event.code === 'KeyS') action = actions.save;
@@ -374,10 +448,21 @@ export async function start({ hasSite }) {
   });
 
   const restored = await tabs.restore((name) => site.read(name));
+  const shared = await takeSiteLink().catch(() => ({ broken: true }));
+  if (shared?.files) {
+    const clashes = tabs.openSample(shared.files, { isSample: false, active: shared.active });
+    await site.keepOnly(tabs.files);
+    for (const file of tabs.files) if (file.kind !== 'picture') await site.write(file.name, file.code);
+    render();
+    if (clashes.length) setStatus(`opened link (${clashes.join(' and ')} got a number so your own stay safe)`);
+    else setStatus(`opened ${shared.files.length} ${shared.files.length === 1 ? 'page' : 'pages'} from the link`);
+    return;
+  }
   await site.keepOnly(tabs.files);
   if (!restored) tabs.openSample(content.examples[0].files);
   else for (const file of tabs.files) if (file.kind !== 'picture') await site.write(file.name, file.code);
   render();
+  if (shared?.broken) setStatus('could not open the site in that link: it looks cut off or damaged', 'error');
 }
 
 function typeOfPicture(name) {

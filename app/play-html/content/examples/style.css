@@ -1,0 +1,28 @@
+body {
+  background: #0a0a0f;
+  color: white;
+  font-family: monospace;
+  padding: 24px;
+}
+
+nav a {
+  color: #00ffcc;
+  font-size: 18px;
+}
+
+.card {
+  margin-top: 24px;
+  padding: 24px;
+  background: #181026;
+  border: 4px dashed hotpink;
+  transform: rotate(-1deg);
+}
+
+h1 {
+  color: gold;
+  font-size: 42px;
+  margin-top: 0;
+}
+
+/* DARE: Click hotpink or gold above and drag the colour picker! */
+/* DARE: Put the cursor on -1deg and press Alt+Up or Alt+Down to tilt every card on the site. */

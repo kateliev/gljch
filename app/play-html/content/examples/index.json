@@ -1,11 +1,15 @@
 [
-  { "files": ["index.html"], "title": "Hello, web", "note": "A first page: headings, text, a list and a link. The link goes to page2.html, which is not there yet: click it, then make it with the + at the tabs." },
-  { "files": ["two-columns.html"], "title": "Two columns", "note": "A flex row with two boxes in it, each flex: 1, so they share the room. Make one flex: 2." },
+  { "files": ["index.html"], "title": "Hello, web", "note": "A first page: headings, text, a list and a link. The link goes to page2.html, which is not there yet: click it, then press make page2.html in the bar." },
+  { "files": ["two-columns.html"], "title": "Two columns", "note": "A flex row with two boxes in it, each flex: 1, so they share the room. Press F2 to see every box outlined." },
   { "files": ["sidebar.html"], "title": "Sidebar and main part", "note": "The same flex row, with flex: 1 and flex: 3: a narrow menu and a wide page." },
   { "files": ["header-footer.html"], "title": "Header, middle and footer", "note": "A flex column at least as tall as the window (min-height: 100vh). The middle has flex: 1, so the footer stays at the bottom." },
   { "files": ["frames-site.html", "home.html", "about.html"], "title": "The classic frames site", "note": "A menu on the left, and an iframe named main on the right. The links say target=\"main\", so their pages open in there. Three pages, three tabs." },
+  { "files": ["news.html"], "title": "Fake breaking news", "note": "Every official-looking web page is just text in boxes. Rewrite the headline right on the page, or save any web page with Ctrl+S and drop it here." },
+  { "files": ["door.html", "cave.html", "trap.html"], "title": "Dungeon of doors", "note": "A choose-your-own-adventure game made out of .html files and links. One room links to treasure.html, which is yours to make!" },
+  { "files": ["zine.html", "secret.html", "style.css"], "title": "One style, two pages", "note": "Two HTML pages wearing the same style.css file through <link rel=\"stylesheet\">. Change one colour in style.css and the whole site repaints." },
+  { "files": ["glitch.html"], "title": "CSS glitch booth", "note": "CSS filter bends colours, flips them or blurs them. Drop any photo on the screen and hold Alt+Up on hue-rotate(0deg)." },
   { "files": ["party.html"], "title": "Party", "note": "Things that move: :hover with a transition, transform to turn and grow, and an animation from @keyframes." },
   { "files": ["riddles.html"], "title": "Riddles and a table", "note": "details and summary keep the answers secret until they are clicked. And a table, with rows of cells." },
   { "files": ["magic.html"], "title": "Magic extras", "note": "Text anybody can change with contenteditable, a slider and a colour picker. They do nothing more without JavaScript, but you can play with them." },
-  { "files": ["frameset.html", "menu.html", "home.html", "about.html"], "title": "History corner: a frameset", "note": "How a site with a menu was made in the 1990s: a page of frames instead of a body. Not HTML any more, but browsers still show it." }
+  { "files": ["frameset.html", "menu.html", "home.html", "about.html"], "title": "History corner: frameset and marquee", "note": "How 1990s home pages were built: a frameset instead of a body, and a rolling <marquee>. Taken out of official HTML years ago, and browsers still obey both." }
 ]

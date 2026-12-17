@@ -28,7 +28,7 @@ export const pageTemplate = (title) => `<!DOCTYPE html>
 </html>
 `;
 
-export function createTabs(strip, { editor, onOpen, onChange, onClose, onProblem }) {
+export function createTabs(strip, { editor, onOpen, onChange, onClose, onNew, onProblem }) {
   const row = $('.tabs__row', strip);
   const back = $('.tabs__more--back', strip.parentElement);
   const next = $('.tabs__more--next', strip.parentElement);
@@ -43,7 +43,7 @@ export function createTabs(strip, { editor, onOpen, onChange, onClose, onProblem
     const clean = unusedName(cleanName(name, 'page.html', kind === 'picture' ? '.png' : '.html'));
     const file = kind === 'picture'
       ? { name: clean, kind, blob, saved: '', isSample: false, code: '', page: editor.createPicture(URL.createObjectURL(blob), clean) }
-      : { name: clean, kind, saved, isSample, page: editor.createPage(code), get code() { return this.page.code; } };
+      : { name: clean, kind, saved, isSample, page: editor.createPage(code, clean), get code() { return this.page.code; } };
     file.tab = createTab(file);
     place(file, files.length);
     onChange(file);
@@ -55,15 +55,15 @@ export function createTabs(strip, { editor, onOpen, onChange, onClose, onProblem
     files.splice(index, 0, file);
   }
 
-  function open(file) {
+  function open(file, { showCode = true } = {}) {
     if (!file) return;
     commitName();
     current = file;
     editor.openPage(file.page);
-    editor.show(true);
+    if (showCode) editor.show(true);
     for (const each of files) refresh(each);
     reveal(file.tab);
-    if (!isTouch) editor.focus();
+    if (showCode && !isTouch) editor.focus();
     remember();
     onOpen(file);
   }
@@ -79,27 +79,28 @@ export function createTabs(strip, { editor, onOpen, onChange, onClose, onProblem
   }
 
   // A new page, numbered: page2.html, page3.html. The first is index.html,
-  // the page a website opens with.
-  function openBlank() {
+  // the page a website opens with. If a missing page was asked for, use its name.
+  function openBlank(wanted = null, code = null) {
     const names = new Set(files.map(({ name }) => name));
-    let name = 'index.html';
+    const chosen = typeof wanted === 'string' && wanted ? cleanName(wanted) : null;
+    let name = chosen && !names.has(chosen) ? chosen : 'index.html';
     for (let n = 2; names.has(name); n++) name = `page${n}.html`;
-    openNew({ name, code: pageTemplate(name.replace(/\.html$/, '')), isSample: true }, { makeWay: false });
+    return openNew({ name, code: code ?? pageTemplate(name.replace(/\.html?$/i, '')), isSample: !chosen }, { makeWay: false });
   }
 
-  // An example is a few files: they all open, and the first one is in front.
-  // Its links use its own names, so a name that is taken by a changed file is
-  // said out loud.
-  function openSample(sources) {
+  // An example (or a shared link) is a few files: they all open, and the chosen
+  // one is in front. Its links use its own names, so a name that is taken by a
+  // changed file is said out loud.
+  function openSample(sources, { isSample = true, active = 0 } = {}) {
     const clashes = [];
     const opened = sources.map(({ name, code }) => {
       const same = files.find((file) => file.name === name);
       if (same && same.code === code) return same;
       if (same && same.isSample && !isChanged(same)) take(same);
       else if (same) clashes.push(name);
-      return add({ name, code, isSample: true });
+      return add({ name, code, isSample });
     });
-    open(opened[0]);
+    open(opened[active] ?? opened[0]);
     return clashes;
   }
 
@@ -275,7 +276,7 @@ export function createTabs(strip, { editor, onOpen, onChange, onClose, onProblem
     return true;
   }
 
-  newButton.onclick = openBlank;
+  newButton.onclick = () => (onNew ? onNew() : openBlank());
   strip.addEventListener('wheel', (event) => { strip.scrollLeft += event.deltaY; }, { passive: true });
 
   return {
@@ -283,7 +284,7 @@ export function createTabs(strip, { editor, onOpen, onChange, onClose, onProblem
     get files() { return files; },
     find: (name) => files.find((file) => file.name === name),
     add,
-    open: (index) => open(typeof index === 'number' ? files[index] : index),
+    open: (index, options) => open(typeof index === 'number' ? files[index] : index, options),
     openNew,
     openBlank,
     openSample,

@@ -302,7 +302,7 @@ IMPORT = re.compile(r"""^\s*(?:import|export)\s*(?:[\w\s$*{},]+\bfrom\s*)?['"]([
 
 LAYERS = {"engine": {"engine"}, "api": {"api", "engine"}, "interface": {"interface/shared", "api", "engine"},
           # play-html: a page of its own, which borrows parts of gljch's interface and changes none
-          "play-html": {"play-html", "interface/shared", "interface/editor", "interface/help", "interface/capture"}}
+          "play-html": {"play-html", "interface/shared", "interface/editor", "interface/help", "interface/capture", "interface/send"}}
 
 
 def home(path):

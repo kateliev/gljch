@@ -59,7 +59,7 @@ body:has(.page.is-phone)::before { content: none; }
   height: min(844px, 100dvh - var(--masthead) - 24px);
   outline: var(--line) solid var(--ink);
 }
-#phone.is-on { background: var(--fill); color: var(--paper); }
+#phone.is-on, #boxes.is-on { background: var(--fill); color: var(--paper); }
 
 /* A capture draws the page itself: see site.js. The interface goes over it. */
 html.is-capturing:is(*, :has(.page.is-phone)) { background: transparent; }
@@ -96,6 +96,42 @@ html.is-capturing .page { background: none; }
 .complete__item[aria-selected="true"] code { color: var(--paper); }
 @media (hover: hover) { .complete__item:hover:not([aria-selected="true"]) { background: #333; } }
 
+/* Where scrollbars take room inside the textarea (Windows), the mirror and the
+   line numbers leave the same room so scrollTop never stops half a line early. */
+.editor__code {
+  width: calc(100% - var(--bar-w, 0px));
+  height: calc(100% - var(--bar-h, 0px));
+}
+.editor__numbers {
+  bottom: var(--bar-h, 0px);
+}
+
+/* --- colour picker chip above the colour at the cursor */
+
+.editor__swatch {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: var(--border);
+  background: var(--swatch, #fff);
+  cursor: pointer;
+}
+.editor__picker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* --- a picture in a tab of its own */
 
 .editor__picture { display: grid; place-items: center; overflow: auto; padding: 24px; }
@@ -111,3 +147,13 @@ html.is-capturing .page { background: none; }
 .tab--picture { gap: 6px; }
 
 .example__files { color: var(--dim); }
+
+/* An action in the status line (make page2.html, bring it back) stays in reach
+   even when the bar is full: the message gives way before the button does. */
+.bar .status:has(.status__button) { display: flex; align-items: center; gap: 6px; }
+.bar .status:has(.status__button) .status__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bar .status__button { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px), (max-height: 560px) {
+  .bar .status:has(.status__button) { flex-wrap: wrap; gap: 0 6px; }
+  .bar .status__button { max-width: 100%; }
+}
