@@ -540,7 +540,9 @@ async def a_held_key_is_held_until_it_is_let_go(g):
         await g.page.keyboard.up("ArrowUp")
         await g.page.wait_for_timeout(100)
         await g.page.keyboard.up("W")
-    seen = await watch(g, "const now = `${held('ArrowUp')} ${held('w')} ${held('x')}`; if (now !== seen.at(-1)) seen.push(now)", act)
+    # Until both are let go, not for a fixed time: a slow machine may take longer.
+    look = "const now = `${held('ArrowUp')} ${held('w')} ${held('x')}`; if (now !== seen.at(-1)) seen.push(now); if (seen.length > 1 && now === 'false false false') throw JSON.stringify(seen)"
+    seen = await watch(g, look, act, seconds=5)
     equal([seen[0], *seen[-3:]], ["false false false", "true true false", "false true false", "false false false"])
 
 
