@@ -17,14 +17,38 @@
   color-scheme: light;
 }
 
-/* What shows above the page, around the masthead and the help's tabs, has
-   the page's colour: main.js reads it from the page each time it loads.
-   Around a phone it stays black. */
-:root { --band: var(--page-colour, var(--paper)); }
-:root:has(.page.is-phone) { --band: var(--paper); }
-html { background: var(--band); }
-.help { background: var(--band); }
+/* Above the page, where the masthead is, a band hatched like the shadows: the
+   masthead stands on it. The help's tabs stand on the same hatching. Around a
+   phone it is black.
+
+   Its lines are grey, not white: a big area of high-contrast stripes can
+   bring on a seizure in people with photosensitive epilepsy. The step stays
+   8px; wider stripes would be worse. It must never move. */
+:root {
+  --band-line: #555;
+  --hatch-dim:
+    linear-gradient(135deg,
+      var(--band-line) 9.375%, var(--paper) 0 40.625%,
+      var(--band-line) 0 59.375%, var(--paper) 0 90.625%,
+      var(--band-line) 0)
+    0 0 / var(--step) var(--step);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--masthead);
+  background: var(--hatch-dim);
+  pointer-events: none;
+}
+body:has(.page.is-phone)::before { content: none; }
+.help { background: var(--hatch-dim); }
 .help__page { background: var(--paper); }
+
+/* The shadows on the hatched band are plain black, or they would be lost in
+   it: the masthead's, the options' under it on a small screen, and the help's,
+   its tabs and its languages. The code window keeps gljch's hatched shadow. */
+:is(.top, .options, .help__languages).shadow::after, .help__tabs.ears::after { background: var(--paper); }
 
 /* As on a phone held upright, in the middle of the screen. */
 .page.is-phone {
@@ -79,7 +103,7 @@ html.is-capturing .page { background: none; }
 .editor__picture img {
   max-width: 100%;
   max-height: calc(var(--h, 400px) - 140px);
-  background: var(--hatch);
+  background: var(--hatch-dim);
   outline: var(--line) solid var(--ink);
 }
 .editor__picture figcaption { margin-top: 16px; padding: 4px 8px; background: var(--paper); color: var(--dim); }

@@ -247,7 +247,6 @@ export async function start({ hasSite }) {
     const name = `${(site.shown ?? 'page').split('/').at(-1).replace(/\.\w+$/, '')}.png`;
     try {
       const root = document.documentElement;
-      const band = getComputedStyle(root).backgroundColor; // the page's colour, under the masthead
       root.classList.add('is-capturing'); // the interface, without the black behind it
       const interfaceOnly = capture(); // it copies the page at once
       root.classList.remove('is-capturing');
@@ -255,7 +254,7 @@ export async function start({ hasSite }) {
       const ctx = canvas.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'destination-over'; // black wherever the page is not
-      ctx.fillStyle = band;
+      ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(await createImageBitmap(await interfaceOnly), 0, 0, canvas.width, canvas.height);
@@ -265,19 +264,6 @@ export async function start({ hasSite }) {
       setStatus(`could not capture: ${error.message}`, 'error');
     }
   }
-
-  // The band under the masthead, where the page does not reach, takes the
-  // page's own colour: the page seems to go on under the masthead.
-  function matchBand() {
-    let colour = '#fff'; // what a browser shows behind a page that says nothing
-    try {
-      const doc = frame.contentDocument;
-      const seen = [doc.body, doc.documentElement].map((element) => element && getComputedStyle(element).backgroundColor);
-      colour = seen.find((each) => each && !/^rgba\(.*,\s*0\)$|^transparent$/.test(each)) ?? colour;
-    } catch { /* another website: white, like most */ }
-    document.documentElement.style.setProperty('--page-colour', colour);
-  }
-  frame.addEventListener('load', matchBand);
 
   function toggleCode() { editor.show(!editor.isVisible); }
 
