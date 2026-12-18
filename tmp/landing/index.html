@@ -65,6 +65,7 @@
       --word-kern-jc: -0.1; /* the ch pulled to the j */
       --frame-room: 15;        /* % of the word's height, free around it in the frame */
       --frame-shift: 5;        /* % of the frame's height: its black copy, moved left and down, and reaching below the slogan */
+      --anchor-width: 2vw;     /* the black block at the left edge */
       --slogan-gap: 16px;      /* between the frame and the slogan */
       --menu-at: 70;           /* % along the word where the menu starts, when it fits */
     }
@@ -111,6 +112,17 @@
 
     /* The frame's black copy, under it, moved left and down by the script. */
     .frame--black { border: 0; background: rgb(0 0 0 / 40%); /* no line: a black field, 60% see-through */ }
+
+    /* The anchor: solid black at the screen's left edge, as high as the part of
+       the black field that lies on the hatching, down to the split line. */
+    .anchor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--anchor-width);
+      background: var(--paper);
+      pointer-events: none;
+    }
 
     /* The slogan under the frame, and the copyright at the bottom, both where
        the word's ink starts. The script sets --word-x and --frame-bottom. */
@@ -239,6 +251,7 @@
   <canvas class="stage" id="stage"></canvas>
   <div class="sky"></div>
   <div class="frame frame--black" aria-hidden="true"></div>
+  <div class="anchor" aria-hidden="true"></div>
   <div class="frame frame--white" aria-hidden="true"></div>
 
   <h1 class="word">
@@ -294,6 +307,7 @@
     const frame = document.querySelector('.frame--white');
     const blackFrame = document.querySelector('.frame--black');
     const slogan = document.querySelector('.slogan');
+    const anchor = document.querySelector('.anchor');
     const ruler = document.createElement('canvas').getContext('2d');
     function placeWord() {
       const style = getComputedStyle(document.documentElement);
@@ -340,6 +354,8 @@
       document.documentElement.style.setProperty('--frame-bottom', `${Math.round(split + descent + room)}px`);
       // The black copy reaches down past the slogan, as far below it as the slogan is below the white frame.
       const sloganBottom = slogan.getBoundingClientRect().bottom;
+      anchor.style.top = blackFrame.style.top;
+      anchor.style.height = `${Math.max(0, Math.round(split) - parseFloat(blackFrame.style.top))}px`;
       blackFrame.style.height = `${Math.round(sloganBottom + number('--slogan-gap')) - parseFloat(blackFrame.style.top)}px`;
 
       // The menu, with its labels if it fits beside the word's start
