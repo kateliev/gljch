@@ -10,8 +10,9 @@
   <meta name="theme-color" content="#000000">
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- As interface/shared/fonts/fonts.css, with Bold (700) added for the word. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap">
+  <!-- As interface/shared/fonts/fonts.css, with Bold (700) added for the word
+       and Italic for the slogan. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap">
   <style>
     /* From interface/shared/styles/tokens.css */
     :root {
@@ -35,11 +36,12 @@
        shadows, in grey and not white (high-contrast stripes over a big area
        can bring on a seizure). The step stays 8px. It must never move. */
     :root {
-      --band-line: #555;
+      --band-line: #000; /* play-html: #555 */
+      --band-gap: rgb(0 0 0 / 50%); /* the landing page's own: play-html has var(--paper), so the program shows through */
       --hatch-dim:
         linear-gradient(135deg,
-          var(--band-line) 9.375%, var(--paper) 0 40.625%,
-          var(--band-line) 0 59.375%, var(--paper) 0 90.625%,
+          var(--band-line) 9.375%, var(--band-gap) 0 40.625%,
+          var(--band-line) 0 59.375%, var(--band-gap) 0 90.625%,
           var(--band-line) 0)
         0 0 / var(--step) var(--step);
     }
@@ -61,6 +63,9 @@
       /* Kerns, in letter widths; the letters after each one come along. */
       --word-kern-lj: -0.2; /* the j pulled to the l */
       --word-kern-jc: -0.1; /* the ch pulled to the j */
+      --frame-room: 15;        /* % of the word's height, free around it in the frame */
+      --frame-shift: 5;        /* % of the frame's height: its black copy, moved left and down, and reaching below the slogan */
+      --slogan-gap: 16px;      /* between the frame and the slogan */
       --menu-at: 70;           /* % along the word where the menu starts, when it fits */
     }
 
@@ -80,15 +85,54 @@
       background: var(--hatch-dim);
     }
 
-    /* Room for a program to run later (a plasma, say): all of the black part. */
+    /* Where a program runs (a plasma, say): the whole page, behind the hatching too. */
     .stage {
       position: absolute;
-      top: var(--split);
+      top: 0;
       left: 0;
       display: block;
       width: 100%;
-      height: calc(100% - var(--split));
+      height: 100%;
+      image-rendering: pixelated; /* drawn one pixel a block, then blown up */
+      filter: brightness(80%); /* the program, dimmed by 20% */
     }
+
+    /* An open frame around the word, with the app's line: the screen's edge
+       cuts it on the left. Placed by the script; under the menu. */
+    .frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      box-sizing: border-box;
+      border: var(--border);
+      border-left: 0;
+      pointer-events: none;
+    }
+
+    /* The frame's black copy, under it, moved left and down by the script. */
+    .frame--black { border: 0; background: rgb(0 0 0 / 40%); /* no line: a black field, 60% see-through */ }
+
+    /* The slogan under the frame, and the copyright at the bottom, both where
+       the word's ink starts. The script sets --word-x and --frame-bottom. */
+    .slogan, .copyright {
+      position: absolute;
+      left: var(--word-x, 10vw);
+      max-width: calc(100% - var(--word-x, 10vw) - 5vw);
+      margin: 0;
+    }
+    .slogan {
+      top: calc(var(--frame-bottom, 60%) + var(--slogan-gap));
+      color: var(--word-colour);
+      font: italic 400 clamp(16px, 1.6vw, 24px)/1.3 var(--font-code);
+    }
+    .copyright {
+      bottom: 24px;
+      color: var(--dim);
+      font: 400 var(--text-small)/1.4 var(--font-code);
+    }
+    .copyright a { color: inherit; text-underline-offset: 3px; }
+    @media (hover: hover) { .copyright a:hover { color: var(--ink); } }
+    .copyright a:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
 
     /* The word. Drawn as SVG text so that its ink, not its em box, can be put
        where it goes: see the script at the end. */
@@ -192,12 +236,16 @@
   </style>
 </head>
 <body>
-  <div class="sky"></div>
   <canvas class="stage" id="stage"></canvas>
+  <div class="sky"></div>
+  <div class="frame frame--black" aria-hidden="true"></div>
+  <div class="frame frame--white" aria-hidden="true"></div>
 
   <h1 class="word">
     <svg aria-label="gljch" role="img"><text id="word" x="10%" y="40%" font-size="16.6vw">gl<tspan id="kern-lj">j</tspan><tspan id="kern-jc">ch</tspan></text></svg>
   </h1>
+
+  <p class="slogan">Learn to code creatively, through mischief.</p>
 
   <nav class="menu" aria-label="gljch">
     <a class="button" href="/play-js/" title="Play with JavaScript"><i data-icon="play-js"></i><span class="button__label">play JS</span></a>
@@ -205,6 +253,8 @@
     <a class="button" href="/play-html/" title="Play with HTML"><i data-icon="play-html"></i><span class="button__label">play HTML</span></a>
     <span class="button" aria-disabled="true" title="Learn HTML: not made yet"><i data-icon="learn-html"></i><span class="button__label">learn HTML</span></span>
   </nav>
+
+  <footer class="copyright">© 2026 Vassil Kateliev · free software, AGPL-3.0 · <a href="https://github.com/kateliev/gljch">github.com/kateliev/gljch</a></footer>
 
 
   <script>
@@ -241,6 +291,9 @@
     const kernJc = document.getElementById('kern-jc');
     const sky = document.querySelector('.sky');
     const menu = document.querySelector('.menu');
+    const frame = document.querySelector('.frame--white');
+    const blackFrame = document.querySelector('.frame--black');
+    const slogan = document.querySelector('.slogan');
     const ruler = document.createElement('canvas').getContext('2d');
     function placeWord() {
       const style = getComputedStyle(document.documentElement);
@@ -262,13 +315,32 @@
       const split = sky.getBoundingClientRect().bottom;
       const scale = Math.min(
         (width - left - right) / inkWidth,
-        split * (1 - number('--word-room-above') / 100) / m.actualBoundingBoxAscent,
+        // the frame's top too stays below the top of the screen
+        split * (1 - number('--word-room-above') / 100)
+          / (m.actualBoundingBoxAscent + number('--frame-room') / 100 * (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)),
       );
       kernLj.setAttribute('dx', lj * scale);
       kernJc.setAttribute('dx', jc * scale);
       word.setAttribute('font-size', 100 * scale);
       word.setAttribute('x', left + m.actualBoundingBoxLeft * scale);
       word.setAttribute('y', split);
+
+      // The frame: --frame-room of the word's height above, below and to the
+      // right of its ink, and on the left out past the screen's edge.
+      const ascent = m.actualBoundingBoxAscent * scale;
+      const descent = m.actualBoundingBoxDescent * scale;
+      const room = number('--frame-room') / 100 * (ascent + descent);
+      frame.style.top = `${Math.round(split - ascent - room)}px`;
+      frame.style.height = `${Math.round(ascent + descent + 2 * room)}px`;
+      frame.style.width = `${Math.round(left + inkWidth * scale + room)}px`;
+      const shift = Math.round(number('--frame-shift') / 100 * (ascent + descent + 2 * room));
+      blackFrame.style.top = `${parseFloat(frame.style.top) + shift}px`;
+      blackFrame.style.width = `${parseFloat(frame.style.width) - shift}px`;
+      document.documentElement.style.setProperty('--word-x', `${Math.round(left)}px`);
+      document.documentElement.style.setProperty('--frame-bottom', `${Math.round(split + descent + room)}px`);
+      // The black copy reaches down past the slogan, as far below it as the slogan is below the white frame.
+      const sloganBottom = slogan.getBoundingClientRect().bottom;
+      blackFrame.style.height = `${Math.round(sloganBottom + number('--slogan-gap')) - parseFloat(blackFrame.style.top)}px`;
 
       // The menu, with its labels if it fits beside the word's start
       const wordWidth = inkWidth * scale;
@@ -278,6 +350,59 @@
       const at = left + number('--menu-at') / 100 * wordWidth;
       menu.style.left = `${Math.round(Math.max(left, Math.min(at, end - menu.offsetWidth)))}px`;
     }
+    // A first try behind the page: gljch's own Plasma example
+    // (interface/content/examples/plasma.js), in blocks of 16px. Each block is
+    // one pixel of the canvas, which CSS blows up. Still when the system asks
+    // for less motion.
+    const stage = document.getElementById('stage');
+    const paint = stage.getContext('2d');
+    const BLOCK = 16;
+    let picture = null;
+    let t = 0;
+    function fitStage() {
+      const area = stage.parentElement.getBoundingClientRect();
+      const columns = Math.ceil(area.width / BLOCK);
+      const rows = Math.ceil(area.height / BLOCK);
+      stage.width = columns;
+      stage.height = rows;
+      stage.style.width = `${columns * BLOCK}px`; /* whole blocks; the screen's edge cuts the last */
+      stage.style.height = `${rows * BLOCK}px`;
+      picture = paint.createImageData(columns, rows);
+    }
+    function hsl(h, s, l) { // as gljch's hue(): degrees, % and %
+      s /= 100; l /= 100;
+      const a = s * Math.min(l, 1 - l);
+      const f = (n) => {
+        const k = (n + h / 30) % 12;
+        return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+      };
+      return [f(0), f(8), f(4)];
+    }
+    function drawPlasma() {
+      const { width, height, data } = picture;
+      for (let row = 0; row < height; row++) {
+        for (let column = 0; column < width; column++) {
+          const x = column * BLOCK, y = row * BLOCK;
+          const v = Math.sin(x / 90 + t) + Math.sin(y / 60 - t)
+                  + Math.sin((x + y) / 130 + t / 2);
+          const [r, g, b] = hsl((((v * 60 + t * 30) % 360) + 360) % 360, 90, 50);
+          const i = 4 * (row * width + column);
+          data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+        }
+      }
+      paint.putImageData(picture, 0, 0);
+    }
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    function tick() {
+      drawPlasma();
+      t += 0.05;
+      if (!still.matches) requestAnimationFrame(tick);
+    }
+    fitStage();
+    tick();
+    addEventListener('resize', () => { fitStage(); drawPlasma(); });
+    still.addEventListener('change', () => { if (!still.matches) tick(); });
+
     document.fonts.load('700 100px "IBM Plex Mono"').finally(placeWord);
     document.fonts.ready.then(placeWord); // the menu's labels, once their font is in
     addEventListener('resize', placeWord);
