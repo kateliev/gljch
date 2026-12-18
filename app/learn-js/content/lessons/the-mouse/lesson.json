@@ -1,0 +1,106 @@
+{
+  "title": "The mouse",
+  "introduces": [
+    "mouse"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`mouse.x` and `mouse.y` are where the mouse is, or a finger. Run it, and move over the screen.",
+      "code": "run.js",
+      "check": {
+        "uses": [
+          "mouse"
+        ],
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "`mouse.down` is true while the button is held, or a finger is on the screen. What will happen then?",
+      "code": "predict.js",
+      "choices": [
+        "the dots turn yellow while it is held",
+        "the screen is cleared",
+        "nothing: it is never true"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "A brush. Make it bigger: drag the 20, then run it and paint with the button held.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "order",
+      "say": "A paint program, in pieces. Put the lines in order.",
+      "code": "order.js",
+      "check": {
+        "calls": {
+          "frame": 30,
+          "color": 30
+        },
+        "sequence": [
+          [
+            "cls"
+          ],
+          [
+            "thick"
+          ]
+        ]
+      },
+      "hints": [
+        "`cls` and `thick` come first, once.",
+        "`if (mouse.down) {` and its `}` go around the circle."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Draw with the mouse: a line from where the mouse was to where it is now, while the button is held.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "mouse",
+          "while"
+        ],
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Keep where it was in two names, x and y.",
+        "Draw the line first, then put the new place in x and y."
+      ]
+    },
+    {
+      "kind": "example",
+      "say": "A real gljch example: steer a dot with the keys, and Space for a new colour. Two things in it are new and small: `let x = W / 2, y = H / 2` makes two names in one line, and `x -= 6` is short for `x = x - 6`.",
+      "example": "arrows.js",
+      "check": {
+        "calls": {
+          "held": 60
+        }
+      }
+    },
+    {
+      "kind": "keep",
+      "say": "Keep what you made: save it, or put it in gljch."
+    }
+  ]
+}

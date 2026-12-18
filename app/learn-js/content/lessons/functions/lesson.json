@@ -1,0 +1,100 @@
+{
+  "title": "A command of your own",
+  "introduces": [
+    "function"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`function` makes a new command: its name, names for what it is given, and between `{` and `}` what it does. It does nothing until it is called, like any command.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 6
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this do?",
+      "code": "predict.js",
+      "choices": [
+        "write hello",
+        "nothing: hello() is never called",
+        "an error"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "cls": 1
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Move the stars: drag the numbers in the last three lines.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "circle": 6
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "A flower command is there. Call it, twice.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "function",
+        "circle",
+        "flower"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "circle": 10
+        }
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. The machine says what it does not know.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "circle": 5
+        }
+      },
+      "hints": [
+        "A command is called by the name it was made with, letter for letter."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A command of your own, `house(x, y)`, and a street of three houses made with it.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "function"
+        ],
+        "calls": {
+          "rect": 3
+        }
+      },
+      "hints": [
+        "Draw one house at x and y, inside the function.",
+        "Then call `house` three times, with three different x."
+      ]
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your street: save it, or put it in gljch."
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "title": "If",
+  "introduces": [
+    "if",
+    "else"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`if` checks something. When it is true, the machine does what is between its `{` and `}`; when it is not, it skips them. Here: when the circle is past the right edge, it starts again on the left.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "`else` is what happens when it is not true. What will this write?",
+      "code": "predict.js",
+      "choices": [
+        "big",
+        "small",
+        "big, and small under it"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Drag the 7 down. At which number does it change its mind?",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "printed": "small"
+      },
+      "hints": [
+        "`n > 5` is true for 6, 7, 8… What about 5?"
+      ]
+    },
+    {
+      "kind": "gap",
+      "say": "`>` is more than, `<` is less than, and `===` is exactly the same. Which one sends the circle back at the edge? Try all three.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "<",
+        "===",
+        ">"
+      ],
+      "check": {
+        "gaps": true,
+        "arg": [
+          "circle",
+          0,
+          ">=",
+          200
+        ]
+      },
+      "hints": [
+        "It has to start again once x is more than W."
+      ]
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. The machine says where.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      },
+      "hints": [
+        "Capitals count, for words like `if` too."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A circle that bounces between the left and the right edge: when it gets to an edge, it turns round.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "if",
+          "while"
+        ],
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Keep the speed in a name of its own, `dx`.",
+        "At the right edge, `dx = -6`. At the left edge, `dx = 6`."
+      ]
+    }
+  ]
+}

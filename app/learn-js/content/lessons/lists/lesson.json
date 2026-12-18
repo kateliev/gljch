@@ -1,0 +1,88 @@
+{
+  "title": "A list",
+  "introduces": [
+    "of"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "A list is many things in one name, between `[` and `]`, with commas. `colours[0]` is the first one, `colours[1]` the second, and `colours.length` says how many there are.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "rect": 6
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this write? Careful: a list counts from 0.",
+      "code": "predict.js",
+      "choices": [
+        "cat",
+        "dog",
+        "fish"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "Make it write cat.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "1",
+        "0",
+        "3"
+      ],
+      "check": {
+        "gaps": true,
+        "printed": "cat"
+      }
+    },
+    {
+      "kind": "run",
+      "say": "`for (const word of words)` goes through a list, one thing at a time, with no counting.",
+      "code": "for-of.js",
+      "check": {
+        "calls": {
+          "print": 3
+        }
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. Look at the list.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "circle": 2
+        }
+      },
+      "hints": [
+        "Between two things in a list there is a comma."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A list of your own words, and a loop that writes them all, each in a random colour.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "for"
+        ],
+        "calls": {
+          "print": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "title": "A list that grows",
+  "introduces": [
+    "hue",
+    "text"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`dots.push(…)` puts one more thing at the end of a list. This list grows on every round.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this write?",
+      "code": "predict.js",
+      "choices": [
+        "0",
+        "2",
+        "ab"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "`%` is what is left after dividing: 5 % 4 is 1, and 8 % 4 is 0. What will this write?",
+      "code": "remainder.js",
+      "choices": [
+        "01230123",
+        "01234567",
+        "44444444"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "write": 8
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "Four words, round and round: which number keeps it in the list?",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "10",
+        "4",
+        "2"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "print": 4
+        }
+      },
+      "hints": [
+        "The list has four things in it."
+      ]
+    },
+    {
+      "kind": "run",
+      "say": "Two more for the real example after this: `text(words, x, y)` writes at an exact place, and `hue(h, s, l)` makes a colour from three numbers: which colour, how strong, and how light.",
+      "code": "text.js",
+      "check": {
+        "calls": {
+          "text": 1
+        }
+      }
+    },
+    {
+      "kind": "write",
+      "say": "A list of colours that the screen goes through, one after the other, forever.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "while"
+        ],
+        "calls": {
+          "cls": 8
+        }
+      },
+      "hints": [
+        "`i % 3` goes 0, 1, 2, 0, 1, 2…",
+        "`wait(200)` between colours, or it is a blur."
+      ]
+    },
+    {
+      "kind": "example",
+      "say": "A real gljch example: four on the floor. A list of words, `%`, `hue`, `text`, sound and noise: you know all of it now. `beat++` is short for `beat = beat + 1`.",
+      "example": "beat.js",
+      "check": {
+        "calls": {
+          "noise": 3
+        }
+      }
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your beat: save it, or put it in gljch."
+    }
+  ]
+}

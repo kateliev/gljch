@@ -37,6 +37,42 @@
         "chance",
         "counting"
       ]
+    },
+    {
+      "id": "choices",
+      "title": "Choices",
+      "about": "if: programs that decide, and listen to the keys and the mouse.",
+      "lessons": [
+        "if-then",
+        "keys",
+        "the-mouse"
+      ]
+    },
+    {
+      "id": "commands",
+      "title": "Your own commands",
+      "about": "function: make new commands, and get answers back from them.",
+      "lessons": [
+        "functions",
+        "give-back"
+      ]
+    },
+    {
+      "id": "noise",
+      "title": "Noise",
+      "about": "Beeps, notes and noise, and waiting between them.",
+      "lessons": [
+        "sounds"
+      ]
+    },
+    {
+      "id": "lists",
+      "title": "Lists",
+      "about": "Many things in one name, and going through them.",
+      "lessons": [
+        "lists",
+        "growing-lists"
+      ]
     }
   ]
 }

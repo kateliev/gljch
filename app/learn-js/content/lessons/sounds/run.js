@@ -1,0 +1,8 @@
+cls()
+size(48)
+print("listen")
+beep()
+wait(500)
+sound(440, 300)
+wait(500)
+noise(200)

@@ -1,0 +1,101 @@
+{
+  "title": "Keys",
+  "introduces": [
+    "held",
+    "key",
+    "fade"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`held(\"ArrowLeft\")` is true while that key is down. Run it, and steer with the arrow keys.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "held": 60
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "This one has `fade()` where `cls()` was. What will it do?",
+      "code": "predict.js",
+      "choices": [
+        "the screen goes black at once",
+        "the circle leaves a trail that fades away",
+        "nothing is different"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "`fade(0.05)` paints the screen black a little. Drag the 0.05: smaller is a longer trail, bigger a shorter one.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "fade",
+          0,
+          "!=",
+          0.05
+        ]
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "Steer up and down. Which key goes in the gap?",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "ArrowUp",
+        "ArrowLeft",
+        "Space"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "held": 60
+        }
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. Look at the line with `if`.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "held": 60
+        }
+      },
+      "hints": [
+        "What `if` checks goes between ( and )."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "`key()` is the last key pressed, once for each press. `key() === \" \"` is true when it was Space. Make the screen change colour every time Space is pressed.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "key",
+          "if"
+        ],
+        "calls": {
+          "key": 30
+        }
+      },
+      "hints": [
+        "Inside `while (true)`, ask `key()` on every round.",
+        "`cls(rnd(360))` paints the screen a random colour."
+      ]
+    }
+  ]
+}

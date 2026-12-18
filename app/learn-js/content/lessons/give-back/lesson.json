@@ -1,0 +1,88 @@
+{
+  "title": "Give something back",
+  "introduces": [
+    "return"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`return` gives an answer back to where the command was called.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "print": 2
+        },
+        "printed": "42"
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this write?",
+      "code": "predict.js",
+      "choices": [
+        "3",
+        "8",
+        "11"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "`middle` should give back the number halfway between a and b, so that the circle sits in the middle of 0 and 600. Which answer is right? Try them.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "a + b",
+        "(a + b) / 2",
+        "a * b"
+      ],
+      "check": {
+        "gaps": true,
+        "arg": [
+          "circle",
+          0,
+          "==",
+          300
+        ]
+      },
+      "hints": [
+        "Halfway: add them, then halve it."
+      ]
+    },
+    {
+      "kind": "fix",
+      "say": "A typo. The machine says where.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "printed": "8"
+      }
+    },
+    {
+      "kind": "write",
+      "say": "A command `square(n)` that gives back n times n. Then write the squares of 1 to 5, with `for`.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "function",
+          "return",
+          "for"
+        ],
+        "calls": {
+          "print": 5
+        }
+      },
+      "hints": [
+        "`return n * n`",
+        "`for (let i = 1; i <= 5; i++)` counts from 1 to 5."
+      ]
+    }
+  ]
+}

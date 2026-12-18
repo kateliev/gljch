@@ -322,9 +322,11 @@ def lessons():
 
 
 def words_in_code(code):
-    """The words of a program, without its strings, comments and the names after a dot."""
+    """The words of a program, without its strings, comments, the names after a dot,
+    and the names it makes itself: `let beat` is the program's own beat, not beat()."""
     code = re.sub(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`", " ", code, flags=re.S)
-    return set(re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", code))
+    own = set(re.findall(r"\b(?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", code))
+    return set(re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", code)) - own
 
 
 @test

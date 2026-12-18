@@ -1,0 +1,2 @@
+cls()
+// a siren, forever

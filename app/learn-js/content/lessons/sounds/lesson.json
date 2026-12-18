@@ -1,0 +1,91 @@
+{
+  "title": "Beep",
+  "introduces": [
+    "beep",
+    "sound",
+    "noise",
+    "wait"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "Sound! `beep()` beeps, `sound(440, 300)` plays a note: how high, and for how long. `wait(500)` waits half a second, as 1000 is a second.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "sound": 1,
+          "noise": 1
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Bigger numbers are higher notes. Drag the 440 and find one that hurts.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "sound",
+          0,
+          "!=",
+          440
+        ]
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will you hear?",
+      "code": "predict.js",
+      "choices": [
+        "eight notes, going up",
+        "one long note",
+        "eight notes, going down"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "sound": 8
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "A note can sound in different ways. Try each one.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "square",
+        "sine",
+        "sawtooth"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "sound": 1
+        }
+      }
+    },
+    {
+      "kind": "write",
+      "say": "A siren: a high note, then a low one, again and again.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "while"
+        ],
+        "calls": {
+          "sound": 6
+        }
+      },
+      "hints": [
+        "Without `wait`, the notes come all at once."
+      ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: play the first notes of a song you know. Middle C is 262, then D 294, E 330, F 349, G 392."
+    }
+  ]
+}
