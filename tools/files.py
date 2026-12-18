@@ -39,5 +39,5 @@ MADE = {"files.json": listing, "all-files.json": pack, **PAGES}
 
 if __name__ == "__main__":
     for name, make in MADE.items():
-        (APP / name).write_bytes(make().encode("utf-8"))
+        (APP / name).write_bytes(make(APP).encode("utf-8"))
         print(f"wrote {APP / name}")
