@@ -1,0 +1,5 @@
+size(48)
+color("red")
+print("red")
+color("lime")
+print("green")

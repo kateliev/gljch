@@ -1,0 +1,103 @@
+{
+  "title": "Forever",
+  "introduces": [
+    "while",
+    "true",
+    "frame"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`while (true)` does what is between `{` and `}` again and again, forever. `frame()` shows each picture. Esc stops it.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Make it faster or slower: drag the 4.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "This one has no `cls()`. What will happen?",
+      "code": "predict.js",
+      "choices": [
+        "a circle that moves",
+        "a long fat stripe: every circle stays",
+        "nothing"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "Somebody forgot something. The machine says what.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Every `{` needs its `}`."
+      ]
+    },
+    {
+      "kind": "gap",
+      "say": "Make the circle grow. Which name goes in the gap?",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "x",
+        "1",
+        "r"
+      ],
+      "check": {
+        "gaps": true,
+        "arg": [
+          "circle",
+          2,
+          ">=",
+          20
+        ]
+      },
+      "hints": [
+        "The name that gets bigger every time round."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Your own: something that falls down the screen, forever.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "while"
+        ],
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Like the first step, but y changes, not x."
+      ]
+    }
+  ]
+}

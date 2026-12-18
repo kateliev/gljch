@@ -1,0 +1,5 @@
+cls()
+color("lime")
+rect(100, 100, 200, 120)
+color("white")
+line(100, 300, 400, 300)

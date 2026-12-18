@@ -1,0 +1,105 @@
+{
+  "title": "Boxes and lines",
+  "introduces": [
+    "rect",
+    "line",
+    "thick"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`rect(x, y, w, h)` is a box: where its top left corner is, how wide and how high. `line(x1, y1, x2, y2)` goes from one point to another.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "rect": 1,
+          "line": 1
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this box look like?",
+      "code": "predict.js",
+      "choices": [
+        "long and flat",
+        "tall and thin",
+        "a square"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "rect": 1
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "`thick()` says how fat lines are. Make this line fat: 20 or more.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "thick",
+          0,
+          ">=",
+          20
+        ]
+      }
+    },
+    {
+      "kind": "order",
+      "say": "A house, in pieces. Put the lines in order: the sky first, then each colour before what it paints.",
+      "code": "order.js",
+      "check": {
+        "sequence": [
+          [
+            "cls"
+          ],
+          [
+            "color",
+            "brown"
+          ],
+          [
+            "rect"
+          ],
+          [
+            "color",
+            "red"
+          ],
+          [
+            "line"
+          ],
+          [
+            "line"
+          ]
+        ]
+      },
+      "hints": [
+        "The sky is `cls`: it goes first.",
+        "brown for the walls, red for the roof."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A robot face: a box for the head, two circles for eyes, and a line for the mouth.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "calls": {
+          "rect": 1,
+          "circle": 2,
+          "line": 1
+        }
+      },
+      "hints": [
+        "Draw the head first, then what goes on it."
+      ]
+    },
+    {
+      "kind": "keep",
+      "say": "Your robot is worth keeping. Save it, or put it in gljch."
+    }
+  ]
+}

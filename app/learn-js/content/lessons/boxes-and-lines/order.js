@@ -1,0 +1,6 @@
+cls("skyblue")
+color("brown")
+rect(200, 250, 200, 150)
+color("red")
+line(200, 250, 300, 150)
+line(300, 150, 400, 250)

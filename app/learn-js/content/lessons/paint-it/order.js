@@ -1,0 +1,6 @@
+cls("white")
+size(64)
+color("blue")
+print("BLUE")
+color("red")
+print("RED")

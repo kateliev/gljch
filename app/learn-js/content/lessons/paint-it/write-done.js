@@ -1,0 +1,6 @@
+cls("purple")
+size(48)
+color("yellow")
+print("hello")
+color("white")
+print("world")

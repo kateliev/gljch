@@ -1,0 +1,114 @@
+{
+  "title": "The middle of the screen",
+  "introduces": [
+    "W",
+    "H"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "Screens come in all sizes. `W` is how wide this one is, and `H` how high. Half of each is the middle, on any screen.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this write?",
+      "code": "predict.js",
+      "choices": [
+        "the letters W and H",
+        "two numbers: how wide and how high the screen is",
+        "an error"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 2
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "`/` divides. Drag the 4, and watch where the small circle goes.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "circle": 2
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "A circle in every corner. Tap W or H for each gap, from the top down.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "W",
+        "H"
+      ],
+      "check": {
+        "calls": {
+          "circle": 4
+        },
+        "gaps": true,
+        "arg": [
+          [
+            "circle",
+            0,
+            ">",
+            0
+          ],
+          [
+            "circle",
+            1,
+            ">",
+            0
+          ]
+        ]
+      },
+      "hints": [
+        "W is the right edge, H the bottom."
+      ]
+    },
+    {
+      "kind": "fix",
+      "say": "Something is wrong with this one. The machine says what.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      },
+      "hints": [
+        "Capitals count: w is not W."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A target: three circles in the middle of the screen, the biggest first, each in its own colour.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "calls": {
+          "circle": 3,
+          "color": 3
+        }
+      },
+      "hints": [
+        "The biggest goes first, or it covers the others."
+      ]
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your target: save it, or put it in gljch."
+    }
+  ]
+}

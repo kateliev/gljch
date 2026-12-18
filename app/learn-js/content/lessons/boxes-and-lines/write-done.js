@@ -1,0 +1,8 @@
+cls()
+color("silver")
+rect(150, 100, 300, 300)
+color("red")
+circle(230, 200, 30)
+circle(370, 200, 30)
+thick(8)
+line(220, 320, 380, 320)

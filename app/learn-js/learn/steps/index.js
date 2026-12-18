@@ -1,0 +1,21 @@
+// The kinds of step a lesson is made of. A kind says what the panel shows for a
+// step and what it does there; the lesson (../lesson.js) does the rest: the text,
+// the hints, putting the code in, and watching the runs.
+//
+// A kind is { render(s) gives the HTML under the text, start(s) gives the code to
+// put in (the step's own, if it has none), click(button, s), pointer(event, s),
+// key(event, s) say whether it was theirs, check(s) adds to the step's check,
+// after(s) gives what to say once a run has ended }. Every part may be left out.
+// s: see ../lesson.js, stepContext().
+
+import { order } from './order.js';
+import { tweak } from './tweak.js';
+import { gap } from './gap.js';
+import { predict } from './predict.js';
+import { dare } from './dare.js';
+import { keep } from './keep.js';
+
+const plain = {}; // the text, the code and the check are enough
+
+// example: a real one from gljch's examples, which its lesson.json names
+export const KINDS = { run: plain, fix: plain, write: plain, break: plain, example: plain, predict, tweak, gap, order, dare, keep };

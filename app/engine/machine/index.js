@@ -15,7 +15,12 @@ let fontsReady = Promise.resolve();
 
 // Every command becomes a global in the program. `values` is an object of
 // getters: names whose value is worked out anew each time they are read.
-export function startMachine(commands, values = {}) {
+// beforeEnd() is called when a program has ended by itself, well or with an
+// error, just before the page hears of it.
+let beforeEnd = () => {};
+
+export function startMachine(commands, values = {}, { beforeEnd: last } = {}) {
+  if (last) beforeEnd = last;
   Object.assign(self, commands);
   for (const [name, { get }] of Object.entries(Object.getOwnPropertyDescriptors(values))) addValue(name, get);
   self.onmessage = ({ data }) => {
@@ -70,10 +75,12 @@ async function run({ code, width, height, buffers, pictures }) {
     program();
   } catch (error) {
     present();
+    beforeEnd();
     post({ type: 'error', kind: 'runtime', message: String(error?.message ?? error), line: lineOf(error) });
     return;
   }
   present();
+  beforeEnd();
   post({ type: 'done' });
 }
 

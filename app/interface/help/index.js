@@ -3,9 +3,9 @@
 //
 // What is in it comes in pages, one tab each, from pages/. A gljch page may
 // give its own: { id, render(content, help) gives the HTML, click(button,
-// content, help) says whether the button was its own }, where help is
-// { api, words, actions } and actions are what createHelp was given. The tab
-// is named words.tabs[id].
+// content, help) says whether the button was its own, mount(section, help) is
+// called once, when it is there }, where help is { api, words, actions } and
+// actions are what createHelp was given. The tab is named words.tabs[id].
 
 import { $, escapeHtml } from '../shared/scripts/dom.js';
 import { drawIcons } from '../shared/icons/icons.js';
@@ -127,6 +127,7 @@ export function createHelp(panel, content, { api, languages, pages = PAGES }, ac
   });
 
   show(content);
+  for (const page of pages) page.mount?.($(`#page-${page.id}`, panel), helpFor());
   return { toggle, show };
 }
 

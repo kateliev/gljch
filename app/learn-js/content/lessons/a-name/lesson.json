@@ -1,0 +1,99 @@
+{
+  "title": "A name for a number",
+  "introduces": [
+    "let"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`let` gives a number a name. After that, the name stands for the number, everywhere.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 2
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Change the number in the first line, and both circles move: one change, two places.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "circle",
+          0,
+          "!=",
+          200
+        ]
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "`*` multiplies. What will this draw?",
+      "code": "predict.js",
+      "choices": [
+        "three circles the same size",
+        "three circles, each bigger than the last",
+        "an error: r is not a number"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "circle": 3
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "A name has to be spelled the same every time. Tap the one that works.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "Name",
+        "name",
+        "x"
+      ],
+      "check": {
+        "gaps": true,
+        "printed": "Ada"
+      },
+      "hints": [
+        "Look at what `print` asks for."
+      ]
+    },
+    {
+      "kind": "fix",
+      "say": "This one does not run. Read what the machine says.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      },
+      "hints": [
+        "Capitals count."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Make a name for a colour with `let`, and use it twice: once for a circle, once for words.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "let"
+        ],
+        "calls": {
+          "circle": 1,
+          "print": 1
+        }
+      },
+      "hints": [
+        "`let c = \"gold\"`, then `color(c)`."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "title": "Where is it?",
+  "introduces": [
+    "circle"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`circle(x, y, r)` draws a circle. x says how far from the left edge, y how far from the top, and r how big.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Move the circle down: drag the second number until the circle is at least 300 from the top.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "circle",
+          1,
+          ">=",
+          300
+        ]
+      },
+      "hints": [
+        "The second number is y: down from the top."
+      ]
+    },
+    {
+      "kind": "predict",
+      "say": "0 is the very edge. What will this draw?",
+      "code": "predict.js",
+      "choices": [
+        "a whole circle in the middle",
+        "a quarter of a circle, in the top left corner",
+        "nothing at all"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "Put two circles side by side, on the same line: tap a number for each gap.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "100",
+        "300",
+        "500"
+      ],
+      "check": {
+        "calls": {
+          "circle": 2
+        },
+        "gaps": true
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. Read what the machine says, and fix it.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      },
+      "hints": [
+        "Look at the numbers between the brackets.",
+        "Commas go between the numbers."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A snowman: three white circles, one on top of the other, the smallest at the top.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "calls": {
+          "circle": 3
+        }
+      },
+      "hints": [
+        "The same x for all three. A smaller y is higher up."
+      ]
+    }
+  ]
+}

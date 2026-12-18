@@ -1,0 +1,42 @@
+{
+  "units": [
+    {
+      "id": "hello",
+      "title": "Hello, machine",
+      "about": "Programs, running them, and what to do when they break.",
+      "lessons": [
+        "say-hello",
+        "paint-it"
+      ]
+    },
+    {
+      "id": "shapes",
+      "title": "Shapes and places",
+      "about": "Circles, boxes and lines, and how to say where they go.",
+      "lessons": [
+        "where-is-it",
+        "boxes-and-lines",
+        "the-middle"
+      ]
+    },
+    {
+      "id": "names",
+      "title": "Names for things",
+      "about": "Give a number a name, and change it.",
+      "lessons": [
+        "a-name",
+        "change-it"
+      ]
+    },
+    {
+      "id": "again",
+      "title": "Again and again",
+      "about": "Loops that go on forever, chance, and counting.",
+      "lessons": [
+        "forever",
+        "chance",
+        "counting"
+      ]
+    }
+  ]
+}

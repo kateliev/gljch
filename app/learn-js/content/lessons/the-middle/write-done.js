@@ -1,0 +1,7 @@
+cls()
+color("red")
+circle(W / 2, H / 2, 150)
+color("white")
+circle(W / 2, H / 2, 100)
+color("red")
+circle(W / 2, H / 2, 50)

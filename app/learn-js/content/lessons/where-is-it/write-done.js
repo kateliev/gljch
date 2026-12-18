@@ -1,0 +1,5 @@
+cls("navy")
+color("white")
+circle(300, 400, 90)
+circle(300, 260, 60)
+circle(300, 170, 40)

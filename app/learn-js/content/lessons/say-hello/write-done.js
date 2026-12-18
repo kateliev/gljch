@@ -1,0 +1,6 @@
+color("red")
+print("one")
+color("lime")
+print("two")
+color("cyan")
+print("three")

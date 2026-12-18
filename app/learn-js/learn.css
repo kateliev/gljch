@@ -1,0 +1,102 @@
+/* The learn tab, in the help panel's own look (interface/help/help.css): lines,
+   no colours but the program's, and buttons from shared/styles/button.css. */
+
+.learn__top { margin: 12px 0 0; }
+.learn .help__pages code { white-space: pre; }
+
+/* The map */
+.learn__unit { margin-top: 28px; padding-top: 4px; border-top: var(--border); }
+.learn__unit p { color: #d0d0d0; }
+.learn__lessons { margin: 12px 0 0; padding: 0; list-style: none; }
+.learn__lesson { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--dim); }
+.learn__lesson .button { min-width: 0; }
+.learn__state { display: flex; width: 20px; }
+.learn__name { flex: 1; display: flex; flex-direction: column; }
+.learn__name small { color: var(--dim); font-size: var(--text-small); }
+.learn__lesson.is-closed .learn__name { color: var(--dim); }
+
+/* A lesson: the steps as numbered dots, done ones filled */
+.learn__dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
+.learn__dot {
+  width: 32px;
+  height: 32px;
+  border: var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.learn__dot.is-passed { background: var(--hatch); }
+.learn__dot.is-here { background: var(--fill); color: var(--paper); }
+.learn__dot:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
+.learn__kind { color: var(--dim); font-size: var(--text-small); text-transform: lowercase; }
+.learn__say { font-size: 16px; line-height: 1.5; }
+.learn__area { margin: 12px 0; }
+.learn__note { color: var(--dim); }
+.learn__hint, .learn__passed { display: flex; gap: 8px; align-items: flex-start; }
+.learn__passed { font-weight: 600; }
+.learn__explain { padding: 10px 14px; border: var(--border); max-width: 60ch; }
+.learn__news { min-height: 2em; }
+.learn__buttons { flex-wrap: wrap; margin-top: 16px; }
+.learn__space { flex: 1; }
+
+/* Guess first */
+.learn__choices { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.learn__choices .button[aria-pressed="true"] { background: var(--fill); color: var(--paper); }
+
+/* Words for a gap */
+.learn__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.learn__chip {
+  min-height: var(--hit);
+  padding: 0 14px;
+  border: var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--code) var(--font-code);
+  cursor: pointer;
+}
+.learn__chip:hover, .learn__chip:focus-visible { background: var(--fill); color: var(--paper); outline: 0; }
+
+/* Lines to put in order: each one a card to drag */
+.learn__cards { margin: 0; padding: 0; list-style: none; max-width: 60ch; }
+.learn__card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--hit);
+  margin-bottom: calc(-1 * var(--line));
+  padding: 0 12px 0 8px;
+  border: var(--border);
+  background: var(--paper);
+  font: var(--code) var(--font-code);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.learn__card code { border: 0 !important; padding: 0 !important; }
+.learn__card:focus-visible { outline: var(--line) solid var(--ink); outline-offset: -6px; }
+.learn__card.is-dragging { position: relative; z-index: 1; cursor: grabbing; background: var(--hatch); }
+.learn__card.is-dragging code { background: var(--paper); }
+.learn__grip { width: 10px; height: 16px; flex: none; background: radial-gradient(circle, var(--dim) 1.5px, transparent 2px) 0 0 / 5px 5px; }
+
+/* Numbers to drag */
+.learn__listing pre { font-size: var(--code); }
+.learn__number {
+  padding: 0 4px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.learn__number:hover, .learn__number.is-scrubbing { background: var(--fill); color: var(--paper); }
+
+/* The words tab */
+.learn__word { margin-top: 28px; padding-top: 4px; border-top: var(--border); }
+
+/* The reference: what a learner's programs have used is lit */
+.learn .reference__row[data-known] code { color: var(--ink); }
+.learn .reference__row[data-known] code::before { content: "\25A0  "; }
+.learn .reference__row:not([data-known]) code { color: #d0d0d0; font-weight: 400; }

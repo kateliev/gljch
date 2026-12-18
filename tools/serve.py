@@ -22,11 +22,11 @@ APP = pathlib.Path(__file__).resolve().parent.parent / "app"
 
 def constant(name):
     """From sw.js, so that it is written down only once."""
-    return re.search(rf"^const {name} = (['\"])(.+)\1;$", (APP / "sw.js").read_text("utf-8"), re.M)[2]
+    return re.search(rf"^const {name} = (.+);$", (APP / "sw.js").read_text("utf-8"), re.M)[1]
 
 
-PROGRAM = constant("PROGRAM")
-PROGRAM_POLICY = constant("PROGRAM_POLICY")
+PROGRAMS = tuple(re.findall(r"'([^']+)'", constant("PROGRAMS")))
+PROGRAM_POLICY = constant("PROGRAM_POLICY").strip('"')
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -43,12 +43,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     }
 
     def do_GET(self):
-        make = files.MADE.get(self.path.split("?")[0].removeprefix("/"))
+        path = self.path.split("?")[0].removeprefix("/")
+        make = files.MADE.get(path + ("index.html" if path.endswith("/") else ""))
         if not make:
             return super().do_GET()
         content = make(pathlib.Path(self.directory)).encode()
         self.send_response(200)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", "text/html; charset=utf-8" if path.endswith(("/", ".html")) else "application/json")
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)
@@ -58,7 +59,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
             self.send_header("Cache-Control", "no-store")
-            if self.path.split("?")[0].endswith(PROGRAM):
+            if self.path.split("?")[0].endswith(PROGRAMS):
                 self.send_header("Content-Security-Policy", PROGRAM_POLICY)
         super().end_headers()
 

@@ -1,0 +1,107 @@
+{
+  "title": "Change it",
+  "introduces": [
+    "const"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "A name can get a new number. `x = x + 150` means: take x, add 150, and that is x from now on.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 3
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What number will this write?",
+      "code": "predict.js",
+      "choices": [
+        "1",
+        "20",
+        "11"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Drag the 150s to spread the circles out, or pull them together.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "circle": 3
+        }
+      }
+    },
+    {
+      "kind": "order",
+      "say": "Put the lines in order, so that it writes 100, and then 200. A name has to be made before it is used.",
+      "code": "order.js",
+      "check": {
+        "sequence": [
+          [
+            "print",
+            100
+          ],
+          [
+            "print",
+            200
+          ]
+        ]
+      },
+      "hints": [
+        "`let` comes first: before it, there is no y."
+      ]
+    },
+    {
+      "kind": "break",
+      "say": "`const` is a name that never changes. This program tries to change one anyway. Run it, and see what the machine says.",
+      "code": "break.js",
+      "check": {
+        "error": true
+      },
+      "solution": "break.js"
+    },
+    {
+      "kind": "fix",
+      "say": "Now fix it: change one word, so that x may change.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      },
+      "hints": [
+        "`let` names can change, `const` names cannot."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A row of five circles. One name says where, and `x = x + …` moves it along.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "let"
+        ],
+        "calls": {
+          "circle": 5
+        }
+      },
+      "hints": [
+        "circle, move, circle, move…"
+      ]
+    }
+  ]
+}

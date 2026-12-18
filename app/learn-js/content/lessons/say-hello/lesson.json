@@ -1,0 +1,155 @@
+{
+  "title": "Say hello",
+  "introduces": [
+    "print",
+    "size",
+    "color"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "This is a program: three lines, one under the other. The machine does them from the top down. Press run (Ctrl+Enter) and watch.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      },
+      "hints": [
+        "The run button is at the bottom right, under the code."
+      ]
+    },
+    {
+      "kind": "predict",
+      "say": "Before you run this one: what will it do?",
+      "code": "predict.js",
+      "choices": [
+        "one, and two under it",
+        "two, and one under it",
+        "only two"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "print": 2
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "`size()` makes the letters bigger or smaller. Make them huge: drag the 20 to the right, or put the cursor on it in the code and press Alt+Up.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "size",
+          0,
+          ">=",
+          80
+        ]
+      },
+      "hints": [
+        "Drag the number and run it again to see.",
+        "Anything from 80 up is huge."
+      ]
+    },
+    {
+      "kind": "gap",
+      "say": "One word is missing. Which command writes words on the screen? Tap it, then change \"your name\" to your name.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "circle",
+        "print",
+        "beep"
+      ],
+      "check": {
+        "calls": {
+          "print": 1
+        },
+        "changed": true
+      },
+      "hints": [
+        "It is the command from the first step.",
+        "`print`, then your name between the quotes."
+      ]
+    },
+    {
+      "kind": "order",
+      "say": "These lines are mixed up. Drag them into order, so that each word comes out in its own colour: `color()` has to come before the words it paints.",
+      "code": "order.js",
+      "check": {
+        "sequence": [
+          [
+            "color",
+            "red"
+          ],
+          [
+            "print",
+            "red"
+          ],
+          [
+            "color",
+            "lime"
+          ],
+          [
+            "print",
+            "green"
+          ]
+        ]
+      },
+      "hints": [
+        "`size` first, then a colour, then its word.",
+        "`color(\"red\")` goes right above `print(\"red\")`."
+      ]
+    },
+    {
+      "kind": "break",
+      "say": "Now break it, on purpose. Delete the last ) and run it. Nothing bad can happen: Esc always brings everything back.",
+      "code": "break.js",
+      "solution": "break-done.js",
+      "check": {
+        "error": true
+      },
+      "hints": [
+        "The last ) is at the very end of the line."
+      ]
+    },
+    {
+      "kind": "fix",
+      "say": "Here is one that somebody else broke. Find what is missing and fix it.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      },
+      "hints": [
+        "Read what the machine says, under the code.",
+        "A bracket that opens has to close."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Your turn, with no help in the code: write three words, each in a colour of its own.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "calls": {
+          "print": 3,
+          "color": 3
+        }
+      },
+      "hints": [
+        "Three `color()` lines and three `print()` lines.",
+        "`color(\"red\")`, then `print(\"one\")`, and the same twice more."
+      ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: make the screen shout your name in ten colours. Copy a line, paste it, and change it. Colours can be names like \"pink\", or numbers from 0 to 360."
+    }
+  ]
+}

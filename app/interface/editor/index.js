@@ -12,6 +12,7 @@ import { addHistory } from './history.js';
 import { addIndent } from './indent.js';
 import { addLineKeys } from './lines.js';
 import { addNumberKeys } from './numbers.js';
+import { replace } from './edit.js';
 
 // The keywords that make something, and those that are a value, have colours of their own.
 const MAKERS = ['class', 'const', 'function', 'let', 'var'];
@@ -125,6 +126,12 @@ function createPage(frame, code, { onInput, onNumberChange }) {
   const page = {
     element,
     get code() { return input.value; },
+    // Puts other code in, as one change that Ctrl+Z takes back. kind: see edit.js
+    write(code, kind = null) {
+      if (code === input.value) return;
+      const cursor = Math.min(input.selectionStart, code.length);
+      replace(input, 0, input.value.length, code, cursor, cursor, kind);
+    },
     focus: () => input.focus({ preventScroll: true }),
     markWrong,
     showPair,

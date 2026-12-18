@@ -130,7 +130,8 @@ Add words to run only the tests with those words in their names:
 `python tests/smoke_test.py bracket tab`.
 
 While something is being made, `python tests/quick.py` says in a few seconds whether it
-runs at all, as a phone and as a laptop.
+runs at all, as a phone and as a laptop. `tests/learn_quick.py` does the same for learn-js,
+and `tests/play_quick.py` for play-html.
 
 ## Where things are
 
@@ -140,6 +141,8 @@ app/                    the website: everything in here is published, nothing el
   sw.js                 service worker for every page: keeps the site on the device, sends the headers GitHub Pages cannot, and keeps programs off the network
   manifest.webmanifest  for a phone's home screen
   play-js/              gljch itself: its page, start.js (gets the service worker ready) and main.js
+  learn-js/             gljch with lessons in the help's place; its page is made from play-js's (tools/pages.py)
+    learn/  content/    the learn tab and its kinds of step; the course, a folder per lesson, and the words
   play-html/            web pages in plain HTML, a page of its own
   engine/               1. runs a program, shows its picture, plays its sound
     machine/            what runs inside the Web Worker

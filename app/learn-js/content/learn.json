@@ -1,0 +1,62 @@
+{
+  "tabs": {
+    "learn": "learn",
+    "words": "words"
+  },
+  "close": {
+    "title": "Close learn (F1)",
+    "label": "Close learn"
+  },
+  "learn": {
+    "title": "Learn to code",
+    "intro": "<p>Step by step, from your first line to programs that take over the screen. When you are done, the whole of gljch is yours to break.</p>",
+    "unit": "Unit {n}",
+    "steps": "{n} steps",
+    "open": "start",
+    "again": "again",
+    "done": "done",
+    "notYet": "not yet",
+    "jump": "jump ahead",
+    "jumpTip": "Open it now, without the lessons before it",
+    "map": "all lessons",
+    "step": "step {n} of {all}",
+    "back": "back",
+    "next": "next",
+    "finish": "finish",
+    "putIn": "put the code back",
+    "putInTip": "Put this step's code in the tab again, as it was",
+    "hint": "hint",
+    "moreHint": "another hint",
+    "passed": "That's it!",
+    "running": "running…",
+    "watching": "Run it, and this step watches what your program does.",
+    "kinds": {
+      "run": "run it",
+      "predict": "guess first",
+      "tweak": "change a number",
+      "gap": "fill the gap",
+      "order": "put in order",
+      "break": "break it",
+      "fix": "fix it",
+      "write": "write it",
+      "dare": "dare",
+      "example": "read a real one",
+      "keep": "keep it"
+    },
+    "pick": "Pick one, then run it to see.",
+    "guessedRight": "You guessed right.",
+    "guessedOther": "The machine did something else: {answer}. Look at the order of the lines.",
+    "scrub": "drag",
+    "tapWord": "Tap a word to put it in the gap.",
+    "dragLines": "Drag the lines, or move them with Alt+Up and Alt+Down.",
+    "moveUp": "Move this line up",
+    "moveDown": "Move this line down",
+    "broken": "What the machine says, in plain words:",
+    "dareDone": "I did it",
+    "lessonDone": "Lesson done. Everything you wrote is still in its tab: change it, run it, break it.",
+    "save": "save it as a file",
+    "toGljch": "put it in gljch",
+    "inGljch": "It is in gljch now, in a tab of its own.",
+    "goGljch": "go to gljch"
+  }
+}

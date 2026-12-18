@@ -296,6 +296,104 @@ async def the_help_and_the_tooltips_change_language(g):
     equal(await g.page.get_attribute(".help__close", "title"), "Close help (F1)")
 
 
+# --- learn-js: the lessons --------------------------------------------------
+
+LEARN = ROOT / "app/learn-js/content"
+JS_WORDS = set("""break case catch class const continue default delete do else false finally for function if in
+    instanceof let new null of return switch this throw true try typeof undefined var void while""".split())
+STEP_KINDS = re.compile(r"export const KINDS = \{([^}]+)\}")
+
+
+def lessons():
+    """Every lesson in course order, with the code of each step and its solution."""
+    course = json.loads((LEARN / "course.json").read_text("utf-8"))
+    for unit in course["units"]:
+        for lesson_id in unit["lessons"]:
+            folder = LEARN / "lessons" / lesson_id
+            lesson = json.loads((folder / "lesson.json").read_text("utf-8"))
+            for step in lesson["steps"]:
+                if "example" in step:
+                    step["code_text"] = (ROOT / "app/interface/content/examples" / step["example"]).read_text("utf-8")
+                elif "code" in step:
+                    step["code_text"] = (folder / step["code"]).read_text("utf-8")
+                if "solution" in step:
+                    step["solution_text"] = (folder / step["solution"]).read_text("utf-8")
+            yield lesson_id, folder, lesson
+
+
+def words_in_code(code):
+    """The words of a program, without its strings, comments and the names after a dot."""
+    code = re.sub(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`", " ", code, flags=re.S)
+    return set(re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", code))
+
+
+@test
+async def a_lesson_uses_only_words_it_or_one_before_has_introduced(g):
+    """Like TeachMe's term rule: never a command or a keyword the learner has not met."""
+    commands = {record["name"].split(".")[0] for record in json.loads((ROOT / "app/api/reference.json").read_text("utf-8"))}
+    vocabulary = commands | JS_WORDS | {"Math"}
+    known, wrong = set(), []
+    for lesson_id, _, lesson in lessons():
+        new = set(lesson["introduces"])
+        wrong += [f"{lesson_id} introduces {word}, which is no command or keyword" for word in sorted(new - vocabulary)]
+        wrong += [f"{lesson_id} introduces {word} again" for word in sorted(new & known)]
+        known |= new
+        for i, step in enumerate(lesson["steps"], 1):
+            for code in (step.get("code_text"), step.get("solution_text")):
+                unknown = (words_in_code(code or "") & vocabulary) - known
+                wrong += [f"{lesson_id}, step {i} uses {word} before it is introduced" for word in sorted(unknown)]
+    equal(wrong, [])
+
+
+@test
+async def every_lesson_is_whole(g):
+    kinds = set(re.findall(r"\w+", STEP_KINDS.search((ROOT / "app/learn-js/learn/steps/index.js").read_text("utf-8"))[1])) - {"plain"}
+    wrong = []
+    for lesson_id, folder, lesson in lessons():
+        used = {step.get(key) for step in lesson["steps"] for key in ("code", "solution")}
+        wrong += [f"{lesson_id}/{path.name} is not used" for path in folder.glob("*.js") if path.name not in used]
+        for i, step in enumerate(lesson["steps"], 1):
+            where = f"{lesson_id}, step {i}"
+            kind = step["kind"]
+            if kind not in kinds:
+                wrong.append(f"{where}: no kind {kind}")
+            if kind == "predict" and not 0 <= step.get("answer", -1) < len(step.get("choices", [])):
+                wrong.append(f"{where}: the answer is not one of the choices")
+            if kind == "gap" and ("___" not in step.get("code_text", "") or not step.get("words")):
+                wrong.append(f"{where}: a gap needs ___ and words")
+            if step.get("check") and kind in {"tweak", "gap", "fix", "write", "break"} and "solution" not in step:
+                wrong.append(f"{where}: no solution")
+            if not step.get("say"):
+                wrong.append(f"{where}: says nothing")
+    equal(wrong, [])
+
+
+@test
+async def every_learn_step_can_be_done(g):
+    """Each step with a check passes with its own solution: nothing a learner is asked is impossible."""
+    every = list(lessons())
+    await g.page.evaluate("(ids) => localStorage.setItem('gljch.learn-js.progress', JSON.stringify({ opened: ids }))", [lesson_id for lesson_id, *_ in every])
+    await g.page.goto(g.page.url.split("#")[0].replace(HOME, "learn-js/"))
+    await g.page.wait_for_selector("[data-start]", state="attached")
+    failed = []
+    for lesson_id, _, lesson in every:
+        if await g.page.query_selector("[data-map]"):
+            await g.page.click("[data-map]")
+        await g.page.click(f"[data-start='{lesson_id}']")
+        for i, step in enumerate(lesson["steps"]):
+            if not step.get("check"):
+                continue
+            await g.page.click(f".learn__dot >> nth={i}")
+            await g.page.fill(CODE, step.get("solution_text") or step["code_text"])
+            await g.page.click("#run")
+            try:
+                await g.until("(i) => document.querySelectorAll('.learn__dot')[i].classList.contains('is-passed')", i, timeout=6000)
+            except AssertionError:
+                failed.append(f"{lesson_id}, step {i + 1} ({step['kind']}): {await g.status()}")
+            await g.page.keyboard.press("Escape")
+    equal(failed, [])
+
+
 # --- layers -----------------------------------------------------------------
 
 IMPORT = re.compile(r"""^\s*(?:import|export)\s*(?:[\w\s$*{},]+\bfrom\s*)?['"]([^'"]+)|\bimport\(\s*['"]([^'"]+)""", re.M)
@@ -306,6 +404,8 @@ LAYERS = {"engine": {"engine"}, "api": {"api", "engine"}, "interface": {"interfa
           "gljch": {"gljch", "interface/*", "api", "engine"},
           # play-js: gljch itself, with nothing changed
           "play-js": {"play-js", "gljch", "interface/offline"},
+          # learn-js: gljch with lessons in the help's place, and a worker that watches the programs
+          "learn-js": {"learn-js", "gljch", "interface/*", "api", "engine"},
           # play-html: a page of its own, which borrows parts of gljch's interface and changes none
           "play-html": {"play-html", "interface/shared", "interface/editor", "interface/help", "interface/capture", "interface/send"}}
 

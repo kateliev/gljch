@@ -1,0 +1,111 @@
+{
+  "title": "Chance",
+  "introduces": [
+    "rnd",
+    "plot"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`rnd(360)` is a random number from 0 to 359: a new one every time it is asked.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "frame": 30,
+          "circle": 30
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this write?",
+      "code": "predict.js",
+      "choices": [
+        "the same number three times",
+        "three numbers from 0 to 5, maybe all different",
+        "6, 6 and 6"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 3
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Make the circles giant: 60 or more.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "circle",
+          2,
+          ">=",
+          60
+        ]
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "Which number gives every colour of the rainbow? Try them all.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "2",
+        "360",
+        "W"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "write": 30
+        }
+      }
+    },
+    {
+      "kind": "order",
+      "say": "A spray can, in pieces. `plot(x, y, size)` is one dot. Put the lines in order.",
+      "code": "order.js",
+      "check": {
+        "calls": {
+          "plot": 30
+        },
+        "sequence": [
+          [
+            "cls"
+          ],
+          [
+            "color"
+          ],
+          [
+            "plot"
+          ]
+        ]
+      },
+      "hints": [
+        "`while (true) {` opens, `}` closes, and the rest goes between.",
+        "`cls` comes before the loop, once."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Confetti: small boxes in random places and random colours, forever.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "rnd",
+          "while"
+        ],
+        "calls": {
+          "rect": 30
+        }
+      },
+      "hints": [
+        "Like the spray can, with `rect` for `plot`."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "title": "Paint it",
+  "introduces": [
+    "cls",
+    "write"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`cls()` paints the whole screen in one colour. Run it.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "cls": 1
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "Three lines, and each paints over what was there. What will be on the screen at the end?",
+      "code": "predict.js",
+      "choices": [
+        "a red screen with hello on it",
+        "a blue screen, and no hello",
+        "hello on a blue screen"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "cls": 2
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "A colour can be a number from 0 to 360, all the way round the rainbow: 0 is red, 120 green, 240 blue. Drag the number and find a colour you like.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "color",
+          0,
+          "!=",
+          200
+        ]
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "`print()` starts a new line after its words. `write()` stays on the line. Make both words come out on one line.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "print",
+        "write"
+      ],
+      "check": {
+        "calls": {
+          "write": 1
+        },
+        "gaps": true
+      },
+      "hints": [
+        "The first word must not start a new line after it."
+      ]
+    },
+    {
+      "kind": "order",
+      "say": "Put the lines in order, so that both words are on a white screen. Careful: `cls()` paints over everything before it.",
+      "code": "order.js",
+      "check": {
+        "sequence": [
+          [
+            "cls"
+          ],
+          [
+            "color",
+            "blue"
+          ],
+          [
+            "print",
+            "BLUE"
+          ],
+          [
+            "color",
+            "red"
+          ],
+          [
+            "print",
+            "RED"
+          ]
+        ]
+      },
+      "hints": [
+        "`cls` goes first, or it hides the words."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A screen of your own: a colour all over, and two lines of words in two other colours.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "calls": {
+          "cls": 1,
+          "print": 2,
+          "color": 2
+        }
+      },
+      "hints": [
+        "`cls` first. Then `color`, `print`, `color`, `print`."
+      ]
+    },
+    {
+      "kind": "keep",
+      "say": "That is a poster. Keep it: save it as a file, or put it in gljch, where it waits in a tab of its own."
+    }
+  ]
+}

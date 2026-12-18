@@ -51,8 +51,17 @@ const PROGRAMS = new URL('../api/worker.js', import.meta.url);
 // worker: the script that runs programs, see api/worker.js
 // tabsKey: where the open tabs are remembered, see interface/tabs/storage.js
 // share: false leaves out links, the phone and tape (their buttons may then be missing)
-// pages: the help's tabs, see interface/help/index.js
-export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pages } = {}) {
+// pages: the help's tabs, see interface/help/index.js. Their actions are below, at createHelp().
+// words: more words for the help, over its own: an object, or async (language) => object
+// first: { file, code }, the program in the first tab of a first visit
+// openHelp: the help is open from the start
+export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pages, words, first, openHelp = false } = {}) {
+  // What a help page can follow: 'run' (the program), 'end' ({ reason, kind,
+  // message, line, program }) and 'trace' (what a worker reports, see learn-js/spy.js).
+  const listeners = {};
+  const on = (name, listener) => { (listeners[name] ??= []).push(listener); };
+  const emit = (name, value) => listeners[name]?.forEach((listener) => listener(value));
+
   let running = null; // the program that is running: one of the tabs
   let live = null; // the program that was run last, until Esc: it runs again when a number in it changes
   let isBooting = false;
@@ -111,6 +120,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
       else if (name === 'record') recorder.record(value);
       else if (name === 'orientation') orientation.ask(value);
       else if (name === 'input') ask.open(value);
+      else if (name === 'trace') { if (!isBooting) emit('trace', value); }
       else sensors.request({ name, value });
     },
     onEnd({ reason, kind, message, line, code }) {
@@ -137,6 +147,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
       } else if (!wasBooting || reason === 'stopped') {
         setStatus(reason === 'stopped' ? 'stopped' : 'ready');
       }
+      if (!wasBooting) emit('end', { reason, kind, message, line, program });
     },
   });
 
@@ -168,6 +179,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
     overwrite.start();
     setRunning(tabs.current);
     live = running;
+    emit('run', running);
     running.page.markWrong(null);
     showRunning();
     const { code } = running;
@@ -347,6 +359,12 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
   });
   files.takeDrops(document);
 
+  function save() {
+    if (!tabs.current) return; // still starting up
+    tabs.commitName();
+    files.save(tabs.current);
+  }
+
   // Named after the program that made it
   const nameOfPicture = () => (running ?? tabs.current)?.name.replace(/\.\w+$/, '') ?? 'gljch';
 
@@ -416,11 +434,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
   const controls = createControls({
     run: () => run(),
     stop,
-    save() {
-      if (!tabs.current) return; // still starting up
-      tabs.commitName();
-      files.save(tabs.current);
-    },
+    save,
     load: files.load,
     newTab: tabs.openBlank,
     closeTab: tabs.closeCurrent,
@@ -457,10 +471,34 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
   const content = await loadContent();
   const codes = languages.map(({ code }) => code);
   let language = chooseLanguage(codes);
-  const translated = await translate(content, language); // what a language lacks is English, so it never fails
+  // The help's words, with the page's own over them.
+  const dressed = async (next, code) => {
+    const more = typeof words === 'function' ? await words(code) : words;
+    return more ? { ...next, help: over(next.help, more) } : next;
+  };
+  const translated = await dressed(await translate(content, language), language); // what a language lacks is English, so it never fails
   translateTips(translated.tips);
 
-  help = createHelp($('#help'), translated, { api, languages, pages }, {
+  // What a help page may do (pages get them as help.actions).
+  const actions = {
+    on,
+    get current() { return tabs.current; }, // the program in front: { name, code, page }
+    open({ file, code }) { // a program into a tab, as an example is
+      isTouched = true;
+      stopBoot();
+      tabs.openSample({ file, code });
+    },
+    write(code, kind) { tabs.current?.page.write(code, kind); }, // into the tab in front; kind: see editor/edit.js
+    run: () => run(),
+    rerun,
+    save, // the program in front, as a file
+    stop,
+    setStatus,
+    toggle: (isOpen) => help.toggle(isOpen),
+  };
+
+  // The same object, so that `current` stays a getter.
+  help = createHelp($('#help'), translated, { api, languages, pages }, Object.assign(actions, {
     onLoad(example) {
       isTouched = true;
       tabs.openSample(example);
@@ -472,17 +510,27 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
     async onLanguage(code) {
       language = code;
       rememberLanguage(code);
-      const next = await translate(content, code);
+      const next = await dressed(await translate(content, code), code);
       if (code !== language) return;
       translateTips(next.tips);
       help.show(next);
     },
-  });
+  }));
 
-  if (!wasRestored && !wasLinked) tabs.openSample(content.examples[0]);
+  if (!wasRestored && !wasLinked) tabs.openSample(first ?? content.examples[0]);
+  if (openHelp) help.toggle(true);
   if (!isTouched && !phone) { // on a phone nothing runs by itself
     isBooting = true;
     runner.run(content.boot);
   }
   countVisit();
+  return actions;
+}
+
+// One level deeper than a spread: { tabs: { a }, close } over { tabs: { b } } keeps both tabs.
+function over(base, more) {
+  const isGroup = (value) => value && typeof value === 'object';
+  const both = { ...base };
+  for (const [key, value] of Object.entries(more)) both[key] = isGroup(value) && isGroup(base[key]) ? { ...base[key], ...value } : value;
+  return both;
 }

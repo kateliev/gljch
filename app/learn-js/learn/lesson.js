@@ -1,0 +1,174 @@
+// One lesson, one step at a time: the text, what the kind of step shows, the
+// hints, and what the machine saw when it was run. Putting a step's code in the
+// lesson's tab, and watching the runs, happen here for every kind.
+
+import { escapeHtml } from '../../interface/shared/scripts/dom.js';
+import { passes } from './checks.js';
+import { explain } from './errors.js';
+import { KINDS } from './steps/index.js';
+
+// `print()` in a text is code.
+export const say = (text) => escapeHtml(text).replace(/`([^`]+)`/g, '<code translate="no">$1</code>');
+
+const isTabOf = (lesson, name = '') => new RegExp(`^${lesson.id}(?:-\\d+)?\\.js$`).test(name);
+
+// help(): what the help panel gives its pages, { words, actions }. update() draws
+// what a run changes, refresh() everything.
+export function createLesson({ progress, help, refresh, update }) {
+  let lesson = null;
+  let index = 0;
+  let state = {}; // what the kind of step keeps
+  let hints = 0;
+  let start = ''; // the code the step began with
+  let seen = {}; // the last run: { code, trace, end, isRunning }
+
+  const step = () => lesson.steps[index];
+  const kind = () => KINDS[step().kind] ?? {};
+  const texts = () => help().words.learn;
+  const actions = () => help().actions;
+  const code = () => actions().current?.code ?? '';
+  const isPassed = () => progress.hasPassed(lesson.id, index);
+
+  function context() {
+    return {
+      lesson, step: step(), texts: texts(), state, code, isPassed: isPassed(), actions: actions(),
+      write: (text, how) => actions().write(text, how),
+      rerun: () => actions().rerun(),
+      refresh,
+      pass() { progress.pass(lesson.id, index); refresh(); },
+    };
+  }
+
+  // putIn: false when the learner comes back, and their own code is still in the tab
+  function open(next, at = 0, { putIn = true } = {}) {
+    lesson = next;
+    go(at, { putIn });
+  }
+
+  function go(at, { putIn = true } = {}) {
+    index = Math.max(0, Math.min(at, lesson.steps.length - 1));
+    state = {};
+    hints = 0;
+    seen = {};
+    progress.at = { lesson: lesson.id, step: index };
+    const first = kind().start ? kind().start(context()) : step().code;
+    if (putIn && first != null) putCode(first);
+    start = first ?? code();
+    refresh();
+  }
+
+  function putCode(text) {
+    const { current } = actions();
+    if (current && isTabOf(lesson, current.name)) actions().write(text);
+    else actions().open({ file: `${lesson.id}.js`, code: text });
+  }
+
+  // --- watching the runs
+
+  function onRun(program) {
+    if (!lesson) return;
+    seen = { code: program.code, isRunning: true };
+    update();
+  }
+
+  function onTrace(trace) {
+    if (!lesson || !seen.isRunning) return;
+    seen.trace = trace;
+    if (judge(null)) update();
+  }
+
+  function onEnd(end) {
+    if (!lesson || !seen.isRunning) return;
+    seen = { ...seen, end, isRunning: false };
+    judge(end);
+    update();
+  }
+
+  // Gives whether the step is newly done.
+  function judge(end) {
+    const own = kind().check?.(context());
+    if (!step().check && !own) return false;
+    const check = { ...step().check, ...own };
+    if (!end && check.error) return false; // only the end can say
+    return passes(check, { code: seen.code, start, trace: seen.trace, end }) && progress.pass(lesson.id, index);
+  }
+
+  // --- drawing
+
+  function dots() {
+    const t = texts();
+    return lesson.steps.map((one, i) => {
+      const name = `${t.step.replace('{n}', i + 1).replace('{all}', lesson.steps.length)}: ${t.kinds[one.kind] ?? one.kind}`;
+      const classes = `learn__dot${i === index ? ' is-here' : ''}${progress.hasPassed(lesson.id, i) ? ' is-passed' : ''}`;
+      return `<li><button class="${classes}" data-go="${i}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}"${i === index ? ' aria-current="step"' : ''}>${i + 1}</button></li>`;
+    }).join('');
+  }
+
+  function news() {
+    const t = texts();
+    const parts = [];
+    if (isPassed() && step().check) parts.push(`<p class="learn__passed"><i data-icon="done"></i>${escapeHtml(t.passed)}</p>`);
+    if (seen.end) {
+      const after = kind().after?.(context());
+      if (after) parts.push(`<p>${escapeHtml(after)}</p>`);
+      if (seen.end.reason === 'error') parts.push(`<p class="learn__note">${escapeHtml(t.broken)}</p><p class="learn__explain">${escapeHtml(explain(seen.end.message))}</p>`);
+    }
+    if (!parts.length && seen.isRunning) parts.push(`<p class="learn__note">${escapeHtml(t.running)}</p>`);
+    if (!parts.length && step().check) parts.push(`<p class="learn__note">${escapeHtml(t.watching)}</p>`);
+    return parts.join('');
+  }
+
+  function buttons() {
+    const t = texts();
+    const { hints: all = [], code: own } = step();
+    const isLast = index === lesson.steps.length - 1;
+    const button = (data, icon, label, { solid = false, title = '' } = {}) => `<button class="button${solid ? ' button--solid' : ''}" ${data}${title ? ` title="${escapeHtml(title)}"` : ''}>`
+      + `${icon ? `<i data-icon="${icon}"></i>` : ''}<span class="button__label">${escapeHtml(label)}</span></button>`;
+    return [
+      hints < all.length ? button('data-hint', 'hint', hints ? t.moreHint : t.hint) : '',
+      own ? button('data-put', 'load', t.putIn, { title: t.putInTip }) : '',
+      '<span class="learn__space"></span>',
+      index > 0 ? button('data-back', 'back', t.back) : '',
+      isLast ? button('data-finish', 'done', t.finish, { solid: true }) : button('data-next', 'next', t.next, { solid: isPassed() || !step().check }),
+    ].join('');
+  }
+
+  function html() {
+    const t = texts();
+    const { kind: name, say: text, hints: all = [] } = step();
+    return `<p class="learn__top"><button class="peek" data-map>${escapeHtml(t.map)}</button></p>
+      <h2>${escapeHtml(lesson.title)}</h2>
+      <ol class="learn__dots">${dots()}</ol>
+      <p class="learn__kind">${escapeHtml(t.step.replace('{n}', index + 1).replace('{all}', lesson.steps.length))} · ${escapeHtml(t.kinds[name] ?? name)}</p>
+      <p class="learn__say">${say(text)}</p>
+      <div class="learn__area">${kind().render?.(context()) ?? ''}</div>
+      ${all.slice(0, hints).map((hint) => `<p class="learn__hint"><i data-icon="hint"></i>${say(hint)}</p>`).join('')}
+      <div class="learn__news" role="status">${news()}</div>
+      <div class="button-row learn__buttons">${buttons()}</div>`;
+  }
+
+  // The parts a run changes, and not the cards or numbers that may be held.
+  const parts = () => ({ '.learn__dots': dots(), '.learn__news': news(), '.learn__buttons': buttons() });
+
+  // --- what the learner does
+
+  function click(button) {
+    const data = button.dataset;
+    if (kind().click?.(button, context())) return true;
+    if (data.go !== undefined) go(Number(data.go));
+    else if ('next' in data) go(index + 1);
+    else if ('back' in data) go(index - 1);
+    else if ('put' in data) go(index);
+    else if ('hint' in data) { hints++; refresh(); }
+    else return false;
+    return true;
+  }
+
+  const pointer = (event) => kind().pointer?.(event, context());
+  const key = (event) => kind().key?.(event, context());
+
+  return {
+    open, html, parts, click, pointer, key, onRun, onTrace, onEnd,
+    get lesson() { return lesson; },
+  };
+}

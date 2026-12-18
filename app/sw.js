@@ -9,11 +9,11 @@
 // all-files.json has everything in them; tools/files.py makes both when the site is
 // published.
 
-// What a program may reach from inside its worker: nothing but our own files. It
+// What a program may reach from inside its worker (every page has one): nothing but our own files. It
 // may see the camera and hear the microphone, so it must not be able to send
 // anything anywhere. (tools/serve.py reads this line, too.) The page has rules
 // of its own, in each index.html.
-const PROGRAM = '/api/worker.js';
+const PROGRAMS = ['/api/worker.js', '/learn-js/worker.js'];
 const PROGRAM_POLICY = "default-src 'none'; script-src 'self' 'unsafe-eval'";
 
 const FONTS = 'gljch-fonts';
@@ -147,6 +147,6 @@ function isolate(response, url) {
   const headers = new Headers(response.headers);
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
-  if (new URL(url).pathname.endsWith(PROGRAM)) headers.set('Content-Security-Policy', PROGRAM_POLICY);
+  if (PROGRAMS.some((program) => new URL(url).pathname.endsWith(program))) headers.set('Content-Security-Policy', PROGRAM_POLICY);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

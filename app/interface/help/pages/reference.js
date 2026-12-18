@@ -37,7 +37,7 @@ function referencePage(records, api, words) {
   const row = ({ name, signature, summary, group, english }) => {
     const source = sourceOf(name, api);
     const button = `<button class="peek" data-peek aria-expanded="false" aria-label="${escapeHtml(peekInside.replace('{name}', name))}">${escapeHtml(peek)}</button>`;
-    return `<div class="reference__row" data-find="${findText(signature, summary, group, english)}">`
+    return `<div class="reference__row" data-name="${escapeHtml(name)}" data-find="${findText(signature, summary, group, english)}">`
       + `<code translate="no">${escapeHtml(signature)}</code><span>${escapeHtml(summary)}${source ? ` ${button}` : ''}</span>`
       + (source ? `<div class="listing" translate="no" hidden><pre>${escapeHtml(source)}</pre></div>` : '')
       + '</div>';

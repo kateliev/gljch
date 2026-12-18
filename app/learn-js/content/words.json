@@ -1,0 +1,12 @@
+{
+  "title": "Words",
+  "intro": "<p>The words programmers use, in plain words. Try each one: it goes into a tab of its own.</p>",
+  "try": "try it",
+  "words": [
+    { "word": "program", "say": "Lines that tell the machine what to do. It does them one by one, from the top down.", "code": "print(\"first\")\nprint(\"then this\")\n" },
+    { "word": "command", "say": "A word that makes the machine do something, with brackets after it: print(), circle(), beep().", "code": "beep()\n" },
+    { "word": "argument", "say": "What goes between the brackets of a command, to say how: what to print, how big, which colour. Commas between them.", "code": "size(80)\ncolor(\"pink\")\nprint(\"pink\")\n" },
+    { "word": "string", "say": "Words in quotes. The machine does not read them, it only carries them: \"hello\" stays hello.", "code": "print(\"2 + 2\")\nprint(2 + 2)\n" },
+    { "word": "error", "say": "The machine telling you it could not understand a line. It says which line. Errors are normal: everybody gets them, all the time.", "code": "print(\"oops\"\n" }
+  ]
+}

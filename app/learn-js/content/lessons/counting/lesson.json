@@ -1,0 +1,108 @@
+{
+  "title": "Counting",
+  "introduces": [
+    "for"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`for` counts. i is 0, then 1, then 2… up to 9, and what is between `{` and `}` happens once for each.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 10
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "How many times will this say hi?",
+      "code": "predict.js",
+      "choices": [
+        "once",
+        "three times",
+        "forever"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 3
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Make it 20 circles: drag the 10.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "calls": {
+          "circle": 20
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "A rainbow target: every circle a little smaller than the last. Try each number, and keep the one you like.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "25",
+        "i",
+        "0"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "circle": 12
+        }
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. The machine says where.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "print": 5
+        }
+      },
+      "hints": [
+        "Count the brackets in the `for` line."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A wall: a row of bricks, made with `for`.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "for"
+        ],
+        "calls": {
+          "rect": 5
+        }
+      },
+      "hints": [
+        "`rect(20 + i * 70, 300, 60, 30)` puts each brick further along."
+      ]
+    },
+    {
+      "kind": "example",
+      "say": "This is a real gljch example, the first one on the help's list. You know every word in it now. Read it, run it, and then change it: it is yours.",
+      "example": "name.js",
+      "check": {
+        "calls": {
+          "write": 30
+        }
+      }
+    },
+    {
+      "kind": "keep",
+      "say": "Keep whatever you made of it: save it, or put it in gljch. The whole of gljch knows the same words you do now."
+    }
+  ]
+}

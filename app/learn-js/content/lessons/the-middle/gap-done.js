@@ -1,0 +1,6 @@
+cls()
+color("red")
+circle(0, 0, 60)
+circle(W, 0, 60)
+circle(0, H, 60)
+circle(W, H, 60)
