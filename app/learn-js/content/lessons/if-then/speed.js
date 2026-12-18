@@ -1,5 +1,5 @@
 cls()
-let x = W / 2
+let x = 300
 let dx = ___
 while (true) {
   cls()

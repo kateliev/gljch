@@ -2667,7 +2667,7 @@ async def pages_becomes_isolated_and_works_offline(g):
     await g.page.wait_for_timeout(1500)
     await g.run('cls("red")')
     equal(await g.pixel(5, 5), [255, 0, 0, 255])
-    assert await g.page.evaluate("async () => Boolean(await caches.match(new URL('engine/sensors/movement-worker.js', location)))")
+    assert await g.page.evaluate("async () => Boolean(await caches.match(new URL('/engine/sensors/movement-worker.js', location)))")
     await g.offline()
     await g.page.reload()
     await g.page.wait_for_selector("[data-load]", state="attached")
