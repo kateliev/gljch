@@ -34,11 +34,11 @@
     },
     {
       "kind": "predict",
-      "say": "0 is the very edge. What will this draw?",
+      "say": "0 is the very edge of the screen. What will this draw?",
       "code": "predict.js",
       "choices": [
-        "a whole circle in the middle",
-        "a quarter of a circle, in the top left corner",
+        "a whole circle",
+        "half a circle, cut off by the left edge",
         "nothing at all"
       ],
       "answer": 1,

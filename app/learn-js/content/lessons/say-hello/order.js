@@ -1,3 +1,4 @@
+cls()
 size(48)
 color("red")
 print("red")

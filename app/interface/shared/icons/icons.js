@@ -15,6 +15,8 @@ const ICONS = {
   done: 'check',
   locked: 'lock',
   out: 'open_in_new',
+  again: 'replay',
+  jump: 'skip_next',
   language: 'language',
   options: 'tune',
   capture: 'photo_camera',

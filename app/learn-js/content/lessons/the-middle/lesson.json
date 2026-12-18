@@ -46,7 +46,7 @@
     },
     {
       "kind": "gap",
-      "say": "A circle in every corner. Tap W or H for each gap, from the top down.",
+      "say": "A circle on each edge: left, right, bottom left and bottom right. Tap W or H for each gap, from the top down.",
       "code": "gap.js",
       "solution": "gap-done.js",
       "words": [
@@ -59,18 +59,10 @@
         },
         "gaps": true,
         "arg": [
-          [
-            "circle",
-            0,
-            ">",
-            0
-          ],
-          [
-            "circle",
-            1,
-            ">",
-            0
-          ]
+          "circle",
+          0,
+          ">",
+          0
         ]
       },
       "hints": [

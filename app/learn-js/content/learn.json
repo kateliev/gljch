@@ -48,7 +48,7 @@
     "guessedOther": "The machine did something else: {answer}. Look at the order of the lines.",
     "scrub": "drag",
     "tapWord": "Tap a word to put it in the gap.",
-    "dragLines": "Drag the lines, or move them with Alt+Up and Alt+Down.",
+    "dragLines": "Drag the lines, or move them with Ctrl+Alt+Up and Ctrl+Alt+Down.",
     "moveUp": "Move this line up",
     "moveDown": "Move this line down",
     "broken": "What the machine says, in plain words:",

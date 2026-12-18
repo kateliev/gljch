@@ -51,13 +51,41 @@ async def check(browser, address, device):
     await run()
     await until(STEP_PASSED, 0, "running the first step does not pass it")
 
+    # a number dragged to the right grows, in the code too
+    if device is LAPTOP:
+        await page.click(".learn__dot >> nth=2")
+        chip = await page.locator(".learn__number").first.bounding_box()
+        await page.mouse.move(chip["x"] + 5, chip["y"] + 5)
+        await page.mouse.down()
+        await page.mouse.move(chip["x"] + 125, chip["y"] + 5, steps=8)
+        await page.mouse.up()
+        expect("size(40)" in await page.input_value(CODE), f"dragging the number does nothing: {await page.input_value(CODE)!r}")
+
     # put in order: mixed up at first, and right once the lines are
     await page.click("#open-help") if device is PHONE else None
     await page.click(".learn__dot >> nth=4")
     mixed = await page.input_value(CODE)
-    right = 'size(48)\ncolor("red")\nprint("red")\ncolor("lime")\nprint("green")\n'
+    right = 'cls()\nsize(48)\ncolor("red")\nprint("red")\ncolor("lime")\nprint("green")\n'
     expect(mixed != right and sorted(mixed.split("\n")) == sorted(right.split("\n")), f"not mixed up: {mixed!r}")
-    expect(await page.locator(".learn__card").count() == 5, "no cards to put in order")
+    expect(await page.locator(".learn__card").count() == 6, "no cards to put in order")
+    if device is LAPTOP:  # a card dragged to the bottom takes its line there
+        first, last = page.locator(".learn__card").first, page.locator(".learn__card").last
+        line = await first.get_attribute("data-line")
+        box, end = await first.bounding_box(), await last.bounding_box()
+        await page.mouse.move(box["x"] + 20, box["y"] + box["height"] / 2)
+        await page.mouse.down()
+        for y in range(1, 11):
+            await page.mouse.move(box["x"] + 20, box["y"] + (end["y"] + end["height"] - box["y"]) * y / 10)
+        floating = await page.evaluate("""() => [document.querySelector('.learn__card.is-lifted.shadow') !== null,
+            [...document.querySelectorAll('.learn__card:not(.is-lifted)')].filter((card) => card.style.translate).length]""")
+        expect(floating[0] and floating[1] == 5, f"not lifted, or the others do not make room: {floating}")
+        await page.mouse.up()
+        await page.wait_for_timeout(400)  # it settles first
+        dragged = await page.input_value(CODE)
+        expect(dragged.rstrip("\n").split("\n")[-1] == line, f"dragging does not move the line: {dragged!r}")
+        await page.keyboard.press("Control+Alt+ArrowUp")
+        moved = await page.input_value(CODE)
+        expect(moved.rstrip("\n").split("\n")[-2] == line, f"Ctrl+Alt+Up does not move the card: {moved!r}")
     if device is PHONE:
         await page.click("#open-help")
     await run()

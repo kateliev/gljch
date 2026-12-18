@@ -1,3 +1,4 @@
+cls()
 let y = 100
 size(48)
 print(y)

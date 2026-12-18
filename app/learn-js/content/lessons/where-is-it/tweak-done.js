@@ -1,3 +1,3 @@
 cls()
 color("yellow")
-circle(100, 320, 50)
+circle(150, 320, 50)

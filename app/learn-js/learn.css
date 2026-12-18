@@ -7,8 +7,9 @@
 /* The map */
 .learn__unit { margin-top: 28px; padding-top: 4px; border-top: var(--border); }
 .learn__unit p { color: #d0d0d0; }
-.learn__lessons { margin: 12px 0 0; padding: 0; list-style: none; }
-.learn__lesson { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--dim); }
+/* Each lesson on a tile of its own, very dark grey, with its button on it */
+.learn__lessons { display: flex; flex-direction: column; gap: 3px; margin: 12px 0 0; padding: 0; list-style: none; }
+.learn__lesson { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 8px 8px 12px; background: #1a1a1a; }
 .learn__lesson .button { min-width: 0; }
 .learn__state { display: flex; width: 20px; }
 .learn__name { flex: 1; display: flex; flex-direction: column; }
@@ -58,9 +59,13 @@
 }
 .learn__chip:hover, .learn__chip:focus-visible { background: var(--fill); color: var(--paper); outline: 0; }
 
-/* Lines to put in order: each one a card to drag */
+/* Lines to put in order: each one a card. Picked up, it lifts with the hatched
+   shadow and floats under the pointer; the others slide apart to make room, and
+   it settles where it lands (order.js). Only translate and scale move. */
 .learn__cards { margin: 0; padding: 0; list-style: none; max-width: 60ch; }
 .learn__card {
+  --frame: var(--line);
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -73,12 +78,17 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
+  transition: scale 120ms ease;
 }
 .learn__card code { border: 0 !important; padding: 0 !important; }
+.learn__card:hover .learn__grip { opacity: 1; }
 .learn__card:focus-visible { outline: var(--line) solid var(--ink); outline-offset: -6px; }
-.learn__card.is-dragging { position: relative; z-index: 1; cursor: grabbing; background: var(--hatch); }
-.learn__card.is-dragging code { background: var(--paper); }
-.learn__grip { width: 10px; height: 16px; flex: none; background: radial-gradient(circle, var(--dim) 1.5px, transparent 2px) 0 0 / 5px 5px; }
+.learn__cards:is(.is-sorting, .is-gliding) .learn__card { transition: translate 160ms ease, scale 120ms ease; }
+.learn__cards.is-sorting .learn__card.is-lifted { z-index: 2; scale: 1.04; cursor: grabbing; transition: scale 120ms ease; }
+.learn__cards.is-sorting .learn__card.is-lifted.is-settling { scale: 1; transition: translate 160ms ease, scale 160ms ease; }
+.learn__cards.is-sorting { cursor: grabbing; }
+.learn__grip { width: 10px; height: 16px; flex: none; opacity: 0.6; background: radial-gradient(circle, var(--dim) 1.5px, transparent 2px) 0 0 / 5px 5px; }
+.learn__card.is-lifted .learn__grip { opacity: 1; background-image: radial-gradient(circle, var(--ink) 1.5px, transparent 2px); }
 
 /* Numbers to drag */
 .learn__listing pre { font-size: var(--code); }

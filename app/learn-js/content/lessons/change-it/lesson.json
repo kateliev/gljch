@@ -45,10 +45,13 @@
     },
     {
       "kind": "order",
-      "say": "Put the lines in order, so that it writes 100, and then 200. A name has to be made before it is used.",
+      "say": "Put the lines in order, so that it writes 100, and then 200, on a clear screen. A name has to be made before it is used.",
       "code": "order.js",
       "check": {
         "sequence": [
+          [
+            "cls"
+          ],
           [
             "print",
             100
@@ -60,7 +63,7 @@
         ]
       },
       "hints": [
-        "`let` comes first: before it, there is no y."
+        "`cls` first. Then `let`: before it, there is no y."
       ]
     },
     {

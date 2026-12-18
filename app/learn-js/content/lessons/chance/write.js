@@ -1,1 +1,2 @@
+cls()
 // confetti, forever

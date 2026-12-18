@@ -1,3 +1,4 @@
+cls()
 color("red")
 print("one")
 color("lime")

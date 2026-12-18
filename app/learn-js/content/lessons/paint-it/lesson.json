@@ -1,14 +1,13 @@
 {
   "title": "Paint it",
   "introduces": [
-    "cls",
     "write"
   ],
   "verified": false,
   "steps": [
     {
       "kind": "run",
-      "say": "`cls()` paints the whole screen in one colour. Run it.",
+      "say": "`cls()` clears the screen. Give it a colour, and it paints the whole screen in that colour. Run it.",
       "code": "run.js",
       "check": {
         "calls": {

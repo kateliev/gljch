@@ -1,6 +1,6 @@
 cls()
 color("red")
-circle(0, 0, 60)
-circle(___, 0, 60)
+circle(0, H / 2, 60)
+circle(___, H / 2, 60)
 circle(0, ___, 60)
 circle(___, ___, 60)

@@ -14,9 +14,11 @@ export function mapHtml(course, progress, t, { justFinished } = {}) {
     const isDone = progress.isFinished(lesson.id);
     const open = isOpen(course, progress, lesson);
     const state = isDone ? 'done' : open ? 'open' : 'closed';
+    const button = (data, icon, name, title = name, solid = false) => `<button class="button button--icon${solid ? ' button--solid' : ''}" ${data}`
+      + ` title="${escapeHtml(title)}" aria-label="${escapeHtml(name)}"><i data-icon="${icon}"></i></button>`;
     const action = open
-      ? `<button class="button${isDone ? '' : ' button--solid'}" data-start="${lesson.id}">${escapeHtml(isDone ? t.again : t.open)}</button>`
-      : `<button class="button" data-jump="${lesson.id}" title="${escapeHtml(t.jumpTip)}">${escapeHtml(t.jump)}</button>`;
+      ? (isDone ? button(`data-start="${lesson.id}"`, 'again', t.again) : button(`data-start="${lesson.id}"`, 'run', t.open, t.open, true))
+      : button(`data-jump="${lesson.id}"`, 'jump', t.jump, t.jumpTip);
     return `<li class="learn__lesson is-${state}">
       <span class="learn__state">${isDone ? `<i data-icon="done" aria-label="${escapeHtml(t.done)}"></i>` : open ? '' : `<i data-icon="locked" aria-label="${escapeHtml(t.notYet)}"></i>`}</span>
       <span class="learn__name">${escapeHtml(lesson.title)}<small>${escapeHtml(t.steps.replace('{n}', lesson.steps.length))}</small></span>

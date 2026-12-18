@@ -1,6 +1,7 @@
 {
   "title": "Say hello",
   "introduces": [
+    "cls",
     "print",
     "size",
     "color"
@@ -9,7 +10,7 @@
   "steps": [
     {
       "kind": "run",
-      "say": "This is a program: three lines, one under the other. The machine does them from the top down. Press run (Ctrl+Enter) and watch.",
+      "say": "This is a program. The machine does its lines one by one, from the top down: `cls()` clears the screen, and the rest writes on it. Press run (Ctrl+Enter) and watch.",
       "code": "run.js",
       "check": {
         "calls": {
@@ -77,10 +78,13 @@
     },
     {
       "kind": "order",
-      "say": "These lines are mixed up. Drag them into order, so that each word comes out in its own colour: `color()` has to come before the words it paints.",
+      "say": "These lines are mixed up. Drag them into order, so that each word comes out in its own colour. `cls()` clears everything, so it goes first, and `color()` has to come before the words it paints.",
       "code": "order.js",
       "check": {
         "sequence": [
+          [
+            "cls"
+          ],
           [
             "color",
             "red"
@@ -100,7 +104,7 @@
         ]
       },
       "hints": [
-        "`size` first, then a colour, then its word.",
+        "`cls` first, then `size`, then a colour and its word.",
         "`color(\"red\")` goes right above `print(\"red\")`."
       ]
     },
