@@ -22,30 +22,41 @@
     {
       "id": "names",
       "title": "Names for things",
-      "about": "Give a number a name, and change it.",
+      "about": "Give a number a name, and change it. Glue words together, and ask for them.",
       "lessons": [
         "a-name",
-        "change-it"
+        "change-it",
+        "joining-words"
       ]
     },
     {
       "id": "again",
       "title": "Again and again",
-      "about": "Loops that go on forever, chance, and counting.",
+      "about": "Loops that go on forever, chance, counting, and grids.",
       "lessons": [
         "forever",
         "chance",
-        "counting"
+        "counting",
+        "grids"
       ]
     },
     {
       "id": "choices",
       "title": "Choices",
-      "about": "if: programs that decide, and listen to the keys and the mouse.",
+      "about": "if: programs that decide, listen to the keys and the mouse, and ask more than one thing at once.",
       "lessons": [
         "if-then",
         "keys",
-        "the-mouse"
+        "the-mouse",
+        "and-or"
+      ]
+    },
+    {
+      "id": "noise",
+      "title": "Noise",
+      "about": "Beeps, notes and noise, and waiting between them.",
+      "lessons": [
+        "sounds"
       ]
     },
     {
@@ -58,20 +69,47 @@
       ]
     },
     {
-      "id": "noise",
-      "title": "Noise",
-      "about": "Beeps, notes and noise, and waiting between them.",
+      "id": "lists",
+      "title": "Lists",
+      "about": "Many things in one name, going through them, and words as lists of letters.",
       "lessons": [
-        "sounds"
+        "lists",
+        "growing-lists",
+        "letters"
       ]
     },
     {
-      "id": "lists",
-      "title": "Lists",
-      "about": "Many things in one name, and going through them.",
+      "id": "motion",
+      "title": "Motion",
+      "about": "Time, and the maths that makes things swing and turn.",
       "lessons": [
-        "lists",
-        "growing-lists"
+        "time",
+        "round"
+      ]
+    },
+    {
+      "id": "parts",
+      "title": "Things with parts",
+      "about": "Objects: many values under one name, and lists of them.",
+      "lessons": [
+        "objects",
+        "many-things"
+      ]
+    },
+    {
+      "id": "hood",
+      "title": "Under the hood",
+      "about": "ctx: the browser's own canvas, which every command is made of.",
+      "lessons": [
+        "canvas"
+      ]
+    },
+    {
+      "id": "yours",
+      "title": "Yours now",
+      "about": "The last lesson, and the door to the whole of gljch.",
+      "lessons": [
+        "graduation"
       ]
     }
   ]

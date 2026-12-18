@@ -83,6 +83,26 @@
       ]
     },
     {
+      "kind": "fix",
+      "say": "This one has no error, and still nothing shows. When you cannot see why, spy: `text(y, 20, 40)` writes what y is, on every round. Run it, watch the number, and make the circle fall into sight.",
+      "code": "spy.js",
+      "solution": "spy-done.js",
+      "check": {
+        "arg": [
+          "circle",
+          1,
+          ">",
+          0
+        ],
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Does the number get bigger or smaller? Down the screen is bigger."
+      ]
+    },
+    {
       "kind": "write",
       "say": "Your own: something that falls down the screen, forever.",
       "code": "write.js",

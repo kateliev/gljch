@@ -1,7 +1,8 @@
 {
   "title": "Paint it",
   "introduces": [
-    "write"
+    "write",
+    "hue"
   ],
   "verified": false,
   "steps": [
@@ -44,6 +45,21 @@
           200
         ]
       }
+    },
+    {
+      "kind": "tweak",
+      "say": "`hue()` makes a colour from three numbers: which colour, from 0 to 360 like before, then how strong and how light, each from 0 to 100. Drag them, for the screen and for the words.",
+      "code": "hue.js",
+      "solution": "hue-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "print": 1
+        }
+      },
+      "hints": [
+        "A light of 0 is always black, and 100 always white."
+      ]
     },
     {
       "kind": "gap",

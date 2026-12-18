@@ -1,0 +1,103 @@
+{
+  "title": "And, or, not",
+  "introduces": [],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`&&` means and: every part has to be true. The mouse is in the box when it is right of the left side, and left of the right side, and below the top, and above the bottom. Run it, and move over the box.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "`||` means or: one true part is enough. What will this write?",
+      "code": "predict.js",
+      "choices": [
+        "lie in",
+        "get up",
+        "both"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "`!` means not: it turns true into false, and false into true. This trail should fade only while the button is not held. Which one goes in the gap?",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "!",
+        "&&",
+        "||"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "`&&` and `||` need something on both sides. `!` goes in front of one thing."
+      ]
+    },
+    {
+      "kind": "run",
+      "say": "`else if` asks the next question only when the one before it was not true, so exactly one brush wins. Run it, press 1, 2 or 3, and paint with the button held.",
+      "code": "brushes.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. Look at the line with `else if`.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "printed": "middle"
+      },
+      "hints": [
+        "Every `if`, also an `else if`, opens its part with `{`."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A button: a box that is grey, turns one colour while the mouse is over it, and another while it is pressed.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "if",
+          "else"
+        ],
+        "calls": {
+          "frame": 30,
+          "rect": 30
+        }
+      },
+      "hints": [
+        "Start from the box in the first step.",
+        "Ask about pressed first: `over && mouse.down`. Then `else if (over)`."
+      ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a button that runs away when the mouse comes near it."
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your button: save it, or put it in gljch."
+    }
+  ]
+}

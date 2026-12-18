@@ -2,7 +2,8 @@
   "title": "The middle of the screen",
   "introduces": [
     "W",
-    "H"
+    "H",
+    "text"
   ],
   "verified": false,
   "steps": [
@@ -13,6 +14,16 @@
       "check": {
         "calls": {
           "circle": 1
+        }
+      }
+    },
+    {
+      "kind": "run",
+      "say": "`text(words, x, y)` writes at an exact place, the way a circle goes to one. The small circle shows the place: the words start there.",
+      "code": "text.js",
+      "check": {
+        "calls": {
+          "text": 1
         }
       }
     },
@@ -97,6 +108,10 @@
       "hints": [
         "The biggest goes first, or it covers the others."
       ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a face that stays in the middle of any screen: place every part of it with W and H, then try it on a phone."
     },
     {
       "kind": "keep",

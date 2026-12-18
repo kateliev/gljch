@@ -370,6 +370,10 @@ async def every_lesson_is_whole(g):
     equal(wrong, [])
 
 
+STEP_DONE = "(i) => document.querySelectorAll('.learn__dot')[i].classList.contains('is-passed')"
+ASKING = "document.querySelector('#ask')?.hidden === false"
+
+
 @test
 async def every_learn_step_can_be_done(g):
     """Each step with a check passes with its own solution: nothing a learner is asked is impossible."""
@@ -389,7 +393,14 @@ async def every_learn_step_can_be_done(g):
             await g.page.fill(CODE, step.get("solution_text") or step["code_text"])
             await g.page.click("#run")
             try:
-                await g.until("(i) => document.querySelectorAll('.learn__dot')[i].classList.contains('is-passed')", i, timeout=6000)
+                for _ in range(5):  # a step that asks with input() gets an answer, as often as it asks
+                    await g.until(f"(i) => ({STEP_DONE})(i) || {ASKING}", i, timeout=6000)
+                    if not await g.page.evaluate(ASKING):
+                        break
+                    await g.page.fill("#ask-field", "gljch")
+                    await g.page.keyboard.press("Enter")
+                    await g.page.wait_for_timeout(200)
+                await g.until(STEP_DONE, i, timeout=6000)
             except AssertionError:
                 failed.append(f"{lesson_id}, step {i + 1} ({step['kind']}): {await g.status()}")
             await g.page.keyboard.press("Escape")

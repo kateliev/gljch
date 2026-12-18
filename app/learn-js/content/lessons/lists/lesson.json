@@ -32,6 +32,22 @@
       }
     },
     {
+      "kind": "predict",
+      "say": "There is no pet number 99. What will this write?",
+      "code": "past.js",
+      "choices": [
+        "fish, the last one",
+        "an error",
+        "undefined"
+      ],
+      "answer": 2,
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
       "kind": "gap",
       "say": "Make it write cat.",
       "code": "gap.js",

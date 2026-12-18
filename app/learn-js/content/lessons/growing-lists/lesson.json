@@ -1,9 +1,6 @@
 {
   "title": "A list that grows",
-  "introduces": [
-    "hue",
-    "text"
-  ],
+  "introduces": [],
   "verified": false,
   "steps": [
     {
@@ -69,14 +66,19 @@
       ]
     },
     {
-      "kind": "run",
-      "say": "Two more for the real example after this: `text(words, x, y)` writes at an exact place, and `hue(h, s, l)` makes a colour from three numbers: which colour, how strong, and how light.",
-      "code": "text.js",
+      "kind": "tweak",
+      "say": "A list that only grows gets slower and slower. `dots.shift()` takes the first thing out, so this list keeps only the last 40 places of the mouse. Drag the 40, and move the mouse from side to side.",
+      "code": "trail.js",
+      "solution": "trail-done.js",
       "check": {
+        "changed": true,
         "calls": {
-          "text": 1
+          "frame": 30
         }
-      }
+      },
+      "hints": [
+        "`dots.length` is how many things are in the list now."
+      ]
     },
     {
       "kind": "write",
@@ -105,6 +107,10 @@
           "noise": 3
         }
       }
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a list of your own words that the screen shouts, one on every beat, each in a colour of its own."
     },
     {
       "kind": "keep",

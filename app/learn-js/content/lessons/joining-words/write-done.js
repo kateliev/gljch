@@ -1,0 +1,5 @@
+cls()
+size(48)
+const name = input("Your name?")
+const food = input("Your favourite food?")
+print(`${name} eats ${food} for breakfast`)

@@ -1,0 +1,76 @@
+{
+  "title": "Many things",
+  "introduces": [],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "A list of objects: every spark knows where it is, where it goes, and its colour.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Drag the 4 to make the sparks bigger, or the 0.1 to make longer trails.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "A fountain: every spark shoots up and falls back. What pulls it down a little, every round?",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "0",
+        "-1",
+        "0.2"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Down is more y."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Rain: a list of drops, each with its own x and y, that fall, and start again at the top.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "for",
+          "while"
+        ],
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Make all the drops first, with `for`.",
+        "Then, forever: move each one down, and draw it."
+      ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: make the rain fall sideways, in a wind that changes."
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your weather: save it, or put it in gljch."
+    }
+  ]
+}

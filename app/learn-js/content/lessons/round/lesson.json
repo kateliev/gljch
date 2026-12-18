@@ -1,0 +1,106 @@
+{
+  "title": "Round and round",
+  "introduces": [
+    "blend"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`Math.PI` is half a turn. With `Math.cos` for x and `Math.sin` for y, the same angle gives a place on a circle.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 12
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Drag the 200s to make the ring bigger or smaller, or make it an egg.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "circle": 12
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "`blend(\"add\")` adds colours together, like light. What will be where the circles overlap?",
+      "code": "predict.js",
+      "choices": [
+        "green: the second one covers the first",
+        "yellow: red and green light add up",
+        "white"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "circle": 2
+        }
+      }
+    },
+    {
+      "kind": "order",
+      "say": "A light that goes round. Put the lines in order.",
+      "code": "order.js",
+      "check": {
+        "calls": {
+          "frame": 30,
+          "fade": 30
+        },
+        "sequence": [
+          [
+            "cls"
+          ],
+          [
+            "blend"
+          ]
+        ]
+      },
+      "hints": [
+        "`a` has to be made before the circle uses it."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A clock hand: a line from the middle of the screen that goes round with time.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "Math",
+          "time"
+        ],
+        "calls": {
+          "line": 30
+        }
+      },
+      "hints": [
+        "One end is always the middle, `W / 2, H / 2`.",
+        "The other end is on a circle, as in the first step."
+      ]
+    },
+    {
+      "kind": "example",
+      "say": "A real gljch example: orbit. `t += 0.02` adds a little to t on every round, so that everything turns.",
+      "example": "orbit.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a moon that goes round a planet that goes round the sun."
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your orbit: save it, or put it in gljch."
+    }
+  ]
+}

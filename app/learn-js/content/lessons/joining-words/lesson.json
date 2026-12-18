@@ -1,0 +1,95 @@
+{
+  "title": "Words together",
+  "introduces": [
+    "input"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "Words in quotes are strings. `+` glues strings together: `\"Hi, \" + name + \"!\"` is one string made of three. Change Ada to your own name, and run it.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "With numbers, `+` adds. With a string, it glues. What will the second line write?",
+      "code": "predict.js",
+      "choices": [
+        "2",
+        "11",
+        "an error"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 2
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "A string between backticks, the key left of 1, can have names inside it: `${name}` is swapped for what name is. No `+` needed. Which name goes in the gap?",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "cats",
+        "name"
+      ],
+      "check": {
+        "gaps": true,
+        "printed": "has 3 cats"
+      },
+      "hints": [
+        "The sentence wants a number of cats."
+      ]
+    },
+    {
+      "kind": "run",
+      "say": "`input()` asks, and waits for an answer. What you type comes back as a string, to keep in a name. Run it, and type your answer.",
+      "code": "ask.js",
+      "check": {
+        "calls": {
+          "input": 1,
+          "print": 1
+        }
+      }
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. The machine says what it found.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "printed": "Hi, "
+      },
+      "hints": [
+        "Two things stand side by side. What glues them?"
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Ask two things with `input()`, like a name and a food, then write one sentence made of both.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "calls": {
+          "input": 2,
+          "print": 1
+        }
+      },
+      "hints": [
+        "Keep each answer in a name of its own: `const food = input(\"Your favourite food?\")`.",
+        "Glue them with `+`, or put them in a string between backticks."
+      ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a fortune teller. Ask for a name, then tell its future in ten colours, with the name in every line."
+    }
+  ]
+}

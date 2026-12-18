@@ -1,0 +1,6 @@
+cls()
+blend("add")
+color("red")
+circle(W / 2 - 60, H / 2, 120)
+color("lime")
+circle(W / 2 + 60, H / 2, 120)

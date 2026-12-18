@@ -105,6 +105,10 @@
       "hints": [
         "circle, move, circle, move…"
       ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a row of circles that get bigger as they go along: one more name that changes."
     }
   ]
 }

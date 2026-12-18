@@ -57,6 +57,18 @@
     "save": "save it as a file",
     "toGljch": "put it in gljch",
     "inGljch": "It is in gljch now, in a tab of its own.",
-    "goGljch": "go to gljch"
+    "goGljch": "go to gljch",
+    "nudges": {
+      "uses": "It ran! Now try it with `{word}`.",
+      "callsNone": "It ran! Now use `{name}()`.",
+      "callsMore": "Nearly: `{name}()` ran {have} times, and this step wants {count}.",
+      "callsLonger": "Let it run a little longer before you stop it.",
+      "arg": "It ran! Now try another number in `{name}()`.",
+      "printed": "It ran! Now make it write \"{text}\".",
+      "sequence": "The right things happen, but not in that order yet.",
+      "changed": "This is still the code the step began with. Change something, then run it.",
+      "gaps": "There is still a ___ to fill.",
+      "error": "It still works. Break it!"
+    }
   }
 }

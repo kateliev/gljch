@@ -1,0 +1,94 @@
+{
+  "title": "Time",
+  "introduces": [
+    "time",
+    "Math"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "`time()` is how many seconds the program has been running. It keeps going up, by itself.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Here the circle goes where time says: further every second. Drag the 100 to make it faster or slower.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "run",
+      "say": "`Math.sin()` goes up and down between -1 and 1, smoothly, forever. Times 200, it swings 200 either way.",
+      "code": "swing.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "Now `Math.cos()` for y as well: it is `Math.sin()`, a quarter of a swing later. What will the circle do?",
+      "code": "predict.js",
+      "choices": [
+        "go left and right",
+        "go round and round",
+        "go up and down"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "Make it bob up and down. Which one goes in the gap? `Math.PI` is a number, not a command: see what the machine says about it.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "PI",
+        "sin",
+        "cos"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "write",
+      "say": "Something that breathes: a circle that grows and shrinks with `Math.sin(time())`.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "Math",
+          "time"
+        ],
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "The size goes where the 30 was.",
+        "`100 + Math.sin(time()) * 50` is never less than 50."
+      ]
+    }
+  ]
+}

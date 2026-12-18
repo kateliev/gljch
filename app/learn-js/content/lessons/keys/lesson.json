@@ -3,7 +3,9 @@
   "introduces": [
     "held",
     "key",
-    "fade"
+    "fade",
+    "editor",
+    "ui"
   ],
   "verified": false,
   "steps": [
@@ -96,6 +98,20 @@
         "Inside `while (true)`, ask `key()` on every round.",
         "`cls(rnd(360))` paints the screen a random colour."
       ]
+    },
+    {
+      "kind": "run",
+      "say": "Now some mischief. `editor.shake(300)` shakes the code for 300 milliseconds, and `ui.color()` paints the lines of the whole page. Neither touches what is in your code, and Esc puts everything back. Run it, then press Space, and c.",
+      "code": "mischief.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: `ui.wiggle(3)` on every round makes the whole page wobble. Make it wobble only while a key is held."
     }
   ]
 }

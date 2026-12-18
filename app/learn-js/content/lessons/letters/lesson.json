@@ -1,0 +1,90 @@
+{
+  "title": "Letter by letter",
+  "introduces": [],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "A string is like a list of letters: `word[0]` is the first letter, and `word.length` is how many there are. So `for` can go through it, one letter at a time. Change the word, and run it again.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "text": 3
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this write? Careful: like a list, a string counts from 0.",
+      "code": "predict.js",
+      "choices": [
+        "5, then g",
+        "5, then l",
+        "4, then l"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 2
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "Strings have commands of their own, after a dot. `toUpperCase()` makes every letter a capital, `toLowerCase()` a small one. Make it shout.",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "toUpperCase",
+        "toLowerCase"
+      ],
+      "check": {
+        "gaps": true,
+        "arg": [
+          "print",
+          0,
+          "==",
+          "QUIET"
+        ]
+      }
+    },
+    {
+      "kind": "order",
+      "say": "Backwards, letter by letter: every letter goes in front of what is there already. Put the lines in order.",
+      "code": "order.js",
+      "check": {
+        "printed": "desserts"
+      },
+      "hints": [
+        "`back` starts as an empty string, before the loop.",
+        "The line with `back = word[i] + back` goes inside the loop, `print` after it."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Ask for a word with `input()`, and write it backwards.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "for"
+        ],
+        "calls": {
+          "input": 1,
+          "print": 1
+        }
+      },
+      "hints": [
+        "The backwards loop from the step before works on any word."
+      ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a ransom note of your own name, every letter on a box of its own colour. Then ask for the name with `input()`."
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your note: save it, or put it in gljch."
+    }
+  ]
+}

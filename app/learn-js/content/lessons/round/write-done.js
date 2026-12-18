@@ -1,0 +1,8 @@
+cls()
+thick(6)
+while (true) {
+  cls()
+  const a = time()
+  line(W / 2, H / 2, W / 2 + Math.cos(a) * 200, H / 2 + Math.sin(a) * 200)
+  frame()
+}

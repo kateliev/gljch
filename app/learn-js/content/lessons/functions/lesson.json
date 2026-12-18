@@ -75,6 +75,18 @@
       ]
     },
     {
+      "kind": "break",
+      "say": "Break it: give one of your own names the name of a command. Put `let circle = 5` at the very top, and run it. Now circle is a number, and a number cannot be called.",
+      "code": "break.js",
+      "solution": "break-done.js",
+      "check": {
+        "error": true
+      },
+      "hints": [
+        "A new first line: let circle = 5"
+      ]
+    },
+    {
       "kind": "write",
       "say": "A command of your own, `house(x, y)`, and a street of three houses made with it.",
       "code": "write.js",

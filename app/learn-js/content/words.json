@@ -29,9 +29,19 @@
       "code": "cls()\nprint(\"oops\"\n"
     },
     {
+      "word": "coordinates",
+      "say": "Two numbers that say where: x is how far from the left, y how far from the top. Down the screen is a bigger y, not a smaller one.",
+      "code": "cls()\ncircle(100, 100, 20)\ncircle(300, 100, 20)\ncircle(100, 300, 20)\n"
+    },
+    {
       "word": "name",
       "say": "A word that stands for a value, made with `let` or `const`. Programmers also call it a variable. `let` names can change, `const` names cannot.",
       "code": "cls()\nsize(48)\nlet score = 1\nscore = score + 1\nprint(score)\n"
+    },
+    {
+      "word": "comment",
+      "say": "A note for people, after `//`. The machine skips it, to the end of the line. Also good for switching a line off without deleting it.",
+      "code": "cls()\nsize(48)\n// this line is only for you\nprint(\"hello\")\n// print(\"switched off\")\n"
     },
     {
       "word": "loop",
@@ -44,6 +54,11 @@
       "code": "cls()\nsize(48)\nif (rnd(2) === 0) {\n  print(\"heads\")\n} else {\n  print(\"tails\")\n}\n"
     },
     {
+      "word": "true and false",
+      "say": "What a question like `x > 5` gives back. `if` does its part when it is true. `&&`, `||` and `!` join and turn them. 0 counts as false.",
+      "code": "cls()\nsize(48)\nprint(7 > 5)\nprint(7 > 5 && 2 > 3)\n"
+    },
+    {
       "word": "function",
       "say": "A command you make yourself. It does nothing until it is called, and it can give an answer back with `return`.",
       "code": "cls()\nfunction twice(n) {\n  return n * 2\n}\nsize(48)\nprint(twice(21))\n"
@@ -52,6 +67,21 @@
       "word": "list",
       "say": "Many things in one name, between `[` and `]`. It counts from 0: the first thing is `list[0]`. Programmers also call it an array.",
       "code": "cls()\nsize(48)\nconst list = [\"first\", \"second\"]\nprint(list[0])\n"
+    },
+    {
+      "word": "remainder",
+      "say": "What is left after dividing, with `%`: 7 % 3 is 1. Good for going round and round: `i % 4` is always 0, 1, 2 or 3.",
+      "code": "cls()\nsize(48)\nfor (let i = 0; i < 8; i++) {\n  write(i % 4)\n}\n"
+    },
+    {
+      "word": "object",
+      "say": "Values that belong together, under one name, each with a name of its own: `ball.x`, `ball.y`. Between `{` and `}`, with commas.",
+      "code": "cls()\nsize(48)\nconst ball = { x: 300, y: 300, colour: \"orange\" }\ncolor(ball.colour)\ncircle(ball.x, ball.y, 50)\n"
+    },
+    {
+      "word": "ctx",
+      "say": "The browser's own canvas, which every drawing command is made of. Press peek in the reference to see how.",
+      "code": "cls()\nctx.fillStyle = \"hotpink\"\nctx.fillRect(100, 150, 200, 100)\n"
     }
   ]
 }

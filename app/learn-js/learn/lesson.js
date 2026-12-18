@@ -3,7 +3,7 @@
 // lesson's tab, and watching the runs, happen here for every kind.
 
 import { escapeHtml } from '../../interface/shared/scripts/dom.js';
-import { passes } from './checks.js';
+import { CODE_PARTS, missing, passes } from './checks.js';
 import { explain } from './errors.js';
 import { KINDS } from './steps/index.js';
 
@@ -73,8 +73,9 @@ export function createLesson({ progress, help, refresh, update }) {
 
   function onTrace(trace) {
     if (!lesson || !seen.isRunning) return;
+    const before = nudge();
     seen.trace = trace;
-    if (judge(null)) update();
+    if (judge(null) || nudge() !== before) update();
   }
 
   function onEnd(end) {
@@ -84,13 +85,44 @@ export function createLesson({ progress, help, refresh, update }) {
     update();
   }
 
+  // The step's check with what its kind adds, or null when nothing is checked.
+  function checkNow() {
+    const own = kind().check?.(context());
+    return step().check || own ? { ...step().check, ...own } : null;
+  }
+
   // Gives whether the step is newly done.
   function judge(end) {
-    const own = kind().check?.(context());
-    if (!step().check && !own) return false;
-    const check = { ...step().check, ...own };
+    const check = checkNow();
+    if (!check) return false;
     if (!end && check.error) return false; // only the end can say
     return passes(check, { code: seen.code, start, trace: seen.trace, end }) && progress.pass(lesson.id, index);
+  }
+
+  // What is still missing, in plain words, when a run did not pass: after it ends,
+  // or while it runs once everything it does is right and only the code is not
+  // (a program that runs forever would otherwise say nothing until Esc).
+  const LONGER = new Set(['frame', 'held', 'key', 'tapped']); // counts that only need time
+
+  function nudge() {
+    const check = checkNow();
+    if (!check || isPassed() || step().kind === 'predict' || !(seen.end || seen.isRunning)) return '';
+    const t = texts().nudges;
+    if (seen.end?.reason === 'error') return '';
+    if (check.error) return seen.end ? say(t.error) : '';
+    const run = { code: seen.code, start, trace: seen.trace, end: seen.end };
+    let gap;
+    if (seen.end) gap = missing(check, run);
+    else {
+      const ofCode = Object.fromEntries(Object.entries(check).filter(([part]) => CODE_PARTS.includes(part)));
+      const rest = Object.fromEntries(Object.entries(check).filter(([part]) => !CODE_PARTS.includes(part)));
+      gap = missing(rest, run) ? null : missing(ofCode, run);
+    }
+    if (!gap) return '';
+    let text = t[gap.part];
+    if (gap.part === 'calls') text = !gap.have ? t.callsNone : LONGER.has(gap.name) ? t.callsLonger : t.callsMore;
+    if (!text) return '';
+    return say(text.replace('{word}', gap.word).replace('{name}', gap.name).replace('{have}', gap.have).replace('{count}', gap.count).replace('{text}', gap.text));
   }
 
   // --- drawing
@@ -113,6 +145,8 @@ export function createLesson({ progress, help, refresh, update }) {
       if (after) parts.push(`<p>${escapeHtml(after)}</p>`);
       if (seen.end.reason === 'error') parts.push(`<p class="learn__note">${escapeHtml(t.broken)}</p><p class="learn__explain">${escapeHtml(explain(seen.end.message))}</p>`);
     }
+    const hint = nudge();
+    if (hint) parts.push(`<p class="learn__note">${hint}</p>`);
     if (!parts.length && seen.isRunning) parts.push(`<p class="learn__note">${escapeHtml(t.running)}</p>`);
     if (!parts.length && step().check) parts.push(`<p class="learn__note">${escapeHtml(t.watching)}</p>`);
     return parts.join('');

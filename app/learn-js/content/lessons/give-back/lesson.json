@@ -83,6 +83,10 @@
         "`return n * n`",
         "`for (let i = 1; i <= 5; i++)` counts from 1 to 5."
       ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: a command that gives back a random size, and a screen full of circles that use it."
     }
   ]
 }

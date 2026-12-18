@@ -1,0 +1,37 @@
+{
+  "title": "Yours now",
+  "introduces": [
+    "source"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "example",
+      "say": "A maze, in eight lines. Read it before you run it: what will it draw? Two small things are new. A `for` or an `if` with only one thing in it can leave out its braces: it is short, but it breaks easily when a second line comes under it. And `rnd(2)` is 0 or 1, and 0 counts as false, any other number as true.",
+      "example": "maze.js",
+      "check": {
+        "calls": {
+          "line": 50
+        }
+      }
+    },
+    {
+      "kind": "example",
+      "say": "One last trick. You met `editor.shake()`: `editor.tilt()`, `editor.glitch()` and the other `editor` commands wreck how the code window looks too, never what is in it. `source()` is the program itself, as text. Esc puts everything back.",
+      "example": "vandal.js",
+      "check": {
+        "calls": {
+          "text": 50
+        }
+      }
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: take any example in gljch and break it on purpose, until it does something nobody planned."
+    },
+    {
+      "kind": "keep",
+      "say": "That was the last lesson. The whole of gljch is yours now: every command in the reference, every example, and the mess. Put your favourite program in gljch, and go. For the world outside the screen, try the examples clap.js, mosaic.js and pour.js next: they listen, look, and feel the phone tilt."
+    }
+  ]
+}

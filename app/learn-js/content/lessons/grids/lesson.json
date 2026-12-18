@@ -1,0 +1,112 @@
+{
+  "title": "Grids",
+  "introduces": [],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "A `for` inside a `for` makes a grid. The outer one goes down, one row at a time. For every row, the inner one goes along it, one dot at a time.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 60
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "How many stars will this write?",
+      "code": "predict.js",
+      "choices": [
+        "7",
+        "12",
+        "4"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "write": 12
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "`s` is the space between the dots, across and down. Drag it: small for a crowd, big for a few.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "circle": 4
+        }
+      }
+    },
+    {
+      "kind": "gap",
+      "say": "`y += 60` is short for `y = y + 60`: add 60 to what is there. Which one makes the row of tiles?",
+      "code": "gap.js",
+      "solution": "gap-done.js",
+      "words": [
+        "+=",
+        "*="
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "rect": 20
+        }
+      },
+      "hints": [
+        "The inner loop should go along like the outer one goes down."
+      ]
+    },
+    {
+      "kind": "order",
+      "say": "A brick wall, in pieces. Put the lines in order: rows of bricks, one under the other.",
+      "code": "order.js",
+      "check": {
+        "sequence": [
+          [
+            "cls"
+          ],
+          [
+            "color"
+          ]
+        ],
+        "calls": {
+          "rect": 100
+        }
+      },
+      "hints": [
+        "The `for` with y comes first, and the `for` with x goes inside it.",
+        "Each `}` closes the `for` with the same indent."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "Tiles: a grid of squares, at least 4 across and 4 down, each in a random colour.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "for"
+        ],
+        "calls": {
+          "rect": 16
+        }
+      },
+      "hints": [
+        "Start from the brick wall: one `for` for the rows, one inside it for the tiles.",
+        "`color(rnd(360))` before each `rect` gives every tile its own colour."
+      ]
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: make the tiles smaller the further down they go. Then lean every row a little to the right of the one above."
+    },
+    {
+      "kind": "keep",
+      "say": "Keep your tiles: save them, or put them in gljch."
+    }
+  ]
+}

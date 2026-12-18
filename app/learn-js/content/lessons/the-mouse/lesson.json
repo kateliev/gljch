@@ -70,6 +70,26 @@
       ]
     },
     {
+      "kind": "gap",
+      "say": "A line needs two ends: where the mouse is, and where it was a moment ago. `px` and `py` remember that, at the end of every round. Fill the gap, run it, and move the mouse fast.",
+      "code": "remember.js",
+      "solution": "remember-done.js",
+      "words": [
+        "mouse.x",
+        "mouse.y",
+        "0"
+      ],
+      "check": {
+        "gaps": true,
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "`px` keeps mouse.x. What should `py` keep?"
+      ]
+    },
+    {
       "kind": "write",
       "say": "Draw with the mouse: a line from where the mouse was to where it is now, while the button is held.",
       "code": "write.js",
@@ -84,8 +104,8 @@
         }
       },
       "hints": [
-        "Keep where it was in two names, x and y.",
-        "Draw the line first, then put the new place in x and y."
+        "Like the trail before: keep where it was in two names.",
+        "Draw the line first, then put the new place in the two names."
       ]
     },
     {

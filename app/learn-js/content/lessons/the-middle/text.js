@@ -1,0 +1,5 @@
+cls()
+size(48)
+color("white")
+circle(W / 2, H / 2, 6)
+text("HELLO", W / 2, H / 2)

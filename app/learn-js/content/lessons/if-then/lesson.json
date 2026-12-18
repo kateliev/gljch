@@ -82,6 +82,29 @@
       ]
     },
     {
+      "kind": "gap",
+      "say": "`dx` is the circle's speed: how far it moves on every round. A minus number moves it the other way. Which one sends it to the left?",
+      "code": "speed.js",
+      "solution": "speed-done.js",
+      "words": [
+        "6",
+        "-6",
+        "0"
+      ],
+      "check": {
+        "gaps": true,
+        "arg": [
+          "circle",
+          0,
+          "<",
+          0
+        ]
+      },
+      "hints": [
+        "Every round, x = x + dx. Adding a minus number makes x smaller."
+      ]
+    },
+    {
       "kind": "write",
       "say": "A circle that bounces between the left and the right edge: when it gets to an edge, it turns round.",
       "code": "write.js",

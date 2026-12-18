@@ -46,6 +46,22 @@
       }
     },
     {
+      "kind": "predict",
+      "say": "`//` starts a comment: a note for people. The machine skips everything after it, to the end of the line. It is how programmers explain things, and switch a line off without deleting it. The `// DARE:` lines in gljch's examples are comments too. What will this write?",
+      "code": "comment.js",
+      "choices": [
+        "one, two and three",
+        "one and three",
+        "nothing at all"
+      ],
+      "answer": 1,
+      "check": {
+        "calls": {
+          "print": 2
+        }
+      }
+    },
+    {
       "kind": "gap",
       "say": "A name has to be spelled the same every time. Tap the one that works.",
       "code": "gap.js",

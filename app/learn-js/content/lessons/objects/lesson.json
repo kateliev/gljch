@@ -1,0 +1,117 @@
+{
+  "title": "An object",
+  "introduces": [],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "An object keeps what belongs together under one name, each part with a name of its own: `ball.x`, `ball.y`, `ball.r`.",
+      "code": "run.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      }
+    },
+    {
+      "kind": "predict",
+      "say": "What will this write?",
+      "code": "predict.js",
+      "choices": [
+        "Tom, and 5",
+        "name, and legs",
+        "Tom, and 41"
+      ],
+      "answer": 0,
+      "check": {
+        "calls": {
+          "print": 2
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "Make the ball bigger: drag the size in the object.",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "arg": [
+          "circle",
+          2,
+          ">",
+          40
+        ]
+      }
+    },
+    {
+      "kind": "run",
+      "say": "Parts can change, like any name. Here the ball turns round at every edge: `||`, or, is enough for one of the two.",
+      "code": "bounce.js",
+      "check": {
+        "calls": {
+          "frame": 30
+        }
+      }
+    },
+    {
+      "kind": "break",
+      "say": "Break it: ask for a part of a part the ball does not have. Change `ball.r` to `ball.size.r`, and run it. The ball has no size, so there is nothing to look in.",
+      "code": "break.js",
+      "solution": "break-done.js",
+      "check": {
+        "error": true
+      },
+      "hints": [
+        "It is the last thing in the circle line."
+      ]
+    },
+    {
+      "kind": "fix",
+      "say": "This one is broken. Look at the object.",
+      "code": "fix.js",
+      "solution": "fix-done.js",
+      "check": {
+        "calls": {
+          "circle": 1
+        }
+      },
+      "hints": [
+        "Between two parts of an object there is a comma."
+      ]
+    },
+    {
+      "kind": "tweak",
+      "say": "Falling is getting faster. On every round `ball.dy` grows a little, and the ball moves down by `ball.dy`. Drag the 0.5: how does a ball fall on the Moon?",
+      "code": "fall.js",
+      "solution": "fall-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Smaller is a gentle pull, bigger a strong one."
+      ]
+    },
+    {
+      "kind": "write",
+      "say": "A ball of your own that falls, and bounces when it hits the floor.",
+      "code": "write.js",
+      "solution": "write-done.js",
+      "check": {
+        "uses": [
+          "if",
+          "while"
+        ],
+        "calls": {
+          "frame": 30
+        }
+      },
+      "hints": [
+        "Falling is `dy` growing a little every round.",
+        "On the floor, `dy` turns round: `ball.dy = -ball.dy`."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "The real canvas",
+  "introduces": [
+    "ctx"
+  ],
+  "verified": false,
+  "steps": [
+    {
+      "kind": "run",
+      "say": "Every command here is made of something more basic: `ctx`, the browser's own drawing canvas, the same one every website has. `ctx.fillRect` is `rect`, without the help.",
+      "code": "run.js",
+      "check": {
+        "uses": [
+          "ctx"
+        ],
+        "calls": {
+          "cls": 1
+        }
+      }
+    },
+    {
+      "kind": "dare",
+      "say": "Look inside: open the reference tab, find `circle`, and press peek. It is a few lines of `ctx`. Every command in gljch is ordinary JavaScript that somebody wrote, and you could write it too."
+    },
+    {
+      "kind": "run",
+      "say": "A circle the way `circle()` does it: begin a path, an arc all the way round, and fill it.",
+      "code": "arc.js",
+      "check": {
+        "uses": [
+          "ctx"
+        ],
+        "calls": {
+          "cls": 1
+        }
+      }
+    },
+    {
+      "kind": "tweak",
+      "say": "`Math.PI * 2` is a whole turn. Drag the 2 down to 1: what is left?",
+      "code": "tweak.js",
+      "solution": "tweak-done.js",
+      "check": {
+        "changed": true,
+        "calls": {
+          "cls": 1
+        }
+      }
+    },
+    {
+      "kind": "run",
+      "say": "`ctx.translate` moves where 0, 0 is, `ctx.rotate` turns everything after it, and `ctx.restore` puts both back as they were at `ctx.save`.",
+      "code": "rotate.js",
+      "check": {
+        "calls": {
+          "text": 1
+        }
+      }
+    },
+    {
+      "kind": "example",
+      "say": "A real gljch example: tags, sprayed all over at random angles. All of it you know now.",
+      "example": "tags.js",
+      "check": {
+        "calls": {
+          "text": 10
+        }
+      }
+    },
+    {
+      "kind": "example",
+      "say": "And the most honest one of all: no gljch commands, nearly. Just the browser's canvas.",
+      "example": "raw-canvas.js",
+      "check": {
+        "calls": {
+          "frame": 1
+        }
+      }
+    }
+  ]
+}

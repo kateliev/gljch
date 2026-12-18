@@ -86,6 +86,10 @@
     {
       "kind": "dare",
       "say": "DARE: play the first notes of a song you know. Middle C is 262, then D 294, E 330, F 349, G 392."
+    },
+    {
+      "kind": "dare",
+      "say": "DARE: go back to the circle that bounces, and make it `beep()` every time it turns round."
     }
   ]
 }
