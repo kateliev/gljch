@@ -1,7 +1,8 @@
 /* The one place that says where fonts come from. To use our own: put the files
-   in this folder and replace the @import with @font-face rules. */
+   in this folder and replace the @import with @font-face rules. Bold and Italic
+   are for the landing page; a browser downloads only the ones a page uses. */
 
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap");
 
 :root {
   --font-code: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;

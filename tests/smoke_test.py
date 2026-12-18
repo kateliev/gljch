@@ -2744,6 +2744,20 @@ async def an_old_link_to_the_top_of_the_site_still_opens(g):
     assert g.page.url.endswith(f"/{HOME}"), g.page.url
 
 
+@test
+async def the_top_of_the_site_is_the_landing_page(g):
+    """The bare address stays and shows the landing page, whose menu leads to the pages."""
+    site = g.page.url.split("#")[0].removesuffix(HOME)
+    await g.page.goto(site)
+    await g.until("document.querySelector('#word').style.fontSize && document.querySelector('.menu .icon')")
+    equal(g.page.url, site)
+    links = await g.page.evaluate("[...document.querySelectorAll('.menu a')].map((a) => a.getAttribute('href'))")
+    equal(links, ["play-js/", "learn-js/", "play-html/"])
+    left, right, width = await g.page.evaluate(
+        "(() => { const { left, right } = document.querySelector('.menu').getBoundingClientRect(); return [left, right, innerWidth]; })()")
+    assert 0 <= left and right <= width, (left, right, width)
+
+
 @phone_test
 @pages_test
 async def a_phone_waits_until_programs_can_run(g):

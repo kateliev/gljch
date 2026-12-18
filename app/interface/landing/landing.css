@@ -1,0 +1,180 @@
+/* The landing page at the top of the site: the word on the line between a
+   hatched band and a black field, the menu over it, and a program running
+   behind it all. The script (index.js) places what depends on the word's size;
+   the numbers it reads are here. */
+
+/* The band, as play-html's above the page (play-html/play.css), with lines
+   and gaps of its own so that the program shows through. The step stays 8px.
+   It must never move: a big area of stripes can bring on a seizure in people
+   with photosensitive epilepsy. */
+.landing {
+  --band-line: #000;            /* play-html: #555 */
+  --band-gap: rgb(0 0 0 / 50%); /* play-html: var(--paper) */
+  --hatch-dim:
+    linear-gradient(135deg,
+      var(--band-line) 9.375%, var(--band-gap) 0 40.625%,
+      var(--band-line) 0 59.375%, var(--band-gap) 0 90.625%,
+      var(--band-line) 0)
+    0 0 / var(--step) var(--step);
+
+  --split: 40%;            /* hatching above, black below */
+  /* The margins left and right of the word's ink, in % of the width. They go
+     from wide to narrow as the window does, and the word takes the rest, but
+     stays below the top by --word-room-above of the hatching. */
+  --wide: 1280;            /* px and wider: the wide margins */
+  --narrow: 480;           /* px and narrower: the narrow ones */
+  --word-left-wide: 10;
+  --word-left-narrow: 5;
+  --word-right-wide: 40;
+  --word-right-narrow: 5;  /* also how near the right edge the menu may come */
+  --word-room-above: 10;
+  --word-colour: #ececec;  /* a little under white: softer on the black */
+  /* Kerns, in letter widths; the letters after each one come along. */
+  --word-kern-lj: -0.2;    /* the j pulled to the l */
+  --word-kern-jc: -0.1;    /* the ch pulled to the j */
+  --frame-room: 15;        /* % of the word's height, free around it in the frame */
+  --frame-shift: 5;        /* % of the frame's height: the black field, moved left and down, reaching below the slogan */
+  --anchor-width: 2vw;     /* the black block at the left edge */
+  --slogan-gap: 16px;      /* between the frame and the slogan */
+  --menu-at: 70;           /* % along the word where the menu starts, when it fits */
+
+  position: relative;
+  font: var(--text-small)/1.4 var(--font-code);
+}
+
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--split);
+  background: var(--hatch-dim);
+}
+
+/* Where the program runs: the whole page, behind the hatching too. */
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated; /* drawn one pixel a block, then blown up */
+  filter: brightness(80%);    /* dimmed by 20% */
+}
+
+/* An open frame around the word, with the app's line: the screen's edge cuts
+   it on the left. Under the menu. */
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: var(--border);
+  border-left: 0;
+  pointer-events: none;
+}
+
+/* Under it, a black field: moved left and down, and reaching below the slogan. */
+.frame--black { border: 0; background: rgb(0 0 0 / 40%); }
+
+/* The anchor: solid black at the screen's left edge, as high as the part of the
+   black field that lies on the hatching, down to the split line. */
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--anchor-width);
+  background: var(--paper);
+  pointer-events: none;
+}
+
+/* The word, drawn as SVG text so that its ink, not its em box, can be put where
+   it goes. Until the script has measured it, about where it belongs. */
+.word {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.word svg { display: block; width: 100%; height: 100%; }
+.word text {
+  fill: var(--word-colour);
+  font: 700 16.6vw var(--font-code);
+}
+
+/* The slogan under the frame, and the copyright at the bottom, both where the
+   word's ink starts. The script sets --word-x and --frame-bottom. */
+.slogan, .copyright {
+  position: absolute;
+  left: var(--word-x, 10vw);
+  max-width: calc(100% - var(--word-x, 10vw) - 5vw);
+  margin: 0;
+}
+.slogan {
+  top: calc(var(--frame-bottom, 60%) + var(--slogan-gap));
+  color: var(--word-colour);
+  font: italic 400 clamp(16px, 1.6vw, 24px)/1.3 var(--font-code);
+  white-space: pre-wrap;
+  cursor: text;
+  outline: none;
+  /* Anyone can write over it. While they do, the browser's own caret takes
+     over from the drawn one, as a block where it can. */
+  caret-color: var(--word-colour);
+  caret-shape: block;
+}
+/* A cursor after the slogan: one letter wide, blinking as overwrite's does
+   (interface/overwrite/overwrite.css). base.css keeps it still for less motion. */
+.slogan::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 0.1em;
+  vertical-align: -0.2em;
+  background: currentColor;
+  animation: slogan-blink 1s steps(1) infinite;
+}
+.slogan:focus::after { display: none; }
+@keyframes slogan-blink { 50% { opacity: 0; } }
+
+.copyright {
+  bottom: 24px;
+  color: var(--dim);
+  font: 400 var(--text-small)/1.4 var(--font-code);
+}
+.copyright.is-crowded { visibility: hidden; } /* a short screen: no room under the slogan */
+.copyright a { color: inherit; text-underline-offset: 3px; }
+@media (hover: hover) { .copyright a:hover { color: var(--ink); } }
+.copyright a:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
+
+/* The menu: play-html's masthead (.top in interface/controls/controls.css), on
+   the split line, over the word. Its shadow is black, as play-html's on the band. */
+.menu {
+  --frame: var(--line);
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--split) - var(--masthead-h) / 2);
+  left: 45vw; /* until the script places it */
+  display: flex;
+  height: var(--masthead-h);
+  border: var(--border);
+  background: var(--paper);
+}
+.menu.shadow::after { background: var(--paper); }
+
+.menu .button { flex: none; min-width: 0; min-height: 0; padding: 0 14px 0 12px; border-width: 0; border-right: var(--border); text-decoration: none; }
+.menu .button:last-child { border-right: 0; }
+.menu .button:active { translate: none; }
+.menu .button:focus-visible { outline-offset: -8px; }
+@media (hover: hover) { .menu .button:hover:focus-visible { outline-color: var(--paper); } }
+
+/* Not made yet */
+.menu .button[aria-disabled="true"] { background: var(--paper); color: #5c5c5c; cursor: default; }
+
+/* Where there is no room, the icons do, as in the app's bar. */
+.menu.is-narrow .button { width: calc(var(--masthead-h) - var(--line)); padding: 0; }
+.menu.is-narrow .button__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

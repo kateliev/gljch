@@ -5,6 +5,7 @@
 
 const ICONS = {
   run: 'play_arrow',
+  play: 'play_arrow',
   stop: 'stop',
   overwrite: 'layers',
   code: 'code',
@@ -28,6 +29,7 @@ const ICONS = {
   copy: 'content_copy',
   search: 'search',
   load: 'input',
+  file: 'draft',
   open: 'folder_open',
   save: 'save',
   share: 'share',

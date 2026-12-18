@@ -137,7 +137,8 @@ and `tests/play_quick.py` for play-html.
 
 ```
 app/                    the website: everything in here is published, nothing else is
-  index.html            the front door: for now it only opens play-js/, with any link to a program
+  index.html            the front door: the landing page, with play JS, learn JS and play HTML; a link to a program goes on to play-js/
+  main.js               puts the front door together: interface/landing/ and the visit count
   sw.js                 service worker for every page: keeps the site on the device, sends the headers GitHub Pages cannot, and keeps programs off the network
   manifest.webmanifest  for a phone's home screen
   play-js/              gljch itself: its page, start.js (gets the service worker ready) and main.js
@@ -152,6 +153,7 @@ app/                    the website: everything in here is published, nothing el
   interface/            3. everything around it
     editor/  tabs/  files/  link/  capture/  controls/  help/  overwrite/  offline/
     phone/  send/  senses/  simulator/  offer/  visits/  language/  hand/
+    landing/            the front door's styles and script, and forward.js for old links
     content/            what the user reads: examples and help, and languages/ for them
     shared/             fonts, icons, images, styles and scripts for all of these
   gljch/                4. puts the three layers together, as startGljch(): every page that is gljch calls it

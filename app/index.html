@@ -2,26 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- For now the front door only opens play-js/. A link to a program (#…) goes along with it. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://gljch.goatcounter.com/count; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Links to programs from before this page go on to play-js/ before anything is drawn. -->
+  <script src="interface/landing/forward.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>gljch: learn and code creatively with plain JavaScript in the browser</title>
-  <link rel="canonical" href="https://gljch.com/play-js/">
-  <meta name="description" content="A full-screen live-coding machine. Plain JavaScript, pictures and noise.">
-  <!-- Old links to programs come here. Chat apps read only these, never run the page. -->
+  <title>gljch: learn to code creatively, through mischief</title>
+  <link rel="canonical" href="https://gljch.com/">
+  <meta name="description" content="Learn to code creatively, through mischief: plain JavaScript and HTML in the browser, pictures and noise.">
+  <!-- The card chat apps and social sites show for a link. They read only these, never run the page. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="gljch">
   <meta property="og:title" content="gljch">
-  <meta property="og:description" content="A full-screen live-coding machine. Plain JavaScript, pictures and noise.">
-  <meta property="og:url" content="https://gljch.com/play-js/">
-  <meta property="og:image" content="https://gljch.com/interface/shared/images/share.png">
+  <meta property="og:description" content="Learn to code creatively, through mischief: plain JavaScript and HTML in the browser, pictures and noise.">
+  <meta property="og:url" content="https://gljch.com/">
+  <meta property="og:image" content="https://gljch.com/interface/shared/images/share-landing.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The gljch code editor over a colourful plasma pattern">
+  <meta property="og:image:alt" content="The word gljch in a white frame, with the menu and the slogan, over a colourful plasma pattern">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="interface/shared/images/favicon.svg">
-  <script>location.replace(`play-js/${location.search}${location.hash}`);</script>
-  <noscript><meta http-equiv="refresh" content="0; url=play-js/"></noscript>
+  <link rel="apple-touch-icon" href="interface/shared/images/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="interface/shared/fonts/fonts.css">
+  <link rel="stylesheet" href="interface/shared/icons/icons.css">
+  <link rel="stylesheet" href="interface/shared/styles/tokens.css">
+  <link rel="stylesheet" href="interface/shared/styles/base.css">
+  <link rel="stylesheet" href="interface/shared/styles/button.css">
+  <link rel="stylesheet" href="interface/shared/styles/blocks.css">
+  <link rel="stylesheet" href="interface/landing/landing.css">
+  <script type="module" src="main.js"></script>
 </head>
-<body style="background: #000"></body>
+<body class="landing">
+  <canvas class="stage" id="stage"></canvas>
+  <div class="sky"></div>
+  <div class="frame frame--black" aria-hidden="true"></div>
+  <div class="anchor" aria-hidden="true"></div>
+  <div class="frame frame--white" aria-hidden="true"></div>
+
+  <h1 class="word">
+    <svg aria-label="gljch" role="img"><text id="word" x="10%" y="40%">gl<tspan id="kern-lj">j</tspan><tspan id="kern-jc">ch</tspan></text></svg>
+  </h1>
+
+  <p class="slogan" id="slogan" contenteditable="plaintext-only" role="textbox" aria-label="Slogan: write your own" title="Write your own" spellcheck="false" autocorrect="off" autocapitalize="off">Learn to code creatively, through mischief...</p>
+
+  <nav class="menu shadow" aria-label="gljch">
+    <a class="button" href="play-js/" title="Play with JavaScript"><i data-icon="play"></i><span class="button__label">play JS</span></a>
+    <a class="button" href="learn-js/" title="Learn JavaScript"><i data-icon="learn"></i><span class="button__label">learn JS</span></a>
+    <a class="button" href="play-html/" title="Play with HTML"><i data-icon="file"></i><span class="button__label">play HTML</span></a>
+    <span class="button" aria-disabled="true" title="Learn HTML: not made yet"><i data-icon="learn"></i><span class="button__label">learn HTML</span></span>
+  </nav>
+
+  <footer class="copyright">© 2026 Vassil Kateliev · free software, AGPL-3.0 · <a href="https://github.com/kateliev/gljch">github.com/kateliev/gljch</a></footer>
+</body>
 </html>
