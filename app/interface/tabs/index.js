@@ -11,7 +11,8 @@ import * as storage from './storage.js';
 
 const REMEMBER_DELAY_MS = 400;
 
-export function createTabs(strip, { editor, onClose, onProblem }) {
+// storageKey: where they are remembered, so that two gljch pages keep tabs of their own
+export function createTabs(strip, { editor, onClose, onProblem, storageKey }) {
   const row = $('.tabs__row', strip);
   const back = $('.tabs__more--back', strip.parentElement);
   const next = $('.tabs__more--next', strip.parentElement);
@@ -202,7 +203,7 @@ export function createTabs(strip, { editor, onClose, onProblem }) {
     clearTimeout(timer);
     timer = null;
     try {
-      storage.write({
+      storage.write(storageKey, {
         active: programs.indexOf(current),
         programs: programs.map(({ name, code, saved, isSample }) => ({ name, code, saved, isSample })),
       });
@@ -218,7 +219,7 @@ export function createTabs(strip, { editor, onClose, onProblem }) {
 
   // Says whether there was anything to bring back.
   function restore() {
-    const state = storage.read();
+    const state = storage.read(storageKey);
     if (!state) return false;
     state.programs.forEach(add);
     open(programs[state.active]);

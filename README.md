@@ -116,7 +116,7 @@ development server; opening `index.html` from disk does not work.
 python tools/serve.py
 ```
 
-Then open <http://localhost:8000>. With `--pages` it behaves like GitHub Pages instead.
+Then open <http://localhost:8000>, which takes you to gljch in `play-js/`. With `--pages` it behaves like GitHub Pages instead.
 
 ## Test it
 
@@ -136,11 +136,11 @@ runs at all, as a phone and as a laptop.
 
 ```
 app/                    the website: everything in here is published, nothing else is
-  index.html            the page
-  start.js              gets the service worker ready, then loads main.js
-  main.js               puts the three layers together
-  sw.js                 service worker: keeps the site on the device, sends the headers GitHub Pages cannot, and keeps programs off the network
+  index.html            the front door: for now it only opens play-js/, with any link to a program
+  sw.js                 service worker for every page: keeps the site on the device, sends the headers GitHub Pages cannot, and keeps programs off the network
   manifest.webmanifest  for a phone's home screen
+  play-js/              gljch itself: its page, start.js (gets the service worker ready) and main.js
+  play-html/            web pages in plain HTML, a page of its own
   engine/               1. runs a program, shows its picture, plays its sound
     machine/            what runs inside the Web Worker
     sensors/            mouse, keys, touch, camera, microphone and motion
@@ -151,6 +151,7 @@ app/                    the website: everything in here is published, nothing el
     phone/  send/  senses/  simulator/  offer/  visits/  language/  hand/
     content/            what the user reads: examples and help, and languages/ for them
     shared/             fonts, icons, images, styles and scripts for all of these
+  gljch/                4. puts the three layers together, as startGljch(): every page that is gljch calls it
 archive/                the prototypes
 docs/handout.md         the vision, the rules and the roadmap
 tests/                  browser tests
@@ -158,7 +159,7 @@ tools/                  development server, and the list of files for the servic
 ```
 
 Each layer uses only the ones above it in this list: the API is built on the
-engine, the interface on both, and the engine on nothing. A test checks it.
+engine, the interface on both, the engine on nothing, and `gljch/` puts them together. A test checks it.
 
 Programs run in a worker (`api/worker.js` starts it), the rest in the page. They
 talk through messages, so a program can never freeze the page. A program in a loop
@@ -172,7 +173,7 @@ cannot receive any, so what the sensors say goes into memory that both share:
 | use our own interface font | put it in `app/interface/shared/fonts/` and edit `fonts.css` there |
 | use our own raster font | put it in `app/engine/fonts/`, edit `raster.js` there, and set its name in `app/engine/machine/state.js` |
 | use our own icons | edit `app/interface/shared/icons/`; everything else asks for icons by meaning (`data-icon="run"`) |
-| change the colours of the code | edit `app/interface/editor/themes/monokai.css`, or copy it and link the copy in `index.html` |
+| change the colours of the code | edit `app/interface/editor/themes/monokai.css`, or copy it and link the copy in `app/play-js/index.html` |
 | change other colours, lines, the shadow or the window size | edit `app/interface/shared/styles/tokens.css` |
 | add a command | export a function from a file in `app/api/`, and add a record to `reference.json` there |
 | add a name without brackets, like `W` | add a getter to `app/api/values.js`, and a record to `reference.json` |
@@ -181,7 +182,7 @@ cannot receive any, so what the sensors say goes into memory that both share:
 | translate the help and the tooltips | add a folder to `app/interface/content/languages/` and list it in `index.js` there, which says what goes in it. Code is never translated: a test checks that every translation keeps the same code and covers every command, example and tooltip |
 | add or change a tooltip | write `title="…"` in English as usual (put `translate="no"` on live status or file names), and update `tips.json` in every folder of `app/interface/content/languages/` |
 | add an example | add a file to `app/interface/content/examples/`, with a `// DARE:` or two at the end, and list it in `index.json` there |
-| add a part to the interface | make a folder in `app/interface/` that exports one `create...()` function, connect it in `main.js`, and link its CSS in `index.html` |
+| add a part to the interface | make a folder in `app/interface/` that exports one `create...()` function, connect it in `app/gljch/index.js`, and link its CSS in `app/play-js/index.html` |
 
 The tests fail if a command has no reference record, if a tooltip or translation drifts from English, or if an example breaks.
 

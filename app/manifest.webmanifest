@@ -2,7 +2,7 @@
   "name": "gljch",
   "short_name": "gljch",
   "description": "A full-screen live-coding machine. Plain JavaScript, pictures and noise.",
-  "start_url": "./",
+  "start_url": "play-js/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#000000",

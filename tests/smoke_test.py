@@ -33,6 +33,7 @@ from serve import make_server  # noqa: E402
 EXAMPLES = json.loads((ROOT / "app/interface/content/examples/index.json").read_text("utf-8"))
 SHOTS = ROOT / "tests" / "shots"
 ENGINES = ["chromium", "firefox", "webkit"]
+HOME = "play-js/"  # where gljch is, below the top of the site
 LAPTOP = {"viewport": {"width": 1280, "height": 800}}
 PHONE = {"viewport": {"width": 390, "height": 844}, "screen": {"width": 390, "height": 844}, "has_touch": True}
 
@@ -208,7 +209,7 @@ async def english_tips(g):
     """Every English UI tooltip in the page, its templates and its dynamic states."""
     in_files = {
         match[1]
-        for path in [ROOT / "app/index.html", *(ROOT / "app/interface").rglob("*.js")]
+        for path in [ROOT / "app" / HOME / "index.html", *(ROOT / "app/interface").rglob("*.js")]
         if "help" not in path.parts and "language" not in path.parts
         for match in TITLE_IN_SOURCE.finditer(path.read_text("utf-8"))
     }
@@ -301,6 +302,10 @@ IMPORT = re.compile(r"""^\s*(?:import|export)\s*(?:[\w\s$*{},]+\bfrom\s*)?['"]([
 
 
 LAYERS = {"engine": {"engine"}, "api": {"api", "engine"}, "interface": {"interface/shared", "api", "engine"},
+          # gljch: the engine, the commands and the interface put together, for every page that is gljch
+          "gljch": {"gljch", "interface/*", "api", "engine"},
+          # play-js: gljch itself, with nothing changed
+          "play-js": {"play-js", "gljch", "interface/offline"},
           # play-html: a page of its own, which borrows parts of gljch's interface and changes none
           "play-html": {"play-html", "interface/shared", "interface/editor", "interface/help", "interface/capture", "interface/send"}}
 
@@ -309,6 +314,11 @@ def home(path):
     """The part of app/ a file belongs to: engine, api, interface/editor..."""
     parts = path.relative_to(ROOT / "app").parts
     return "/".join(parts[:2] if parts[0] == "interface" else parts[:1])
+
+
+def is_allowed(part, uses):
+    """"interface/*" allows every part of the interface."""
+    return any(part == use or use.endswith("/*") and part.startswith(use[:-1]) for use in uses)
 
 
 @test
@@ -325,7 +335,7 @@ async def imports_go_one_way(g):
             for match in IMPORT.finditer(path.read_text("utf-8")):
                 count += 1
                 target = match[1] or match[2]
-                if not target.startswith(".") or home((path.parent / target).resolve()) not in uses | {home(path)}:
+                if not target.startswith(".") or not is_allowed(home((path.parent / target).resolve()), uses | {home(path)}):
                     wrong.append(f"{path.relative_to(ROOT).as_posix()} imports {target}")
     assert count > 30, f"found only {count} imports"
     equal(wrong, [])
@@ -2490,9 +2500,10 @@ async def the_service_worker_knows_every_kind_of_file(g):
 @test
 async def it_can_go_on_the_home_screen(g):
     manifest = await g.page.evaluate("async () => (await fetch(document.querySelector('link[rel=manifest]').href)).json()")
-    equal((manifest["display"], manifest["start_url"]), ("standalone", "./"))
-    for icon in manifest["icons"]:
-        size = await g.page.evaluate("async (src) => { const image = new Image(); image.src = src; await image.decode(); return `${image.width}x${image.height}`; }", icon["src"])
+    equal((manifest["display"], manifest["start_url"]), ("standalone", HOME))
+    for icon in manifest["icons"]:  # where they are is said from the manifest, not from the page
+        size = await g.page.evaluate("""async (src) => { const image = new Image(); image.src = new URL(src, document.querySelector('link[rel=manifest]').href);
+            await image.decode(); return `${image.width}x${image.height}`; }""", icon["src"])
         equal(size, icon["sizes"])
 
 
@@ -2500,10 +2511,10 @@ async def it_can_go_on_the_home_screen(g):
 
 async def visits(g, site):
     """What the counter hears when the page is opened at this address. It is never really asked."""
-    heard, home_page = [], g.page.url.split("#")[0]
+    heard, top = [], g.page.url.split("#")[0].removesuffix(HOME)
 
     async def ours(route):
-        await route.fulfill(response=await route.fetch(url=home_page + route.request.url.removeprefix(site).split("#")[0]))
+        await route.fulfill(response=await route.fetch(url=top + route.request.url.removeprefix(site).split("#")[0]))
 
     async def counter(route):
         heard.append(route.request.url)
@@ -2512,7 +2523,7 @@ async def visits(g, site):
     await page.route(f"{site}**", ours)
     await page.route("https://*.goatcounter.com/**", counter)
     await page.add_init_script("Object.defineProperty(navigator, 'serviceWorker', { value: undefined })")
-    await page.goto(f"{site}#code=secret")
+    await page.goto(f"{site}{HOME}#code=secret")
     await page.wait_for_selector("[data-load]", state="attached")
     await page.wait_for_timeout(500)
     await page.close()
@@ -2523,7 +2534,7 @@ async def visits(g, site):
 async def a_visit_is_counted_once_and_without_the_program(g):
     heard = await visits(g, "https://gljch.com/")
     equal(len(heard), 1)
-    assert heard[0].startswith("https://gljch.goatcounter.com/count?p=%2F&"), heard
+    assert heard[0].startswith("https://gljch.goatcounter.com/count?p=%2Fplay-js%2F&"), heard
     assert "secret" not in heard[0], heard
     equal(await visits(g, "https://example.com/"), [])
 
@@ -2587,7 +2598,7 @@ async def a_newer_version_comes_with_the_next_load(g):
         shutil.copytree(ROOT / "app", app)
         server = serve(like_pages=True, app=app)
         problems = len(g.problems)
-        await g.page.goto(f"http://localhost:{server.server_port}/")
+        await g.page.goto(f"http://localhost:{server.server_port}/{HOME}")
         await g.until("crossOriginIsolated && document.querySelector('[data-load]')")
         texts = app / "interface/content/permissions.js"
         texts.write_text(texts.read_text("utf-8").replace("running, esc to stop", "a newer gljch"), "utf-8")
@@ -2604,6 +2615,20 @@ async def a_newer_version_comes_with_the_next_load(g):
         server.shutdown()
         server.server_close()
         del g.problems[problems:]  # loading twice cuts off whatever was still loading
+
+
+@test
+async def an_old_link_to_the_top_of_the_site_still_opens(g):
+    """gljch was at the top of the site before it moved to play-js/: links from then go along."""
+    link = await g.page.evaluate("""async () => { const { makeShortLink } = await import('/interface/link/index.js');
+        return makeShortLink({ name: 'old.js', code: 'cls("red")' }); }""")
+    assert f"/{HOME}#" in link, link
+    await g.page.evaluate("localStorage.clear()")
+    await g.page.goto("about:blank")
+    await g.page.goto(link.replace(f"/{HOME}#", "/#"))
+    await g.page.wait_for_selector("[data-load]", state="attached")
+    equal(await g.page.input_value(NAME), "old.js")
+    assert g.page.url.endswith(f"/{HOME}"), g.page.url
 
 
 @phone_test
@@ -2675,7 +2700,7 @@ async def run_test(browser, engine, fn):
     g.offline = offline
 
     try:
-        await g.open(f"http://localhost:{server.server_port}/")
+        await g.open(f"http://localhost:{server.server_port}/{HOME}")
         await fn(g)
     except Exception as error:  # noqa: BLE001 - reported below
         problems.append(f"{type(error).__name__}: {error}")

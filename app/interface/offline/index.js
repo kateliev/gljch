@@ -7,6 +7,7 @@
 const RELOADED = 'gljch-reloaded';
 const MAX_RELOADS = 2; // after a forced reload (Ctrl+Shift+R), the first one still goes past the service worker
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+const WORKER = new URL('../../sw.js', import.meta.url); // at the top of the site, so that it looks after every page in it
 
 // Gives true if the page is about to load again.
 export async function goOffline() {
@@ -15,12 +16,12 @@ export async function goOffline() {
   if (crossOriginIsolated) {
     sessionStorage.removeItem(RELOADED); // it worked: next time it may try again
     if (isLocal && !serviceWorker.controller) return false; // development server: no caching
-    serviceWorker.register('sw.js').catch(() => {}); // looks for a newer one; nobody has to wait for that
+    serviceWorker.register(WORKER).catch(() => {}); // looks for a newer one; nobody has to wait for that
     return false;
   }
   const reloads = Number(sessionStorage.getItem(RELOADED));
   if (reloads >= MAX_RELOADS) return false;
-  if (!(await isReady(await serviceWorker.register('sw.js')))) return false;
+  if (!(await isReady(await serviceWorker.register(WORKER)))) return false;
   sessionStorage.setItem(RELOADED, reloads + 1);
   location.reload();
   return true;

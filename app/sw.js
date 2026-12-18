@@ -12,7 +12,7 @@
 // What a program may reach from inside its worker: nothing but our own files. It
 // may see the camera and hear the microphone, so it must not be able to send
 // anything anywhere. (tools/serve.py reads this line, too.) The page has rules
-// of its own, in index.html.
+// of its own, in each index.html.
 const PROGRAM = '/api/worker.js';
 const PROGRAM_POLICY = "default-src 'none'; script-src 'self' 'unsafe-eval'";
 
@@ -128,7 +128,7 @@ async function ours(request) {
     await setState({ current });
     await tidy();
   }
-  const path = url === BASE ? 'index.html' : url.slice(BASE.length);
+  const path = `${url.slice(BASE.length)}${url.endsWith('/') ? 'index.html' : ''}`; // a folder is its index.html
   const saved = current?.files[path] && await caches.match(BASE + path, { cacheName: FILES + current.id });
   return isolate(saved || await fetch(request), url);
 }

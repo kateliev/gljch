@@ -10,6 +10,7 @@ const ICONS = {
   code: 'code',
   fullscreen: 'fullscreen',
   help: 'question_mark',
+  learn: 'school',
   language: 'language',
   options: 'tune',
   capture: 'photo_camera',

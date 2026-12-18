@@ -10,7 +10,7 @@ import time
 
 from playwright.async_api import async_playwright
 
-from smoke_test import LAPTOP, PHONE, serve
+from smoke_test import HOME, LAPTOP, PHONE, serve
 
 BOX = "(s) => { const { left, top, right, bottom } = document.querySelector(s).getBoundingClientRect(); return { left, top, right, bottom }; }"
 NOT_SQUARE = """() => [...document.querySelectorAll('.top .button, .bar .button')]
@@ -56,7 +56,7 @@ async def main():
     server = serve()
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch()
-        found = await asyncio.gather(*(check(browser, f"http://localhost:{server.server_port}/", each) for each in (PHONE, LAPTOP)))
+        found = await asyncio.gather(*(check(browser, f"http://localhost:{server.server_port}/{HOME}", each) for each in (PHONE, LAPTOP)))
         await browser.close()
     return [f"{name}: {problem}" for name, problems in zip(("phone", "laptop"), found) for problem in problems]
 

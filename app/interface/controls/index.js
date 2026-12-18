@@ -17,9 +17,10 @@ export function createControls(actions) {
   $('#open-help').onclick = actions.toggleHelp;
   $('#open-simulator').onclick = actions.toggleSimulator;
   $('#capture').onclick = actions.capture;
-  $('#link').onclick = actions.copyLink;
-  $('#send').onclick = actions.sendToPhone;
-  $('#tape').onclick = actions.openTape;
+  for (const [id, action] of [['link', actions.copyLink], ['send', actions.sendToPhone], ['tape', actions.openTape]]) {
+    const button = $(`#${id}`); // a page may leave these out
+    if (button) button.onclick = action;
+  }
   $('#picture').onclick = actions.openPicture;
   $('#hand').onclick = actions.toggleHand;
   $('#fullscreen').onclick = toggleFullscreen;
