@@ -4,7 +4,7 @@
 
 import { startGljch } from '../gljch/index.js';
 import { reference } from '../interface/help/pages/reference.js';
-import { inLanguage, loadCourse } from './content/index.js';
+import { LANGUAGES, inLanguage, loadCourse } from './content/index.js';
 import { createProgress } from './learn/progress.js';
 import { createLearn } from './learn/page.js';
 import { createLearners } from './learners/store.js';
@@ -40,4 +40,17 @@ await startGljch({
   openHelp: true,
 });
 const help = document.querySelector('#help');
-createWho(learners, { texts: () => (said.get(help.lang) ?? course).texts.learners }).mount(help);
+const texts = () => (said.get(help.lang) ?? course).texts;
+createWho(learners, { texts: () => texts().learners }).mount(help);
+
+// The help's languages that have no lessons yet are greyed, and say so. They can
+// still be picked: the reference is in them.
+function greyOut() {
+  for (const button of help.querySelectorAll('[data-language]')) {
+    const isNotYet = button.dataset.language !== 'en' && !LANGUAGES.includes(button.dataset.language);
+    button.classList.toggle('is-not-yet', isNotYet);
+    if (isNotYet) button.title = texts().notYet;
+  }
+}
+greyOut();
+new MutationObserver(greyOut).observe(help, { attributes: true, attributeFilter: ['lang'] }); // in the panel's language

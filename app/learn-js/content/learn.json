@@ -99,5 +99,6 @@
     "save": "save",
     "remove": "remove",
     "removeAsk": "Remove {name}? Their progress and their programs on this machine go too. This cannot be undone."
-  }
+  },
+  "notYet": "The lessons are not in this language yet: only the reference is"
 }
