@@ -7,19 +7,26 @@ import { reference } from '../interface/help/pages/reference.js';
 import { loadCourse } from './content/index.js';
 import { createProgress } from './learn/progress.js';
 import { createLearn } from './learn/page.js';
+import { createLearners } from './learners/store.js';
+import { createWho } from './learners/who.js';
 import { createWords } from './words.js';
 import { knowing } from './known.js';
 
 const course = await loadCourse();
-const progress = createProgress();
 const [first] = course.lessons;
+
+// Each learner on this machine has their own progress and tabs.
+const learners = createLearners();
+const keys = learners.keys();
+const progress = createProgress(keys.progress);
 
 await startGljch({
   worker: new URL('./worker.js', import.meta.url),
-  tabsKey: 'gljch.learn-js.tabs',
+  tabsKey: keys.tabs,
   share: false,
   pages: [createLearn(course, progress), createWords(course.words), knowing(reference, progress)],
   words: course.texts, // English for now: the languages come later
   first: { file: `${first.id}.js`, code: first.steps[0].code },
   openHelp: true,
 });
+createWho(learners, { texts: course.texts.learners }).mount(document.querySelector('#help'));

@@ -70,5 +70,21 @@
       "gaps": "There is still a ___ to fill.",
       "error": "It still works. Break it!"
     }
+  },
+  "learners": {
+    "title": "Who's coding?",
+    "ear": "Who's coding: {name}",
+    "noName": "no name yet",
+    "change": "Edit profile",
+    "add": "New profile",
+    "another": "another pattern",
+    "name": "name",
+    "namePlaceholder": "a name or a nickname",
+    "close": "Close (Esc)",
+    "cancel": "cancel",
+    "start": "start",
+    "save": "save",
+    "remove": "remove",
+    "removeAsk": "Remove {name}? Their progress and their programs on this machine go too. This cannot be undone."
   }
 }

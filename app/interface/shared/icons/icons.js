@@ -44,6 +44,11 @@ const ICONS = {
   warning: 'warning',
   mic: 'mic',
   'mic-off': 'mic_off',
+  person: 'person',
+  edit: 'edit',
+  shuffle: 'shuffle',
+  remove: 'delete',
+  'person-add': 'person_add',
 };
 
 export function setIcon(element, name) {

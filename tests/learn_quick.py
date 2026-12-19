@@ -13,6 +13,9 @@ from playwright.async_api import async_playwright
 
 from smoke_test import CODE, LAPTOP, PHONE, serve
 
+# The tabs of the learner who is coding (learners/store.js), and gljch's own
+LEARNER_TABS = """() => { const { current } = JSON.parse(localStorage.getItem('gljch.learn-js.learners'));
+    return [localStorage.getItem('gljch.learn-js.tabs.' + current), localStorage.getItem('gljch.tabs')]; }"""
 STEP_PASSED = "(n) => document.querySelectorAll('.learn__dot')[n]?.classList.contains('is-passed')"
 
 
@@ -106,9 +109,9 @@ async def check(browser, address, device):
     expect("never closed" in (await page.text_content(".learn__explain") or "") or "missing" in (await page.text_content(".learn__explain") or ""),
            f"no plain words for the error: {await page.text_content('.learn__news')}")
 
-    tabs = await page.evaluate("[localStorage.getItem('gljch.learn-js.tabs'), localStorage.getItem('gljch.tabs')]")
+    tabs = await page.evaluate(LEARNER_TABS)
     await page.wait_for_timeout(500)
-    tabs = await page.evaluate("[localStorage.getItem('gljch.learn-js.tabs'), localStorage.getItem('gljch.tabs')]")
+    tabs = await page.evaluate(LEARNER_TABS)
     expect(tabs[0] and not tabs[1], f"the tabs are not kept apart from gljch's: {tabs}")
 
     # a keeper goes to gljch, into a tab of its own there
