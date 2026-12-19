@@ -105,6 +105,7 @@
 
 /* The words tab */
 .learn__word { margin-top: 28px; padding-top: 4px; border-top: var(--border); }
+.learn__word h3 small { color: var(--dim); font-weight: 400; }
 
 /* The reference: what a learner's programs have used is lit */
 .learn .reference__row[data-known] code { color: var(--ink); }

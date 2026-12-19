@@ -1,18 +1,20 @@
 // The learn tab of the panel: the map of the lessons, or the lesson that is open.
+// The course comes with the panel's words (help.words.course), in its language.
 
 import { $ } from '../../interface/shared/scripts/dom.js';
 import { drawIcons } from '../../interface/shared/icons/icons.js';
 import { createLesson } from './lesson.js';
 import { mapHtml } from './map.js';
 
-export function createLearn(course, progress) {
+export function createLearn(progress) {
   let help = null; // what the panel gives its pages: { api, words, actions }
   let section = null;
   let inLesson = false;
   let justFinished = false;
-  const find = (id) => course.lessons.find((lesson) => lesson.id === id);
+  const course = () => help.words.course;
+  const find = (id) => course().lessons.find((lesson) => lesson.id === id);
 
-  const html = () => (inLesson ? lesson.html() : mapHtml(course, progress, help.words.learn, { justFinished }));
+  const html = () => (inLesson ? lesson.html() : mapHtml(course(), progress, help.words.learn, { justFinished }));
 
   function refresh() {
     if (!section) return;
@@ -29,12 +31,12 @@ export function createLearn(course, progress) {
     drawIcons(section);
   }
 
-  const lesson = createLesson({ progress, help: () => help, refresh, update });
+  const lesson = createLesson({ progress, help: () => help, find, refresh, update });
 
   function open(id, at = 0) {
     inLesson = true;
     justFinished = false;
-    lesson.open(find(id), at);
+    lesson.open(id, at);
     section.closest('.help__pages').scrollTop = 0;
   }
 
@@ -56,7 +58,7 @@ export function createLearn(course, progress) {
       const { at } = progress; // back where they were, with their own code still in its tab
       if (at && find(at.lesson)) {
         inLesson = true;
-        lesson.open(find(at.lesson), at.step, { putIn: false });
+        lesson.open(at.lesson, at.step, { putIn: false });
       }
     },
     click(button) {

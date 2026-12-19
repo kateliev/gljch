@@ -370,6 +370,106 @@ async def every_lesson_is_whole(g):
     equal(wrong, [])
 
 
+LEARN_LANGUAGES = [path for path in (LEARN / "languages").iterdir() if path.is_dir()]
+IN_BACKTICKS = re.compile(r"`([^`]+)`")
+PLACEHOLDER = re.compile(r"\{\w+\}")
+
+
+def code_and_holes(text):
+    """What a translation must keep as it is: `code`, calls(), "strings" and {placeholders}."""
+    return sorted(IN_BACKTICKS.findall(text)) + code_in(text) + sorted(PLACEHOLDER.findall(text))
+
+
+def leaves(tree, path=()):
+    for key, value in tree.items():
+        if isinstance(value, dict):
+            yield from leaves(value, (*path, key))
+        else:
+            yield (*path, key), value
+
+
+@test
+async def a_lesson_translation_never_changes_the_code(g):
+    """learn-js in another language: every text there, the same steps and choices, and the code as it is."""
+    listed = re.findall(r"LANGUAGES = \[([^\]]*)\]", (LEARN / "index.js").read_text("utf-8"))[0]
+    equal(sorted(re.findall(r"'(\w+)'", listed)), sorted(path.name for path in LEARN_LANGUAGES))
+    english_texts = json.loads((LEARN / "learn.json").read_text("utf-8"))
+    english_words = json.loads((LEARN / "words.json").read_text("utf-8"))
+    units = json.loads((LEARN / "course.json").read_text("utf-8"))["units"]
+    every = {lesson_id: lesson for lesson_id, _, lesson in lessons()}
+    for folder in LEARN_LANGUAGES:
+        wrong = []
+
+        def same(where, english, said):
+            if not isinstance(said, str) or not said.strip():
+                wrong.append(f"{where}: not said")
+            elif code_and_holes(said) != code_and_holes(english):
+                wrong.append(f"{where}: {code_and_holes(said)} is not {code_and_holes(english)}")
+
+        texts = json.loads((folder / "learn.json").read_text("utf-8"))
+        equal((folder.name, shape_of(texts)), (folder.name, shape_of(english_texts)))
+        said = dict(leaves(texts))
+        for path, english in leaves(english_texts):
+            same("learn.json " + ".".join(path), english, said.get(path))
+
+        course = json.loads((folder / "course.json").read_text("utf-8"))
+        equal(set(course), {unit["id"] for unit in units})
+        for unit in units:
+            for key in ("title", "about"):
+                same(f"course.json {unit['id']}.{key}", unit[key], course[unit["id"]].get(key))
+
+        words = json.loads((folder / "words.json").read_text("utf-8"))
+        for key in ("title", "intro", "try"):
+            same(f"words.json {key}", english_words[key], words.get(key))
+        equal(set(words["words"]), {entry["word"] for entry in english_words["words"]})
+        for entry in english_words["words"]:
+            own = words["words"][entry["word"]]
+            same(f"words.json {entry['word']}.word", "", own.get("word"))
+            same(f"words.json {entry['word']}.say", entry["say"], own.get("say"))
+
+        equal(sorted(path.stem for path in (folder / "lessons").glob("*.json")), sorted(every))
+        for lesson_id, lesson in every.items():
+            own = json.loads((folder / "lessons" / f"{lesson_id}.json").read_text("utf-8"))
+            same(f"{lesson_id} title", lesson["title"], own.get("title"))
+            if len(own.get("steps", [])) != len(lesson["steps"]):
+                wrong.append(f"{lesson_id}: {len(own.get('steps', []))} steps, not {len(lesson['steps'])}")
+                continue
+            for i, (step, ours) in enumerate(zip(lesson["steps"], own["steps"]), 1):
+                where = f"{lesson_id}, step {i}"
+                if set(ours) != {key for key in ("say", "hints", "choices") if key in step}:
+                    wrong.append(f"{where}: has {sorted(ours)}")
+                same(f"{where} say", step["say"], ours.get("say"))
+                for key in ("hints", "choices"):
+                    english, theirs = step.get(key, []), ours.get(key, [])
+                    if len(english) != len(theirs):
+                        wrong.append(f"{where}: {len(theirs)} {key}, not {len(english)}")
+                    for n, (one, other) in enumerate(zip(english, theirs), 1):
+                        same(f"{where} {key} {n}", one, other)
+        equal((folder.name, wrong), (folder.name, []))
+
+
+@test
+async def learn_js_speaks_the_language_of_the_panel(g):
+    await g.page.goto(g.page.url.split("#")[0].replace(HOME, "learn-js/"))
+    await g.page.wait_for_selector("[data-start]", state="attached")
+    await g.page.click("[data-start='say-hello']")
+    await g.page.click(".help__language")
+    await g.page.click('[data-language="bg"]')
+    await g.until("document.querySelector('#tab-learn').textContent === 'уроци'")
+    equal(await g.page.text_content("#page-learn h2"), "Кажи здравей")  # the lesson that is open, too
+    equal(await g.page.get_attribute(".who__ear", "aria-label"), "Кой програмира: още без име")
+    await g.page.fill(CODE, "cls()\nprint(\"broken\"")
+    await g.page.click("#run")
+    await g.until("document.querySelector('.learn__explain')?.textContent.startsWith('Липсва')", timeout=6000)
+    await g.page.click("#tab-words")
+    assert "програма" in await g.page.text_content("#page-words h3"), "the words are not in Bulgarian"
+    await g.page.click(".help__language")
+    await g.page.click('[data-language="en"]')
+    await g.until("document.querySelector('#tab-learn').textContent === 'learn'")
+    await g.page.click("#tab-learn")
+    equal(await g.page.text_content("#page-learn h2"), "Say hello")
+
+
 STEP_DONE = "(i) => document.querySelectorAll('.learn__dot')[i].classList.contains('is-passed')"
 ASKING = "document.querySelector('#ask')?.hidden === false"
 

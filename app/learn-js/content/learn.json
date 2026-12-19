@@ -69,6 +69,19 @@
       "changed": "This is still the code the step began with. Change something, then run it.",
       "gaps": "There is still a ___ to fill.",
       "error": "It still works. Break it!"
+    },
+    "errors": {
+      "notDefined": "The machine does not know the word {name}. Check how it is spelled: capitals count, so Print is not print. Is it in the reference?",
+      "notCommand": "{name} is not a command, so it cannot be called with brackets. Check the spelling, or look it up in the reference.",
+      "noClose": "A ) is missing. Every ( needs a ) to close it, usually at the end of the line.",
+      "notClosed": "Something was opened and never closed: a bracket ( { [ or a quote. The machine got to the end still waiting for it.",
+      "quote": "A quote was opened and never closed, or a strange character got in. Words need a \" at both ends.",
+      "sideBySide": "Two words stand side by side with nothing between them. A comma, a bracket or a new line may be missing.",
+      "unexpected": "Something is in a place where the machine did not expect it. Look at the line it names, and the line above it.",
+      "tooEarly": "A name is used before the line that makes it. The let or const line has to come first.",
+      "constant": "A const never changes: that is what it is for. To give a name a new value, make it with let.",
+      "noValue": "Something has no value yet: a name that was never given one. Check that it was set before this line.",
+      "other": "Read what it says under the code, and look at the line it names: the mistake is there, or just above it."
     }
   },
   "learners": {

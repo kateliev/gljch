@@ -12,45 +12,47 @@ export const say = (text) => escapeHtml(text).replace(/`([^`]+)`/g, '<code trans
 
 const isTabOf = (lesson, name = '') => new RegExp(`^${lesson.id}(?:-\\d+)?\\.js$`).test(name);
 
-// help(): what the help panel gives its pages, { words, actions }. update() draws
-// what a run changes, refresh() everything.
-export function createLesson({ progress, help, refresh, update }) {
-  let lesson = null;
+// help(): what the help panel gives its pages, { words, actions }. find(id): the
+// lesson in the language the panel speaks now. update() draws what a run changes,
+// refresh() everything.
+export function createLesson({ progress, help, find, refresh, update }) {
+  let id = null; // the lesson that is open
+  const lesson = () => find(id);
   let index = 0;
   let state = {}; // what the kind of step keeps
   let hints = 0;
   let start = ''; // the code the step began with
   let seen = {}; // the last run: { code, trace, end, isRunning }
 
-  const step = () => lesson.steps[index];
+  const step = () => lesson().steps[index];
   const kind = () => KINDS[step().kind] ?? {};
   const texts = () => help().words.learn;
   const actions = () => help().actions;
   const code = () => actions().current?.code ?? '';
-  const isPassed = () => progress.hasPassed(lesson.id, index);
+  const isPassed = () => progress.hasPassed(lesson().id, index);
 
   function context() {
     return {
-      lesson, step: step(), texts: texts(), state, code, isPassed: isPassed(), actions: actions(),
+      lesson: lesson(), step: step(), texts: texts(), state, code, isPassed: isPassed(), actions: actions(),
       write: (text, how) => actions().write(text, how),
       rerun: () => actions().rerun(),
       refresh,
-      pass() { progress.pass(lesson.id, index); refresh(); },
+      pass() { progress.pass(lesson().id, index); refresh(); },
     };
   }
 
   // putIn: false when the learner comes back, and their own code is still in the tab
-  function open(next, at = 0, { putIn = true } = {}) {
-    lesson = next;
+  function open(lessonId, at = 0, { putIn = true } = {}) {
+    id = lessonId;
     go(at, { putIn });
   }
 
   function go(at, { putIn = true } = {}) {
-    index = Math.max(0, Math.min(at, lesson.steps.length - 1));
+    index = Math.max(0, Math.min(at, lesson().steps.length - 1));
     state = {};
     hints = 0;
     seen = {};
-    progress.at = { lesson: lesson.id, step: index };
+    progress.at = { lesson: lesson().id, step: index };
     const first = kind().start ? kind().start(context()) : step().code;
     if (putIn && first != null) putCode(first);
     start = first ?? code();
@@ -59,27 +61,27 @@ export function createLesson({ progress, help, refresh, update }) {
 
   function putCode(text) {
     const { current } = actions();
-    if (current && isTabOf(lesson, current.name)) actions().write(text);
-    else actions().open({ file: `${lesson.id}.js`, code: text });
+    if (current && isTabOf(lesson(), current.name)) actions().write(text);
+    else actions().open({ file: `${lesson().id}.js`, code: text });
   }
 
   // --- watching the runs
 
   function onRun(program) {
-    if (!lesson) return;
+    if (!id) return;
     seen = { code: program.code, isRunning: true };
     update();
   }
 
   function onTrace(trace) {
-    if (!lesson || !seen.isRunning) return;
+    if (!id || !seen.isRunning) return;
     const before = nudge();
     seen.trace = trace;
     if (judge(null) || nudge() !== before) update();
   }
 
   function onEnd(end) {
-    if (!lesson || !seen.isRunning) return;
+    if (!id || !seen.isRunning) return;
     seen = { ...seen, end, isRunning: false };
     judge(end);
     update();
@@ -96,7 +98,7 @@ export function createLesson({ progress, help, refresh, update }) {
     const check = checkNow();
     if (!check) return false;
     if (!end && check.error) return false; // only the end can say
-    return passes(check, { code: seen.code, start, trace: seen.trace, end }) && progress.pass(lesson.id, index);
+    return passes(check, { code: seen.code, start, trace: seen.trace, end }) && progress.pass(lesson().id, index);
   }
 
   // What is still missing, in plain words, when a run did not pass: after it ends,
@@ -129,9 +131,9 @@ export function createLesson({ progress, help, refresh, update }) {
 
   function dots() {
     const t = texts();
-    return lesson.steps.map((one, i) => {
-      const name = `${t.step.replace('{n}', i + 1).replace('{all}', lesson.steps.length)}: ${t.kinds[one.kind] ?? one.kind}`;
-      const classes = `learn__dot${i === index ? ' is-here' : ''}${progress.hasPassed(lesson.id, i) ? ' is-passed' : ''}`;
+    return lesson().steps.map((one, i) => {
+      const name = `${t.step.replace('{n}', i + 1).replace('{all}', lesson().steps.length)}: ${t.kinds[one.kind] ?? one.kind}`;
+      const classes = `learn__dot${i === index ? ' is-here' : ''}${progress.hasPassed(lesson().id, i) ? ' is-passed' : ''}`;
       return `<li><button class="${classes}" data-go="${i}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}"${i === index ? ' aria-current="step"' : ''}>${i + 1}</button></li>`;
     }).join('');
   }
@@ -143,7 +145,7 @@ export function createLesson({ progress, help, refresh, update }) {
     if (seen.end) {
       const after = kind().after?.(context());
       if (after) parts.push(`<p>${escapeHtml(after)}</p>`);
-      if (seen.end.reason === 'error') parts.push(`<p class="learn__note">${escapeHtml(t.broken)}</p><p class="learn__explain">${escapeHtml(explain(seen.end.message))}</p>`);
+      if (seen.end.reason === 'error') parts.push(`<p class="learn__note">${escapeHtml(t.broken)}</p><p class="learn__explain">${escapeHtml(explain(seen.end.message, t.errors))}</p>`);
     }
     const hint = nudge();
     if (hint) parts.push(`<p class="learn__note">${hint}</p>`);
@@ -155,7 +157,7 @@ export function createLesson({ progress, help, refresh, update }) {
   function buttons() {
     const t = texts();
     const { hints: all = [], code: own } = step();
-    const isLast = index === lesson.steps.length - 1;
+    const isLast = index === lesson().steps.length - 1;
     const button = (data, icon, label, { solid = false, title = '' } = {}) => `<button class="button${solid ? ' button--solid' : ''}" ${data}${title ? ` title="${escapeHtml(title)}"` : ''}>`
       + `${icon ? `<i data-icon="${icon}"></i>` : ''}<span class="button__label">${escapeHtml(label)}</span></button>`;
     return [
@@ -171,9 +173,9 @@ export function createLesson({ progress, help, refresh, update }) {
     const t = texts();
     const { kind: name, say: text, hints: all = [] } = step();
     return `<p class="learn__top"><button class="peek" data-map>${escapeHtml(t.map)}</button></p>
-      <h2>${escapeHtml(lesson.title)}</h2>
+      <h2>${escapeHtml(lesson().title)}</h2>
       <ol class="learn__dots">${dots()}</ol>
-      <p class="learn__kind">${escapeHtml(t.step.replace('{n}', index + 1).replace('{all}', lesson.steps.length))} · ${escapeHtml(t.kinds[name] ?? name)}</p>
+      <p class="learn__kind">${escapeHtml(t.step.replace('{n}', index + 1).replace('{all}', lesson().steps.length))} · ${escapeHtml(t.kinds[name] ?? name)}</p>
       <p class="learn__say">${say(text)}</p>
       <div class="learn__area">${kind().render?.(context()) ?? ''}</div>
       ${all.slice(0, hints).map((hint) => `<p class="learn__hint"><i data-icon="hint"></i>${say(hint)}</p>`).join('')}
@@ -203,6 +205,6 @@ export function createLesson({ progress, help, refresh, update }) {
 
   return {
     open, html, parts, click, pointer, key, onRun, onTrace, onEnd,
-    get lesson() { return lesson; },
+    get lesson() { return id && lesson(); },
   };
 }

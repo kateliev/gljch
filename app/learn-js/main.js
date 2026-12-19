@@ -4,7 +4,7 @@
 
 import { startGljch } from '../gljch/index.js';
 import { reference } from '../interface/help/pages/reference.js';
-import { loadCourse } from './content/index.js';
+import { inLanguage, loadCourse } from './content/index.js';
 import { createProgress } from './learn/progress.js';
 import { createLearn } from './learn/page.js';
 import { createLearners } from './learners/store.js';
@@ -15,6 +15,13 @@ import { knowing } from './known.js';
 const course = await loadCourse();
 const [first] = course.lessons;
 
+// The course in each language the panel has spoken, kept: switching back is at once.
+const said = new Map([['en', course]]);
+async function courseIn(code) {
+  if (!said.has(code)) said.set(code, await inLanguage(course, code));
+  return said.get(code);
+}
+
 // Each learner on this machine has their own progress and tabs.
 const learners = createLearners();
 const keys = learners.keys();
@@ -24,9 +31,13 @@ await startGljch({
   worker: new URL('./worker.js', import.meta.url),
   tabsKey: keys.tabs,
   share: false,
-  pages: [createLearn(course, progress), createWords(course.words), knowing(reference, progress)],
-  words: course.texts, // English for now: the languages come later
+  pages: [createLearn(progress), createWords(), knowing(reference, progress)],
+  words: async (code) => { // the panel's texts, and the course that its pages show
+    const each = await courseIn(code);
+    return { ...each.texts, course: each };
+  },
   first: { file: `${first.id}.js`, code: first.steps[0].code },
   openHelp: true,
 });
-createWho(learners, { texts: course.texts.learners }).mount(document.querySelector('#help'));
+const help = document.querySelector('#help');
+createWho(learners, { texts: () => (said.get(help.lang) ?? course).texts.learners }).mount(help);
