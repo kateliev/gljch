@@ -23,6 +23,8 @@ export function createControls(actions) {
   }
   $('#picture').onclick = actions.openPicture;
   $('#hand').onclick = actions.toggleHand;
+  const grid = $('#grid-button'); // only where the page has the rulers and grid
+  if (grid) grid.onclick = actions.toggleGrid;
   $('#fullscreen').onclick = toggleFullscreen;
 
   // On a small screen some buttons are behind this one: options.css. A press
@@ -55,6 +57,7 @@ export function createControls(actions) {
     else if (event.altKey && !ctrl && event.code === 'KeyN') action = actions.newTab;
     else if (event.altKey && !ctrl && event.code === 'KeyW') action = actions.closeTab;
     else if (event.altKey && !ctrl && event.code === 'KeyC') action = actions.capture; // a fake crash covers the button
+    else if (event.altKey && !ctrl && event.code === 'KeyG') action = actions.toggleGrid;
     if (!action) return;
     event.preventDefault();
     if (!event.repeat) action();
@@ -123,9 +126,14 @@ export function createControls(actions) {
     hand.setAttribute('aria-pressed', on);
   }
 
+  function setGrid(on) {
+    grid.classList.toggle('is-on', on);
+    grid.setAttribute('aria-pressed', on);
+  }
+
   function setRunning(isRunning) {
     $('#logo').classList.toggle('is-running', isRunning);
   }
 
-  return { setStatus, setRunning, setOverwrite, setHand, toggleFullscreen };
+  return { setStatus, setRunning, setOverwrite, setHand, setGrid, toggleFullscreen };
 }

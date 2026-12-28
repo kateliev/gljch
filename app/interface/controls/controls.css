@@ -78,7 +78,7 @@
 .bar::after { content: none; }
 
 /* On looks pressed, like a button held down. */
-#overwrite.is-on { background: var(--fill); color: var(--paper); }
+#overwrite.is-on, #grid-button.is-on { background: var(--fill); color: var(--paper); }
 
 /* The masthead: one block with the logo and all the buttons about the screen.
    Nothing covers it, so that the mess can be captured. Every button is a square

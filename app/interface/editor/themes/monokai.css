@@ -23,4 +23,9 @@
   --code-maker: #66d9ef; /* let, const, function */
   --code-number: #ae81ff; /* true, false and null, too */
   --code-string: #e6db74;
+
+  /* Places on the screen, while the grid is on: the numbers of the code, the
+     rulers and the lines on the screen (interface/grid/) all use these two. */
+  --code-x: #fd971f; /* across, from the left edge */
+  --code-y: #66d9ef; /* down, from the top */
 }

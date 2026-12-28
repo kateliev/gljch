@@ -8,6 +8,8 @@ import { drawIcons } from '../interface/shared/icons/icons.js';
 import { createControls } from '../interface/controls/index.js';
 import { capture } from '../interface/capture/index.js';
 import { createEditor } from '../interface/editor/index.js';
+import { axesOf } from '../interface/editor/axes.js';
+import { createGrid } from '../interface/grid/index.js';
 import { createFiles } from '../interface/files/index.js';
 import { createHelp } from '../interface/help/index.js';
 import { createRecorder } from '../engine/recorder/index.js';
@@ -85,6 +87,9 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
     onProblem: () => setStatus(offerTexts.problem, 'error'),
   });
 
+  // Only a page that has it: learn-js. play-js is for playing, not for measuring.
+  const grid = $('#grid') ? createGrid($('#grid'), { onChange: (on) => controls.setGrid(on) }) : null;
+
   const editor = createEditor($('#stage'), {
     onInput() {
       isTouched = true;
@@ -92,6 +97,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
       tabs.changed();
     },
     onNumberChange: rerun,
+    onPlace: (place) => grid?.point(place), // the x and y of the number at the cursor, on the screen
   });
 
   const tabs = createTabs($('#tabs'), {
@@ -452,9 +458,11 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
     openTape,
     openPicture: files.loadPicture,
     toggleHand,
+    toggleGrid: () => grid?.toggle(),
   });
 
   drawIcons();
+  if (grid) controls.setGrid(grid.isOn);
   setStatus('ready');
   overwrite.set(true); // on from the start: the page shows it pressed
   const wasRestored = tabs.restore();
@@ -469,6 +477,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
 
   let help = null;
   const content = await loadContent();
+  editor.setAxes(axesOf(content.reference.map(({ signature }) => signature))); // which numbers are an x or a y
   const codes = languages.map(({ code }) => code);
   let language = chooseLanguage(codes);
   // The help's words, with the page's own over them.
@@ -495,6 +504,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
     stop,
     setStatus,
     toggle: (isOpen) => help.toggle(isOpen),
+    grid: (on) => grid?.set(on), // the rulers and grid on or off, where the page has them
   };
 
   // The same object, so that `current` stays a getter.

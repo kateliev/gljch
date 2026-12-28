@@ -12,14 +12,19 @@ import { addHistory } from './history.js';
 import { addIndent } from './indent.js';
 import { addLineKeys } from './lines.js';
 import { addNumberKeys } from './numbers.js';
+import { findPlaces } from './axes.js';
 import { replace } from './edit.js';
 
 // The keywords that make something, and those that are a value, have colours of their own.
 const MAKERS = ['class', 'const', 'function', 'let', 'var'];
 const CONSTANTS = ['false', 'null', 'true', 'undefined'];
 
-export function createEditor(stage, { onInput, onNumberChange }) {
+// onPlace({ x, y }) says which place on the screen the number at the cursor is
+// part of, x or y or both, and onPlace(null) when it is not one: axes.js.
+export function createEditor(stage, { onInput, onNumberChange, onPlace = () => {} }) {
   const frame = $('.editor', stage);
+  const pages = new Set();
+  const axes = { table: {} }; // the commands that take an x or a y: setAxes()
   let current = null;
 
   function show(visible) { stage.classList.toggle('is-hidden', !visible); }
@@ -35,15 +40,27 @@ export function createEditor(stage, { onInput, onNumberChange }) {
   });
 
   return {
-    createPage: (code) => createPage(frame, code, { onInput, onNumberChange }),
+    createPage(code) {
+      const page = createPage(frame, code, { onInput, onNumberChange, onPlace, axes });
+      const { attach, remove } = page; // a closed tab can come back
+      page.attach = () => { attach(); pages.add(page); };
+      page.remove = () => { remove(); pages.delete(page); };
+      pages.add(page);
+      return page;
+    },
     openPage,
+    // table: from axesOf(), see axes.js
+    setAxes(table) {
+      axes.table = table;
+      for (const page of pages) page.repaint();
+    },
     show,
     get isVisible() { return !stage.classList.contains('is-hidden'); },
     focus: () => current?.focus(),
   };
 }
 
-function createPage(frame, code, { onInput, onNumberChange }) {
+function createPage(frame, code, { onInput, onNumberChange, onPlace, axes }) {
   const element = document.createElement('div');
   element.className = 'editor__page';
   element.innerHTML = `
@@ -55,12 +72,15 @@ function createPage(frame, code, { onInput, onNumberChange }) {
   const numbers = $('.editor__numbers', element);
   let painted = ''; // the code as it was last painted
   let tokens = [];
+  let places = []; // the numbers that are an x or a y
+  let place = null; // the one at the cursor, as last said
   let wrongLine = null; // where the last run failed
 
   function paint() {
     painted = input.value;
     tokens = tokenize(painted);
-    const lines = toHtml(tokens).split('\n');
+    places = findPlaces(tokens, axes.table);
+    const lines = toHtml(tokens, new Map(places.map(({ at, axis }) => [at, axis]))).split('\n');
     const wrap = (className, html, i) => `<span class="${className}${i + 1 === wrongLine ? ' is-wrong' : ''}">${html}</span>`;
     mirror.innerHTML = lines.map((html, i) => {
       const shown = html || (i + 1 === wrongLine ? ' ' : '');
@@ -78,6 +98,17 @@ function createPage(frame, code, { onInput, onNumberChange }) {
     const pair = cursor === selectionEnd && input.value === painted ? findPair(tokens, cursor) : null;
     for (const element of mirror.querySelectorAll('.is-pair')) element.classList.remove('is-pair');
     for (const { at } of pair ?? []) $(`[data-at="${at}"]`, mirror).classList.add('is-pair');
+    showPlace(cursor === selectionEnd && input.value === painted ? cursor : null);
+  }
+
+  // The place the number at the cursor is part of, said only when it changes.
+  function showPlace(cursor) {
+    const found = cursor === null ? null : places.find(({ at, length }) => at <= cursor && cursor <= at + length);
+    const now = found && { [found.axis]: found.value };
+    if (found?.partner) now[found.partner.axis] = found.partner.value;
+    if (JSON.stringify(now) === JSON.stringify(place)) return;
+    place = now;
+    onPlace(now);
   }
 
   function followScroll() {
@@ -110,6 +141,8 @@ function createPage(frame, code, { onInput, onNumberChange }) {
     onInput();
   });
   input.addEventListener('scroll', followScroll);
+  input.addEventListener('focus', showPair);
+  input.addEventListener('blur', () => showPlace(null));
   new ResizeObserver(followScroll).observe(input);
   addIndent(input);
   addLineKeys(input, {
@@ -135,6 +168,7 @@ function createPage(frame, code, { onInput, onNumberChange }) {
     focus: () => input.focus({ preventScroll: true }),
     markWrong,
     showPair,
+    repaint: paint,
     attach: () => frame.append(element),
     remove: () => element.remove(),
   };
@@ -146,13 +180,14 @@ function createPage(frame, code, { onInput, onNumberChange }) {
   return page;
 }
 
-// No tag goes over the end of a line.
-function toHtml(tokens) {
+// No tag goes over the end of a line. axes: where each x and y is, { at: 'x' }
+function toHtml(tokens, axes) {
   return tokens.map((token, i) => {
     const html = escapeHtml(token.text);
     if (isBracket(token)) return `<span data-at="${token.at}">${html}</span>`;
     const style = styleOf(token, tokens[i + 1]?.kind === 'space' ? tokens[i + 2] : tokens[i + 1]);
-    return style ? html.replace(/.+/g, `<span class="is-${style}">$&</span>`) : html;
+    const axis = axes.has(token.at) ? ` is-${axes.get(token.at)}` : '';
+    return style ? html.replace(/.+/g, `<span class="is-${style}${axis}">$&</span>`) : html;
   }).join('');
 }
 

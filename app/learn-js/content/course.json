@@ -13,6 +13,9 @@
       "id": "shapes",
       "title": "Shapes and places",
       "about": "Circles, boxes and lines, and how to say where they go.",
+      "toolbox": [
+        "coordinates"
+      ],
       "lessons": [
         "where-is-it",
         "boxes-and-lines",

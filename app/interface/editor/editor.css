@@ -81,9 +81,14 @@
 .editor__line .is-string { color: var(--code-string); }
 .editor__line .is-pair { background: var(--code-pair); color: var(--code-pair-text); }
 
+/* While the grid is on, an x and a y in the code have the colours of the rulers
+   (interface/grid/): axes.js says which numbers they are. */
+.is-grid .editor__line .is-x { color: var(--code-x); }
+.is-grid .editor__line .is-y { color: var(--code-y); }
+
 /* Where the last run failed */
 .editor__line.is-wrong, .editor__number.is-wrong { background: var(--code-wrong); color: var(--code-wrong-text); }
-.editor__line.is-wrong span { color: inherit; }
+.editor__line.is-wrong span, .is-grid .editor__line.is-wrong :is(.is-x, .is-y) { color: inherit; }
 .editor__line.is-wrong .is-pair { background: var(--code-wrong-text); color: var(--code-wrong); }
 
 /* What you type into: on top, with see-through text. */

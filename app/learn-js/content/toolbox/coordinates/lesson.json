@@ -1,0 +1,66 @@
+{
+  "title": "x and y: where things are",
+  "about": "New to x and y? A few minutes, no code: how a screen says where something is.",
+  "steps": [
+    {
+      "kind": "drag",
+      "say": "x is how far across from the left edge. The edge itself is 0. Drag the square across until x is 400.",
+      "shape": "square",
+      "from": [100, 200],
+      "to": [400, 200],
+      "axis": "x"
+    },
+    {
+      "kind": "drag",
+      "say": "y is how far down from the top edge. The top itself is 0. Drag the triangle down until y is 300.",
+      "shape": "triangle",
+      "from": [300, 60],
+      "to": [300, 300],
+      "axis": "y"
+    },
+    {
+      "kind": "drag",
+      "say": "A place needs both numbers: first x, how far across, then y, how far down. Drag the circle to x 450, y 100.",
+      "shape": "circle",
+      "from": [150, 300],
+      "to": [450, 100],
+      "axis": "both"
+    },
+    {
+      "kind": "read",
+      "say": "Where is the square? x first, then y.",
+      "shape": "square",
+      "at": [100, 300],
+      "choices": ["x 300, y 100", "x 100, y 300", "x 100, y 100"],
+      "answer": 1,
+      "swapped": 0,
+      "hints": [
+        "The square is near the left edge, so its x is small.",
+        "It is far down from the top, so its y is big."
+      ]
+    },
+    {
+      "kind": "tap",
+      "say": "Your turn: tap each place on the board, one after the other.",
+      "places": [[200, 100], [500, 300], [300, 250]],
+      "near": 25,
+      "hints": [
+        "Find x on the top ruler first, then go down until the left ruler says y."
+      ]
+    },
+    {
+      "kind": "tap",
+      "say": "Now without the rulers: guess. The board is 600 across and 400 down, so its middle is x 300, y 200.",
+      "places": [[300, 200], [100, 100], [500, 350]],
+      "near": 50,
+      "rulers": false,
+      "retry": false
+    },
+    {
+      "kind": "point",
+      "say": "The real screen works the same way, only bigger. Its grid is on now: point at x 200, y 400 on the screen.",
+      "place": [200, 400],
+      "near": 15
+    }
+  ]
+}

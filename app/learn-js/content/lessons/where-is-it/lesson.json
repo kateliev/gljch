@@ -4,10 +4,12 @@
     "circle"
   ],
   "verified": false,
+  "grid": true,
+  "toolbox": "coordinates",
   "steps": [
     {
       "kind": "run",
-      "say": "`circle(x, y, r)` draws a circle. x says how far from the left edge, y how far from the top, and r how big.",
+      "say": "`circle(x, y, r)` draws a circle. x is how far across from the left edge, y how far down from the top, and r how big. The grid is on now: put the cursor on a number in the code, and see where it is. The grid button at the top turns it off and on.",
       "code": "run.js",
       "check": {
         "calls": {
@@ -29,7 +31,7 @@
         ]
       },
       "hints": [
-        "The second number is y: down from the top."
+        "The second number is y: how far down from the top. Put the cursor on it."
       ]
     },
     {
@@ -82,7 +84,7 @@
     },
     {
       "kind": "write",
-      "say": "A snowman: three white circles, one on top of the other, the smallest at the top.",
+      "say": "Three white circles, one on top of the other, the smallest at the top.",
       "code": "write.js",
       "solution": "write-done.js",
       "check": {
@@ -91,7 +93,8 @@
         }
       },
       "hints": [
-        "The same x for all three. A smaller y is higher up."
+        "The same x for all three: as far across, so they are in a line, one under the other.",
+        "A smaller y is higher up: nearer the top."
       ]
     }
   ]

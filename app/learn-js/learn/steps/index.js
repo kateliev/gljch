@@ -14,8 +14,10 @@ import { gap } from './gap.js';
 import { predict } from './predict.js';
 import { dare } from './dare.js';
 import { keep } from './keep.js';
+import { drag, point, read, tap } from './board.js';
 
 const plain = {}; // the text, the code and the check are enough
 
 // example: a real one from gljch's examples, which its lesson.json names
-export const KINDS = { run: plain, fix: plain, write: plain, break: plain, example: plain, predict, tweak, gap, order, dare, keep };
+// drag, read, tap and point: the toolbox's, with no code (board.js)
+export const KINDS = { run: plain, fix: plain, write: plain, break: plain, example: plain, predict, tweak, gap, order, dare, keep, drag, read, tap, point };

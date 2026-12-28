@@ -1,4 +1,5 @@
 {
+  "Rulers and a grid: x is how far across from the left edge, y how far down from the top (Alt+G)": "Линийки и мрежа: x е колко надясно от левия край, y колко надолу от горния (Alt+G)",
   "Hide or show the code (Ctrl+Shift+H)": "Скрий или покажи кода (Ctrl+Shift+H)",
   "Capture everything on the screen as a picture (Alt+C)": "Снимай всичко на екрана като картина (Alt+C)",
   "Put a JPG, PNG or WEBP picture on the screen, for pic() and grab(). Or drop one, or paste one": "Сложи JPG, PNG или WEBP картина на екрана, за pic() и grab(). Или я довлачи, или я постави",
@@ -8,6 +9,7 @@
   "Full screen": "Цял екран",
   "Help (F1)": "Помощ (F1)",
   "More: hide or show the code, screen overwrite, full screen, camera, microphone": "Още: скрий или покажи кода, Screen overwrite, цял екран, камера, микрофон",
+  "More: rulers and grid, hide or show the code, screen overwrite, full screen, camera, microphone": "Още: линийки и мрежа, скрий или покажи кода, Screen overwrite, цял екран, камера, микрофон",
   "New tab (Alt+N)": "Нов раздел (Alt+N)",
   "Earlier tabs": "Предишни раздели",
   "More tabs": "Още раздели",

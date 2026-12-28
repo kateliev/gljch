@@ -144,3 +144,36 @@
 .who__input::placeholder { color: var(--dim); }
 .who__space { flex: 1; }
 .who__form .button-row .button { width: 112px; } /* remove, cancel and save: one width */
+
+/* The toolbox: on the map, a tool sits above its unit's lessons, framed and not
+   filled, so that it reads as something beside the path, not a step of it. */
+.learn__tools { margin-bottom: 3px; }
+.learn__lesson.is-tool { background: none; border: var(--border); }
+
+/* x and y in a text, in the colours of the rulers (interface/grid/) */
+.learn .is-x { color: var(--code-x); }
+.learn .is-y { color: var(--code-y); }
+.learn__ask { font-size: 16px; line-height: 1.5; }
+.learn__ask small { display: block; color: var(--dim); font-size: var(--text-small); }
+
+/* The small screen of the toolbox (learn/steps/board.js): black, with the rulers
+   of the grid, and white shapes. */
+.board { display: block; width: 100%; height: auto; margin: 8px 0 12px; touch-action: none; user-select: none; cursor: crosshair; }
+.board.is-dragging { cursor: grabbing; }
+.board text { font: 600 14px var(--font-code); fill: var(--ink); }
+.board__screen { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.board__lines { stroke: var(--ink); stroke-width: 1; opacity: 0.18; }
+.board__ruler rect { fill: #1a1a1a; }
+.board__ruler path { stroke: var(--ink); stroke-width: 1; }
+.board__name.is-x, .board .is-x { fill: var(--code-x); }
+.board__name.is-y, .board .is-y { fill: var(--code-y); }
+.board__distance { stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.board__distance.is-x { stroke: var(--code-x); }
+.board__distance.is-y { stroke: var(--code-y); }
+.board__shape { fill: var(--ink); }
+.board__dot { fill: var(--paper); }
+.board__readout rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.board__found { fill: var(--ink); }
+.board__target { fill: none; stroke: var(--ink); stroke-width: 3; }
+.board__tapped { stroke: var(--ink); stroke-width: 3; }
+.board__miss { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 3; }

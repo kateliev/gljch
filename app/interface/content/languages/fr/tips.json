@@ -1,4 +1,5 @@
 {
+  "Rulers and a grid: x is how far across from the left edge, y how far down from the top (Alt+G)": "Règles et grille : x dit à quelle distance vers la droite depuis le bord gauche, y vers le bas depuis le haut (Alt+G)",
   "Hide or show the code (Ctrl+Shift+H)": "Cacher ou montrer le code (Ctrl+Maj+H)",
   "Capture everything on the screen as a picture (Alt+C)": "Capturer tout l'écran en image (Alt+C)",
   "Put a JPG, PNG or WEBP picture on the screen, for pic() and grab(). Or drop one, or paste one": "Mettre une image JPG, PNG ou WEBP sur l'écran, pour pic() et grab(). Ou glisses-en une, ou colles-en une",
@@ -8,6 +9,7 @@
   "Full screen": "Plein écran",
   "Help (F1)": "Aide (F1)",
   "More: hide or show the code, screen overwrite, full screen, camera, microphone": "Plus : cacher ou montrer le code, Screen overwrite, plein écran, caméra, micro",
+  "More: rulers and grid, hide or show the code, screen overwrite, full screen, camera, microphone": "Plus : règles et grille, cacher ou montrer le code, Screen overwrite, plein écran, caméra, micro",
   "New tab (Alt+N)": "Nouvel onglet (Alt+N)",
   "Earlier tabs": "Onglets précédents",
   "More tabs": "Plus d'onglets",

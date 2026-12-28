@@ -11,27 +11,39 @@ const text = async (path) => {
 };
 const json = async (path) => JSON.parse(await text(path));
 
-// A lesson: { id, title, introduces, steps: [{ kind, say, code, … }] }, with
+// A lesson: { id, title, introduces, grid, steps: [{ kind, say, code, … }] }, with
+// grid: true when the lesson turns the rulers and grid on as it opens, and
 // the code of its steps read in. A step without code keeps the code that is there.
 // A step with `example` has the code of that example of gljch's, as it is there.
 // `solution` is only for the tests: it is never shown.
 const EXAMPLES = '../../interface/content/examples/';
 
-async function loadLesson(id) {
-  const lesson = await json(`lessons/${id}/lesson.json`);
+async function loadLesson(id, folder = 'lessons') {
+  const lesson = await json(`${folder}/${id}/lesson.json`);
   const codeOf = async ({ code, example }) => {
     if (example) return (await text(EXAMPLES + example)).trimEnd() + '\n';
-    return code ? (await text(`lessons/${id}/${code}`)).trimEnd() + '\n' : null;
+    return code ? (await text(`${folder}/${id}/${code}`)).trimEnd() + '\n' : null;
   };
   const steps = await Promise.all(lesson.steps.map(async (step) => ({ ...step, code: await codeOf(step) })));
   return { ...lesson, id, steps };
 }
 
-// { units: [{ id, title, about, lessons: [lesson] }], lessons: [lesson], words, texts }
+// The toolbox: things a lesson takes for granted that school has not taught yet,
+// such as x and y. Each is a lesson of its own, in toolbox/, with steps that need
+// no code (learn/steps/board.js), and { isTool: true }. A unit lists the ones that
+// belong to it, and a lesson may name one ("toolbox": id) to offer at its top.
+const loadTool = async (id) => ({ ...await loadLesson(id, 'toolbox'), isTool: true });
+
+// { units: [{ id, title, about, lessons: [lesson], toolbox: [tool] }], lessons: [lesson],
+//   tools: [tool], words, texts }
 export async function loadCourse() {
   const [course, words, texts] = await Promise.all([json('course.json'), json('words.json'), json('learn.json')]);
-  const units = await Promise.all(course.units.map(async (unit) => ({ ...unit, lessons: await Promise.all(unit.lessons.map(loadLesson)) })));
-  return { units, lessons: units.flatMap((unit) => unit.lessons), words, texts };
+  const units = await Promise.all(course.units.map(async (unit) => ({
+    ...unit,
+    lessons: await Promise.all(unit.lessons.map((id) => loadLesson(id))),
+    toolbox: await Promise.all((unit.toolbox ?? []).map(loadTool)),
+  })));
+  return { units, lessons: units.flatMap((unit) => unit.lessons), tools: units.flatMap((unit) => unit.toolbox), words, texts };
 }
 
 // The same course with a language's words over it. A language is a folder in
@@ -43,6 +55,7 @@ export async function loadCourse() {
 //   words.json          { title, intro, try, words: { "program": { word, say }, } }
 //   lessons/<id>.json   { title, steps: [{ say, hints, choices }, ] }, the steps in
 //                       the order of the lesson's own lesson.json
+//   toolbox/<id>.json   the same for a tool, with its about as well
 //
 // The code, the checks, the ids and the words in a gap are never translated: the
 // code is the code, in every language, and so is what a text puts between
@@ -55,25 +68,28 @@ export async function inLanguage(course, code) {
   if (!LANGUAGES.includes(code)) return course;
   const folder = `languages/${code}/`;
   const or = (fallback) => () => fallback;
-  const [texts, units, words, lessons] = await Promise.all([
+  const [texts, units, words, lessons, tools] = await Promise.all([
     json(`${folder}learn.json`).catch(or({})),
     json(`${folder}course.json`).catch(or({})),
     json(`${folder}words.json`).catch(or({})),
     Promise.all(course.lessons.map(({ id }) => json(`${folder}lessons/${id}.json`).catch(or({})))),
+    Promise.all(course.tools.map(({ id }) => json(`${folder}toolbox/${id}.json`).catch(or({})))),
   ]);
   const own = Object.fromEntries(course.lessons.map(({ id }, i) => [id, lessons[i]]));
-  const lesson = (english) => ({
-    ...english,
-    title: own[english.id].title || english.title,
-    steps: english.steps.map((step, i) => wordsOver(step, own[english.id].steps?.[i] ?? {})),
+  const ownTools = Object.fromEntries(course.tools.map(({ id }, i) => [id, tools[i]]));
+  const lesson = (english, mine = own[english.id]) => ({
+    ...wordsOver(english, { title: mine.title, about: mine.about }),
+    steps: english.steps.map((step, i) => wordsOver(step, mine.steps?.[i] ?? {})),
   });
   const translated = course.units.map((unit) => ({
     ...wordsOver(unit, units[unit.id] ?? {}),
-    lessons: unit.lessons.map(lesson),
+    lessons: unit.lessons.map((one) => lesson(one)),
+    toolbox: unit.toolbox.map((tool) => lesson(tool, ownTools[tool.id])),
   }));
   return {
     units: translated,
     lessons: translated.flatMap((unit) => unit.lessons),
+    tools: translated.flatMap((unit) => unit.toolbox),
     words: {
       ...wordsOver(course.words, words),
       words: course.words.words.map((entry) => {

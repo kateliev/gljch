@@ -13,9 +13,10 @@ export const say = (text) => escapeHtml(text).replace(/`([^`]+)`/g, '<code trans
 const isTabOf = (lesson, name = '') => new RegExp(`^${lesson.id}(?:-\\d+)?\\.js$`).test(name);
 
 // help(): what the help panel gives its pages, { words, actions }. find(id): the
-// lesson in the language the panel speaks now. update() draws what a run changes,
-// refresh() everything.
-export function createLesson({ progress, help, find, refresh, update }) {
+// lesson or tool in the language the panel speaks now. update() draws what a run
+// changes, refresh() everything. returning(): a tool was opened from a lesson,
+// and finishing it goes back there.
+export function createLesson({ progress, help, find, refresh, update, returning = () => false }) {
   let id = null; // the lesson that is open
   const lesson = () => find(id);
   let index = 0;
@@ -30,6 +31,8 @@ export function createLesson({ progress, help, find, refresh, update }) {
   const actions = () => help().actions;
   const code = () => actions().current?.code ?? '';
   const isPassed = () => progress.hasPassed(lesson().id, index);
+  // Whether something says when the step is done: the runs, or the kind itself (steps/board.js)
+  const isChecked = () => Boolean(step().check || kind().selfCheck);
 
   function context() {
     return {
@@ -44,6 +47,7 @@ export function createLesson({ progress, help, find, refresh, update }) {
   // putIn: false when the learner comes back, and their own code is still in the tab
   function open(lessonId, at = 0, { putIn = true } = {}) {
     id = lessonId;
+    if (lesson().grid) actions().grid(true); // it stays as the learner leaves it
     go(at, { putIn });
   }
 
@@ -141,7 +145,7 @@ export function createLesson({ progress, help, find, refresh, update }) {
   function news() {
     const t = texts();
     const parts = [];
-    if (isPassed() && step().check) parts.push(`<p class="learn__passed"><i data-icon="done"></i>${escapeHtml(t.passed)}</p>`);
+    if (isPassed() && isChecked()) parts.push(`<p class="learn__passed"><i data-icon="done"></i>${escapeHtml(t.passed)}</p>`);
     if (seen.end) {
       const after = kind().after?.(context());
       if (after) parts.push(`<p>${escapeHtml(after)}</p>`);
@@ -150,7 +154,8 @@ export function createLesson({ progress, help, find, refresh, update }) {
     const hint = nudge();
     if (hint) parts.push(`<p class="learn__note">${hint}</p>`);
     if (!parts.length && seen.isRunning) parts.push(`<p class="learn__note">${escapeHtml(t.running)}</p>`);
-    if (!parts.length && step().check) parts.push(`<p class="learn__note">${escapeHtml(t.watching)}</p>`);
+    const waiting = kind().selfCheck ? kind().status?.(context()) : t.watching;
+    if (!parts.length && isChecked() && waiting) parts.push(`<p class="learn__note">${say(waiting)}</p>`);
     return parts.join('');
   }
 
@@ -165,14 +170,16 @@ export function createLesson({ progress, help, find, refresh, update }) {
       own ? button('data-put', 'load', t.putIn, { title: t.putInTip }) : '',
       '<span class="learn__space"></span>',
       index > 0 ? button('data-back', 'back', t.back) : '',
-      isLast ? button('data-finish', 'done', t.finish, { solid: true }) : button('data-next', 'next', t.next, { solid: isPassed() || !step().check }),
+      isLast ? button('data-finish', 'done', returning() ? t.backToLesson : t.finish, { solid: true }) : button('data-next', 'next', t.next, { solid: isPassed() || !isChecked() }),
     ].join('');
   }
 
   function html() {
     const t = texts();
     const { kind: name, say: text, hints: all = [] } = step();
-    return `<p class="learn__top"><button class="peek" data-map>${escapeHtml(t.map)}</button></p>
+    const tool = lesson().toolbox && find(lesson().toolbox);
+    const toTool = tool ? ` · <button class="peek" data-tool="${tool.id}" title="${escapeHtml(tool.about ?? '')}"><i data-icon="toolbox"></i>${escapeHtml(t.toolboxPeek.replace('{title}', tool.title))}</button>` : '';
+    return `<p class="learn__top"><button class="peek" data-map>${escapeHtml(t.map)}</button>${toTool}</p>
       <h2>${escapeHtml(lesson().title)}</h2>
       <ol class="learn__dots">${dots()}</ol>
       <p class="learn__kind">${escapeHtml(t.step.replace('{n}', index + 1).replace('{all}', lesson().steps.length))} · ${escapeHtml(t.kinds[name] ?? name)}</p>

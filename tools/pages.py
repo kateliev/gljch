@@ -1,8 +1,8 @@
 """Pages that are made from another page, so that there is only one to keep.
 
 learn-js/index.html is play-js/index.html with a few changes: its own name,
-the help button becomes the learn button, and there are no links, phone or
-tape. files.py writes it when the site is published, and the development
+the help button becomes the learn button, the rulers and grid are there
+(interface/grid/), and there are no links, phone or tape. files.py writes it when the site is published, and the development
 server makes it fresh for every request, like files.json.
 
 Each change must find its place exactly once. When play-js/index.html changes
@@ -31,6 +31,12 @@ LEARN_JS = [
     ('id="open-help" title="Help (F1)" aria-label="Help"><i data-icon="help"></i>',
      'id="open-help" title="Learn (F1)" aria-label="Learn"><i data-icon="learn"></i>'),
     ('<aside class="help" id="help" aria-label="Help" hidden>', '<aside class="help learn" id="help" aria-label="Learn" hidden>'),
+    ('<link rel="stylesheet" href="../engine/screen/screen.css">',
+     '<link rel="stylesheet" href="../engine/screen/screen.css">\n  <link rel="stylesheet" href="../interface/grid/grid.css">'),
+    ('<canvas id="paint"></canvas>', '<canvas id="paint"></canvas>\n  <canvas id="grid" hidden></canvas>'),
+    ('<button class="button button--icon" id="show-code"',
+     '<button class="button button--icon" id="grid-button" title="Rulers and a grid: x is how far across from the left edge, y how far down from the top (Alt+G)" aria-label="Rulers and grid" aria-pressed="false"><i data-icon="grid"></i></button>\n        <button class="button button--icon" id="show-code"'),
+    ('title="More: hide or show the code,', 'title="More: rulers and grid, hide or show the code,'),
     remove('href="../interface/send/send.css"'),
     remove('href="../interface/tape/tape.css"'),
     remove('<button class="button" id="link"'),
