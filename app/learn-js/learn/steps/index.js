@@ -16,11 +16,17 @@ import { dare } from './dare.js';
 import { keep } from './keep.js';
 import { drag, point, read, tap } from './board.js';
 import { aim, cursor, pick, spin } from './wheel.js';
+import { ask, count, roll, slide } from './gauges.js';
+import { orbit } from './orbit.js';
 
 const plain = {}; // the text, the code and the check are enough
 
 // example: a real one from gljch's examples, which its lesson.json names
-// drag, read, tap, point, spin, pick, aim and cursor: the toolbox's, with no code
-// to write (board.js, wheel.js). A kind may also have place(number, s): what the
-// number at the cursor in the code is for (editor/roles.js).
-export const KINDS = { run: plain, fix: plain, write: plain, break: plain, example: plain, predict, tweak, gap, order, dare, keep, drag, read, tap, point, spin, pick, aim, cursor };
+// The toolbox's, with no code to write: drag, read, tap and point (board.js),
+// spin, pick, aim and cursor (wheel.js), slide, ask, count and roll (gauges.js)
+// and orbit (orbit.js). A kind may also have place(number, s): what the number at
+// the cursor in the code is for (editor/roles.js).
+export const KINDS = {
+  run: plain, fix: plain, write: plain, break: plain, example: plain, predict, tweak, gap, order, dare, keep,
+  drag, read, tap, point, spin, pick, aim, cursor, slide, ask, count, roll, orbit,
+};

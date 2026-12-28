@@ -1,0 +1,72 @@
+{
+  "title": "Milliseconds: 1000 in a second",
+  "about": "How long is wait(500)? A few minutes, no code: time in small pieces.",
+  "steps": [
+    {
+      "kind": "slide",
+      "say": "Programs count time in very small pieces: a second is 1000 of them, milliseconds. Drag to 1000: one second. Let go, and watch how long it is.",
+      "min": 0,
+      "max": 2000,
+      "step": 100,
+      "every": 500,
+      "unit": "ms",
+      "from": 0,
+      "to": 1000
+    },
+    {
+      "kind": "slide",
+      "say": "Half a second is half of 1000. Drag to it, and let go.",
+      "min": 0,
+      "max": 2000,
+      "step": 100,
+      "every": 500,
+      "unit": "ms",
+      "from": 1000,
+      "to": 500
+    },
+    {
+      "kind": "slide",
+      "say": "A blink takes about 300 milliseconds. Drag to 300, and let go.",
+      "min": 0,
+      "max": 2000,
+      "step": 100,
+      "every": 500,
+      "unit": "ms",
+      "from": 500,
+      "to": 300
+    },
+    {
+      "kind": "ask",
+      "say": "How long does wait(2000) wait?",
+      "show": {
+        "gauge": "ms",
+        "value": 2000
+      },
+      "choices": [
+        "two seconds",
+        "two milliseconds",
+        "twenty seconds"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "Which one is longer?",
+      "choices": [
+        "1 second",
+        "300 milliseconds",
+        "they are the same"
+      ],
+      "answer": 0,
+      "hints": [
+        "1 second is 1000 milliseconds."
+      ]
+    },
+    {
+      "kind": "cursor",
+      "say": "Put the cursor on the 500 in the code: the bar beside it fills up in exactly that long.",
+      "code": "cursor.js",
+      "role": "ms"
+    }
+  ]
+}

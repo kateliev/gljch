@@ -85,12 +85,12 @@
    (interface/grid/): axes.js says which numbers they are. */
 .is-grid .editor__line .is-x { color: var(--code-x); }
 .is-grid .editor__line .is-y { color: var(--code-y); }
-/* Where the colour wheel is (interface/wheel/), a hue is in its own colour. */
-.is-wheel .editor__line .is-hue { color: hsl(var(--hue) 100% 62%); }
+/* Where the gauges are (interface/gauges/), a hue is in its own colour. */
+.is-gauges .editor__line .is-hue { color: hsl(var(--hue) 100% 62%); }
 
 /* Where the last run failed */
 .editor__line.is-wrong, .editor__number.is-wrong { background: var(--code-wrong); color: var(--code-wrong-text); }
-.editor__line.is-wrong span, .is-grid .editor__line.is-wrong :is(.is-x, .is-y), .is-wheel .editor__line.is-wrong .is-hue { color: inherit; }
+.editor__line.is-wrong span, .is-grid .editor__line.is-wrong :is(.is-x, .is-y), .is-gauges .editor__line.is-wrong .is-hue { color: inherit; }
 .editor__line.is-wrong .is-pair { background: var(--code-wrong-text); color: var(--code-wrong); }
 
 /* What you type into: on top, with see-through text. */

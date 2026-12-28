@@ -30,8 +30,9 @@ async function loadLesson(id, folder = 'lessons') {
 
 // The toolbox: things a lesson takes for granted that school has not taught yet,
 // such as x and y. Each is a lesson of its own, in toolbox/, with steps that need
-// no code (learn/steps/board.js), and { isTool: true }. A unit lists the ones that
-// belong to it, and a lesson may name one ("toolbox": id) to offer at its top.
+// no code (learn/steps/board.js and the rest), and { isTool: true }. A unit lists
+// the ones that belong to it, and a lesson may name one or more ("toolbox": id,
+// or [id, …]) to offer at its top.
 const loadTool = async (id) => ({ ...await loadLesson(id, 'toolbox'), isTool: true });
 
 // { units: [{ id, title, about, lessons: [lesson], toolbox: [tool] }], lessons: [lesson],

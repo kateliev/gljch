@@ -179,7 +179,7 @@
 .board__miss { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 3; }
 
 /* The colour wheel of the toolbox (learn/steps/wheel.js): the same as the one
-   beside the code (interface/wheel/), bigger. */
+   beside the code (interface/gauges/wheel.js), bigger. */
 .board--wheel { max-width: 420px; margin-inline: auto; cursor: grab; }
 .board--wheel .board__ruler-ticks { stroke: var(--ink); stroke-width: 1.5; fill: none; }
 .board__wheel-numbers text { font-size: 15px; fill: var(--dim); text-anchor: middle; dominant-baseline: middle; }
@@ -189,3 +189,26 @@
 .board__swatch { stroke: var(--ink); stroke-width: 3; }
 .board__hue { font-size: 22px; text-anchor: middle; }
 .board--wheel .board__tapped { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+
+/* A line of numbers to slide along, and a circle to go round (learn/steps/gauges.js,
+   orbit.js): white lines on black, the number at the handle. */
+.board--line { cursor: ew-resize; }
+.board__axis { stroke: var(--ink); stroke-width: 2; }
+.board__ruler-ticks { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.board__line-labels text { font-size: 15px; fill: var(--dim); text-anchor: middle; }
+.board__line-labels text.is-zero { fill: var(--ink); font-size: 17px; }
+.board__line-value, .board__orbit-readout { font-size: 20px; }
+.board__line-value { text-anchor: middle; }
+.board__handle { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+.board__reach { stroke: var(--ink); stroke-width: 4; }
+.board__head { fill: var(--ink); }
+.board__part { fill: var(--ink); opacity: 0.85; transform-box: fill-box; transform-origin: 0 50%; }
+.board__part.is-filling { animation: gauge-fill calc(var(--ms) * 1ms) linear both; }
+.board--orbit { max-width: 420px; margin-inline: auto; cursor: grab; }
+.board__orbit { fill: none; stroke: var(--dim); stroke-width: 1.5; }
+.board__sweep { fill: none; stroke: var(--ink); stroke-width: 4; opacity: 0.5; }
+.board__radius { stroke: var(--ink); stroke-width: 2; }
+.board__shade { stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.board__shadow { fill: var(--ink); }
+.board__orbit-mark { font-size: 13px; fill: var(--dim); text-anchor: middle; }
+.board__orbit-end { font-size: 13px; fill: var(--dim); text-anchor: middle; }

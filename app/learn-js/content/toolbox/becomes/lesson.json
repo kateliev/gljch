@@ -1,0 +1,51 @@
+{
+  "title": "= in code: becomes",
+  "about": "In maths, x = x + 1 is wrong. In code it is fine. A few minutes, no code: why.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "In maths, = says that both sides are the same. Can x be the same as x + 150?",
+      "listing": "x = x + 150",
+      "choices": [
+        "no, never",
+        "yes"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "In code, = means becomes: the name on the left becomes what is on the right, worked out first. x is 100. What is x after this line?",
+      "listing": "x = x + 150",
+      "choices": [
+        "250: 100 + 150",
+        "100: it does not change",
+        "150"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "Run it in your head, one line after the other. What is x at the end?",
+      "listing": "let x = 100\nx = x + 150\nx = x + 150",
+      "choices": [
+        "400",
+        "250",
+        "150"
+      ],
+      "answer": 0,
+      "hints": [
+        "After the second line x is 250. The third line adds 150 to that."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "To ask whether two things are the same, code has ===. Which line asks?",
+      "listing": "x = 300\nx === 300",
+      "choices": [
+        "x === 300: is x 300?",
+        "x = 300: x becomes 300"
+      ],
+      "answer": 0
+    }
+  ]
+}

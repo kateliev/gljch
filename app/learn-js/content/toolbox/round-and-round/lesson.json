@@ -1,0 +1,61 @@
+{
+  "title": "Round and round: sin, cos and π",
+  "about": "What are Math.sin and Math.PI? A few minutes, no code: a point going round, and its shadow.",
+  "steps": [
+    {
+      "kind": "orbit",
+      "say": "A point goes round a circle, from 0 at the right, the same way as the colour wheel. Its shadow on the line at the side only goes down and up. Turn the point a quarter of the way, to 90: where is the shadow?",
+      "show": "sin",
+      "from": 0,
+      "to": 90
+    },
+    {
+      "kind": "orbit",
+      "say": "Now three quarters of the way, to 270: the shadow is at the top.",
+      "show": "sin",
+      "from": 90,
+      "to": 270
+    },
+    {
+      "kind": "ask",
+      "say": "Math.sin() is that shadow: -1 at the top, 1 at the bottom, 0 in the middle. Times 200, how far does it swing?",
+      "show": {
+        "gauge": "turn",
+        "value": "sin"
+      },
+      "choices": [
+        "200 up and 200 down",
+        "1 up and 1 down",
+        "400 to one side"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "orbit",
+      "say": "Math.cos() is the shadow underneath: it only goes left and right. Turn half way, to 180: the shadow is at the left.",
+      "show": "cos",
+      "from": 0,
+      "to": 180
+    },
+    {
+      "kind": "ask",
+      "say": "Code does not count a turn in 360s, but in a number called π, Math.PI, about 3.14. Math.PI is half a turn. What is Math.PI * 2?",
+      "show": {
+        "gauge": "turn",
+        "value": "PI"
+      },
+      "choices": [
+        "a whole turn: 360",
+        "half a turn: 180",
+        "a quarter turn: 90"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "cursor",
+      "say": "Put the cursor on sin in the code: the circle beside it turns, with its shadow.",
+      "code": "cursor.js",
+      "role": "turn"
+    }
+  ]
+}

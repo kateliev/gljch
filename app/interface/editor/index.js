@@ -12,17 +12,17 @@ import { addHistory } from './history.js';
 import { addIndent } from './indent.js';
 import { addLineKeys } from './lines.js';
 import { addNumberKeys } from './numbers.js';
-import { findRoles } from './roles.js';
+import { TURNS, findRoles, meaningAt } from './roles.js';
 import { replace } from './edit.js';
 
 // The keywords that make something, and those that are a value, have colours of their own.
 const MAKERS = ['class', 'const', 'function', 'let', 'var'];
 const CONSTANTS = ['false', 'null', 'true', 'undefined'];
 
-// onPlace({ x, y, hue, box }) says what the number at the cursor is for, when a
-// command says so (roles.js): the place on the screen it is part of, x or y or
-// both, or a hue. box is where the number is on the page. onPlace(null) when the
-// number at the cursor has no role, or there is none.
+// onPlace({ x, y, hue, ms, range, remainder, below, part, turn, box }) says what
+// the number at the cursor is for (roles.js): the place on the screen it is part
+// of, x or y or both, a hue, a time, and so on. box is where the number is on the
+// page. onPlace(null) when it is for nothing that roles.js knows, or there is none.
 export function createEditor(stage, { onInput, onNumberChange, onPlace = () => {} }) {
   const frame = $('.editor', stage);
   const pages = new Set();
@@ -105,12 +105,11 @@ function createPage(frame, code, { onInput, onNumberChange, onPlace, roles }) {
 
   // What the number at the cursor is for, said only when it changes.
   function showPlace(cursor) {
-    const number = cursor === null ? null : found.find(({ at, length }) => at <= cursor && cursor <= at + length);
-    const now = number && { [number.role]: number.value };
-    if (number?.partner) now[number.partner.role] = number.partner.value;
+    const here = cursor === null ? null : meaningAt(tokens, found, cursor);
+    const now = here?.meaning ?? null;
     if (JSON.stringify(now) === JSON.stringify(said)) return;
     said = now;
-    onPlace(now && { ...now, box: $(`[data-at="${number.at}"]`, mirror)?.getBoundingClientRect() });
+    onPlace(now && { ...now, box: $(`[data-at="${here.at}"]`, mirror)?.getBoundingClientRect() });
   }
 
   function followScroll() {
@@ -191,6 +190,8 @@ function toHtml(tokens, roles) {
     const style = styleOf(token, tokens[i + 1]?.kind === 'space' ? tokens[i + 2] : tokens[i + 1]);
     const number = roles.get(token.at);
     if (number) return `<span class="is-${style} is-${number.role}" data-at="${token.at}" style="--hue: ${number.value}">${html}</span>`;
+    // Every number, and sin, cos and PI, can be found again: what is at the cursor is shown beside it.
+    if (token.kind === 'number' || (token.kind === 'word' && TURNS.includes(token.text))) return `<span class="${style ? `is-${style}` : ''}" data-at="${token.at}">${html}</span>`;
     return style ? html.replace(/.+/g, `<span class="is-${style}">$&</span>`) : html;
   }).join('');
 }

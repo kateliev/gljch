@@ -29,6 +29,9 @@
       "id": "names",
       "title": "Names for things",
       "about": "Give a number a name, and change it. Glue words together, and ask for them.",
+      "toolbox": [
+        "becomes"
+      ],
       "lessons": [
         "a-name",
         "change-it",
@@ -39,6 +42,9 @@
       "id": "again",
       "title": "Again and again",
       "about": "Loops that go on forever, chance, counting, and grids.",
+      "toolbox": [
+        "random"
+      ],
       "lessons": [
         "forever",
         "chance",
@@ -50,6 +56,10 @@
       "id": "choices",
       "title": "Choices",
       "about": "if: programs that decide, listen to the keys and the mouse, and ask more than one thing at once.",
+      "toolbox": [
+        "below-zero",
+        "a-little"
+      ],
       "lessons": [
         "if-then",
         "keys",
@@ -61,6 +71,9 @@
       "id": "noise",
       "title": "Noise",
       "about": "Beeps, notes and noise, and waiting between them.",
+      "toolbox": [
+        "milliseconds"
+      ],
       "lessons": [
         "sounds"
       ]
@@ -78,6 +91,9 @@
       "id": "lists",
       "title": "Lists",
       "about": "Many things in one name, going through them, and words as lists of letters.",
+      "toolbox": [
+        "left-over"
+      ],
       "lessons": [
         "lists",
         "growing-lists",
@@ -88,6 +104,9 @@
       "id": "motion",
       "title": "Motion",
       "about": "Time, and the maths that makes things swing and turn.",
+      "toolbox": [
+        "round-and-round"
+      ],
       "lessons": [
         "time",
         "round"

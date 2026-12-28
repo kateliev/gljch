@@ -1,0 +1,64 @@
+{
+  "title": "Left over: %",
+  "about": "What is i % 3? A few minutes, no code: counting round and round.",
+  "steps": [
+    {
+      "kind": "count",
+      "say": "i counts up for ever. i % 3 is what is left over when you take away threes, so it only goes 0, 1, 2, and then 0 again, round a dial of 3. Count up to 7.",
+      "n": 3,
+      "to": 7
+    },
+    {
+      "kind": "ask",
+      "say": "What is 7 % 3?",
+      "show": {
+        "gauge": "remainder",
+        "value": 3,
+        "more": [
+          7
+        ]
+      },
+      "choices": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 0,
+      "hints": [
+        "Take away 3, and 3 again: 7, 4, 1. What is left?"
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What is 9 % 3?",
+      "choices": [
+        "0: 9 is three threes, nothing left over",
+        "3",
+        "1"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "count",
+      "say": "With % 4 the dial has 4 places: 0, 1, 2, 3. Count up to 9, and see where it is.",
+      "n": 4,
+      "to": 9
+    },
+    {
+      "kind": "ask",
+      "say": "A clock does the same with 12: after 12 o'clock comes 1 again. Which one says what 13 o'clock is on a clock?",
+      "choices": [
+        "13 % 12",
+        "13 % 1",
+        "12 % 13"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "cursor",
+      "say": "Put the cursor on the 3 after the % in the code: the dial beside it counts round.",
+      "code": "cursor.js",
+      "role": "remainder"
+    }
+  ]
+}

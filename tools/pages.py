@@ -1,9 +1,9 @@
 """Pages that are made from another page, so that there is only one to keep.
 
 learn-js/index.html is play-js/index.html with a few changes: its own name,
-the help button becomes the learn button, the rulers and grid and the colour
-wheel are there (interface/grid/, interface/wheel/), and there are no links,
-phone or tape. files.py writes it when the site is published, and the development
+the help button becomes the learn button, the rulers and grid and the gauges
+are there (interface/grid/, interface/gauges/), and there are no links, phone
+or tape. files.py writes it when the site is published, and the development
 server makes it fresh for every request, like files.json.
 
 Each change must find its place exactly once. When play-js/index.html changes
@@ -33,8 +33,8 @@ LEARN_JS = [
      'id="open-help" title="Learn (F1)" aria-label="Learn"><i data-icon="learn"></i>'),
     ('<aside class="help" id="help" aria-label="Help" hidden>', '<aside class="help learn" id="help" aria-label="Learn" hidden>'),
     ('<link rel="stylesheet" href="../engine/screen/screen.css">',
-     '<link rel="stylesheet" href="../engine/screen/screen.css">\n  <link rel="stylesheet" href="../interface/grid/grid.css">\n  <link rel="stylesheet" href="../interface/wheel/wheel.css">'),
-    ('<div class="offer" id="offer"></div>', '<div class="offer" id="offer"></div>\n  <div class="wheel" id="wheel" aria-hidden="true" hidden></div>'),
+     '<link rel="stylesheet" href="../engine/screen/screen.css">\n  <link rel="stylesheet" href="../interface/grid/grid.css">\n  <link rel="stylesheet" href="../interface/gauges/gauges.css">'),
+    ('<div class="offer" id="offer"></div>', '<div class="offer" id="offer"></div>\n  <div class="gauge" id="gauge" aria-hidden="true" hidden></div>'),
     ('<canvas id="paint"></canvas>', '<canvas id="paint"></canvas>\n  <canvas id="grid" hidden></canvas>'),
     ('<button class="button button--icon" id="show-code"',
      '<button class="button button--icon" id="grid-button" title="Rulers and a grid: x is how far across from the left edge, y how far down from the top (Alt+G)" aria-label="Rulers and grid" aria-pressed="false"><i data-icon="grid"></i></button>\n        <button class="button button--icon" id="show-code"'),

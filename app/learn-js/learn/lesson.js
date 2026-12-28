@@ -177,8 +177,8 @@ export function createLesson({ progress, help, find, refresh, update, returning 
   function html() {
     const t = texts();
     const { kind: name, say: text, hints: all = [] } = step();
-    const tool = lesson().toolbox && find(lesson().toolbox);
-    const toTool = tool ? ` · <button class="peek" data-tool="${tool.id}" title="${escapeHtml(tool.about ?? '')}"><i data-icon="toolbox"></i>${escapeHtml(t.toolboxPeek.replace('{title}', tool.title))}</button>` : '';
+    const tools = [lesson().toolbox ?? []].flat().map(find).filter(Boolean); // one id, or a list of them
+    const toTool = tools.map((tool) => ` · <button class="peek" data-tool="${tool.id}" title="${escapeHtml(tool.about ?? '')}"><i data-icon="toolbox"></i>${escapeHtml(t.toolboxPeek.replace('{title}', tool.title))}</button>`).join('');
     return `<p class="learn__top"><button class="peek" data-map>${escapeHtml(t.map)}</button>${toTool}</p>
       <h2>${escapeHtml(lesson().title)}</h2>
       <ol class="learn__dots">${dots()}</ol>

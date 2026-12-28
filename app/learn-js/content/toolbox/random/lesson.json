@@ -1,0 +1,61 @@
+{
+  "title": "Chance: rnd()",
+  "about": "What does rnd(6) give? A few minutes, no code: random numbers, and where they stop.",
+  "steps": [
+    {
+      "kind": "roll",
+      "say": "rnd(6) is a random number: one of 6, from 0 to 5. Roll it 12 times, and watch where they land.",
+      "n": 6,
+      "to": 12
+    },
+    {
+      "kind": "ask",
+      "say": "Can rnd(6) ever give 6?",
+      "show": {
+        "gauge": "range",
+        "value": 6
+      },
+      "choices": [
+        "no: it stops at 5",
+        "yes, now and then",
+        "only at the very end"
+      ],
+      "answer": 0,
+      "hints": [
+        "Count the boxes: 0, 1, 2, 3, 4, 5. That is six numbers already."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "How many different numbers can rnd(360) give?",
+      "choices": [
+        "360: from 0 to 359",
+        "361: from 0 to 360",
+        "359"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "roll",
+      "say": "rnd(2) is 0 or 1, like a coin. Roll it 10 times: is it half and half?",
+      "n": 2,
+      "to": 10
+    },
+    {
+      "kind": "ask",
+      "say": "rnd(2) gave 1 five times in a row. What comes next?",
+      "choices": [
+        "0 or 1, as always: it does not remember",
+        "0, surely: it is its turn",
+        "1, surely: it is on a run"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "cursor",
+      "say": "Put the cursor on the 360 in rnd(360) in the code: the boxes beside it show what it can give.",
+      "code": "cursor.js",
+      "role": "range"
+    }
+  ]
+}

@@ -52,6 +52,13 @@
     "aimTarget": "Tap where {hue} is on the wheel.",
     "wheelGuess": "{d} away. The needle shows where it was.",
     "cursorHelp": "Click on the number in the code, so that the cursor is on it.",
+    "askWrong": "Not that one. Read it again, and look at the picture.",
+    "slideHelp": "Drag along the line, and watch the number.",
+    "countButton": "+1",
+    "countHelp": "Press +1 until i is {to}.",
+    "rollButton": "roll",
+    "rollHelp": "Rolled {n} times of {to}.",
+    "orbitHelp": "Drag the point round the circle, and watch its shadow.",
     "kinds": {
       "run": "run it",
       "predict": "guess first",
@@ -71,7 +78,12 @@
       "spin": "turn it",
       "pick": "pick one",
       "aim": "find the colour",
-      "cursor": "in the code"
+      "cursor": "in the code",
+      "slide": "slide it",
+      "ask": "think",
+      "count": "count",
+      "roll": "roll it",
+      "orbit": "go round"
     },
     "pick": "Pick one, then run it to see.",
     "guessedRight": "You guessed right.",

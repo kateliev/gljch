@@ -4,6 +4,7 @@
     "const"
   ],
   "verified": false,
+  "toolbox": "becomes",
   "steps": [
     {
       "kind": "run",

@@ -1,6 +1,6 @@
 // Steps with no code, for the toolbox (content/toolbox/), on the colour wheel of
-// the real page (interface/wheel/): 0 is red, at the right, and the numbers go
-// round clockwise to 360, a whole turn, which is 0 again.
+// the gauge beside the code (interface/gauges/wheel.js): 0 is red, at the right,
+// and the numbers go round clockwise to 360, a whole turn, which is 0 again.
 //
 // Like the board's (board.js), they pass themselves:
 //   spin    turn the needle until it is at the step's `to`

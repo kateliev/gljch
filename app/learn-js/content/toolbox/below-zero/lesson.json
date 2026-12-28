@@ -1,0 +1,73 @@
+{
+  "title": "Below zero: minus numbers",
+  "about": "What is -6? A few minutes, no code: numbers that go the other way.",
+  "steps": [
+    {
+      "kind": "slide",
+      "say": "A line of numbers, with 0 in the middle: the further right, the bigger. Drag to 4.",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "every": 5,
+      "from": 0,
+      "to": 4
+    },
+    {
+      "kind": "slide",
+      "say": "Left of 0 the numbers go on: -1, -2, -3… These are minus numbers: smaller than 0. Drag to -4.",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "every": 5,
+      "from": 0,
+      "to": -4
+    },
+    {
+      "kind": "ask",
+      "say": "Which one is smaller?",
+      "show": {
+        "gauge": "below",
+        "value": -6
+      },
+      "choices": [
+        "-6",
+        "2",
+        "they are the same"
+      ],
+      "answer": 0,
+      "hints": [
+        "Smaller is further left on the line. Every minus number is left of 0."
+      ]
+    },
+    {
+      "kind": "slide",
+      "say": "Adding a minus number takes away: start at 3, add -5, and you go 5 to the left. Where do you end up? Drag there.",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "every": 5,
+      "from": 3,
+      "to": -2,
+      "hints": [
+        "From 3, count 5 to the left: 2, 1, 0, -1…"
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "On every round, x = x + dx. With dx = -6, which way does the circle go?",
+      "listing": "x = x + dx",
+      "choices": [
+        "left: x gets 6 smaller every round",
+        "right: x gets bigger",
+        "nowhere: it stays"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "cursor",
+      "say": "In code, a minus number has - in front. Put the cursor on the -6: the line beside it shows where it is.",
+      "code": "cursor.js",
+      "role": "below"
+    }
+  ]
+}

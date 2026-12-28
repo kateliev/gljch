@@ -1,0 +1,72 @@
+{
+  "title": "A little: between 0 and 1",
+  "about": "What is 0.05? A few minutes, no code: numbers smaller than one.",
+  "steps": [
+    {
+      "kind": "slide",
+      "say": "Between 0 and 1 there are more numbers. 0.5 is half way: half of one. Drag to 0.5.",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "every": 0.5,
+      "from": 0,
+      "to": 0.5
+    },
+    {
+      "kind": "slide",
+      "say": "0.1 is one tenth: cut one into ten pieces, and take one of them. Drag to 0.1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "every": 0.5,
+      "from": 0.5,
+      "to": 0.1
+    },
+    {
+      "kind": "slide",
+      "say": "0.05 is even less: half of a tenth. Drag to 0.05.",
+      "min": 0,
+      "max": 0.2,
+      "step": 0.01,
+      "every": 0.05,
+      "from": 0.1,
+      "to": 0.05,
+      "hints": [
+        "This line only goes to 0.2, so that the small numbers have room."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which one is bigger?",
+      "show": {
+        "gauge": "part",
+        "value": 0.5
+      },
+      "choices": [
+        "0.5",
+        "0.05",
+        "they are the same"
+      ],
+      "answer": 0,
+      "hints": [
+        "A 0 just after the point makes it ten times smaller: 0.05 is a tenth of 0.5."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "fade() paints a little black over the screen, every round, so that what moves leaves a trail. Which one leaves the longer trail?",
+      "listing": "fade(0.05)\nfade(0.5)",
+      "choices": [
+        "fade(0.05): only a little black each time",
+        "fade(0.5): half black each time"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "cursor",
+      "say": "Put the cursor on the 0.05 in the code: the ruler beside it shows how much of one it is.",
+      "code": "cursor.js",
+      "role": "part"
+    }
+  ]
+}

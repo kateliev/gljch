@@ -10,7 +10,7 @@ import { capture } from '../interface/capture/index.js';
 import { createEditor } from '../interface/editor/index.js';
 import { rolesOf } from '../interface/editor/roles.js';
 import { createGrid } from '../interface/grid/index.js';
-import { createWheel } from '../interface/wheel/index.js';
+import { createGauges } from '../interface/gauges/index.js';
 import { createFiles } from '../interface/files/index.js';
 import { createHelp } from '../interface/help/index.js';
 import { createRecorder } from '../engine/recorder/index.js';
@@ -91,14 +91,15 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
 
   // Only a page that has it: learn-js. play-js is for playing, not for measuring.
   const grid = $('#grid') ? createGrid($('#grid'), { onChange: (on) => controls.setGrid(on) }) : null;
-  const wheel = $('#wheel') ? createWheel($('#wheel')) : null;
+  const gauges = $('#gauge') ? createGauges($('#gauge')) : null;
 
   // What the number at the cursor in the code is for (editor/roles.js): its place
-  // on the screen, or its colour. Help pages hear it too, as 'place'.
+  // on the screen, on the grid, or anything else, on a gauge. Help pages hear it
+  // too, as 'place'.
   function showNumber(number) {
     const isPlace = number && ('x' in number || 'y' in number);
     grid?.point(isPlace ? number : null);
-    wheel?.show(number?.hue ?? null, number?.box);
+    gauges?.show(isPlace ? null : number);
     emit('place', number);
   }
 
