@@ -1,11 +1,12 @@
 // Guess first, then run it to see. Any guess is fine: the run says what really happens.
 
 import { escapeHtml } from '../../../interface/shared/scripts/dom.js';
+import { choiceButtons } from './choices.js';
 
 export const predict = {
-  render({ step, texts, state }) {
+  render({ step, texts, state, seed }) {
     return `<p class="learn__note">${escapeHtml(texts.pick)}</p>
-      <div class="learn__choices">${step.choices.map((choice, i) => `<button class="button" data-choice="${i}" aria-pressed="${state.choice === i}">${escapeHtml(choice)}</button>`).join('')}</div>`;
+      <div class="learn__choices">${choiceButtons({ step, state, seed })}</div>`;
   },
   click(button, s) {
     if (!button.dataset.choice) return false;

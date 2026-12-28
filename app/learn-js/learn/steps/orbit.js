@@ -1,4 +1,4 @@
-// A step with no code, for the toolbox (content/toolbox/): a point to drag round
+// A step with no code, for the basics (content/basics/): a point to drag round
 // a circle, and its shadow. Seen from the side, the point only goes down and up:
 // that is Math.sin, from -1 at the top to 1 at the bottom (down is more, as y
 // is). Seen from below, it only goes left and right: Math.cos. The angle is the

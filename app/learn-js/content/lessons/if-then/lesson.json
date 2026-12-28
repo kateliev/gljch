@@ -5,7 +5,7 @@
     "else"
   ],
   "verified": false,
-  "toolbox": "below-zero",
+  "basics": "below-zero",
   "steps": [
     {
       "kind": "run",

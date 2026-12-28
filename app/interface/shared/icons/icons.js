@@ -39,7 +39,7 @@ const ICONS = {
   picture: 'image',
   hand: 'pan_tool',
   grid: 'grid_4x4',
-  toolbox: 'home_repair_service',
+  basics: 'foundation',
   shake: 'vibration',
   camera: 'videocam',
   'camera-off': 'videocam_off',

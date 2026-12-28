@@ -44,6 +44,7 @@
       "show": "swatch",
       "choices": ["60", "180", "300"],
       "answer": 0,
+      "keepOrder": true,
       "hints": [
         "Yellow is between red, at 0, and green, at 120."
       ]

@@ -5,7 +5,7 @@
     "Math"
   ],
   "verified": false,
-  "toolbox": "round-and-round",
+  "basics": "round-and-round",
   "steps": [
     {
       "kind": "run",

@@ -28,23 +28,27 @@ async function loadLesson(id, folder = 'lessons') {
   return { ...lesson, id, steps };
 }
 
-// The toolbox: things a lesson takes for granted that school has not taught yet,
-// such as x and y. Each is a lesson of its own, in toolbox/, with steps that need
-// no code (learn/steps/board.js and the rest), and { isTool: true }. A unit lists
-// the ones that belong to it, and a lesson may name one or more ("toolbox": id,
-// or [id, …]) to offer at its top.
-const loadTool = async (id) => ({ ...await loadLesson(id, 'toolbox'), isTool: true });
+// The basics: what a lesson takes for granted that school may not have taught yet,
+// such as x and y, or minus numbers. They have a tab of their own in the panel
+// (learn/basics.js), by topic. Each page is a lesson of its own, in basics/, with
+// steps that mostly need no code (learn/steps/board.js and the rest), and
+// { isBasic: true }. A lesson may name one or more ("basics": id, or [id, …]) to
+// offer at its top.
+const loadBasic = async (id) => ({ ...await loadLesson(id, 'basics'), isBasic: true });
 
-// { units: [{ id, title, about, lessons: [lesson], toolbox: [tool] }], lessons: [lesson],
-//   tools: [tool], words, texts }
+// { units: [{ id, title, about, lessons: [lesson] }], lessons: [lesson],
+//   topics: [{ id, title, pages: [basic] }], basics: [basic], words, texts }
 export async function loadCourse() {
   const [course, words, texts] = await Promise.all([json('course.json'), json('words.json'), json('learn.json')]);
   const units = await Promise.all(course.units.map(async (unit) => ({
     ...unit,
     lessons: await Promise.all(unit.lessons.map((id) => loadLesson(id))),
-    toolbox: await Promise.all((unit.toolbox ?? []).map(loadTool)),
   })));
-  return { units, lessons: units.flatMap((unit) => unit.lessons), tools: units.flatMap((unit) => unit.toolbox), words, texts };
+  const topics = await Promise.all(course.basics.map(async (topic) => ({
+    ...topic,
+    pages: await Promise.all(topic.pages.map(loadBasic)),
+  })));
+  return { units, lessons: units.flatMap((unit) => unit.lessons), topics, basics: topics.flatMap((topic) => topic.pages), words, texts };
 }
 
 // The same course with a language's words over it. A language is a folder in
@@ -52,11 +56,11 @@ export async function loadCourse() {
 // same words and only the words:
 //
 //   learn.json          the panel's texts, like learn.json
-//   course.json         { unit id: { title, about }, }
+//   course.json         { unit id: { title, about }, basics: { topic id: title } }
 //   words.json          { title, intro, try, words: { "program": { word, say }, } }
 //   lessons/<id>.json   { title, steps: [{ say, hints, choices }, ] }, the steps in
 //                       the order of the lesson's own lesson.json
-//   toolbox/<id>.json   the same for a tool, with its about as well
+//   basics/<id>.json    the same for a page of the basics, with its about as well
 //
 // The code, the checks, the ids and the words in a gap are never translated: the
 // code is the code, in every language, and so is what a text puts between
@@ -69,15 +73,15 @@ export async function inLanguage(course, code) {
   if (!LANGUAGES.includes(code)) return course;
   const folder = `languages/${code}/`;
   const or = (fallback) => () => fallback;
-  const [texts, units, words, lessons, tools] = await Promise.all([
+  const [texts, units, words, lessons, basics] = await Promise.all([
     json(`${folder}learn.json`).catch(or({})),
     json(`${folder}course.json`).catch(or({})),
     json(`${folder}words.json`).catch(or({})),
     Promise.all(course.lessons.map(({ id }) => json(`${folder}lessons/${id}.json`).catch(or({})))),
-    Promise.all(course.tools.map(({ id }) => json(`${folder}toolbox/${id}.json`).catch(or({})))),
+    Promise.all(course.basics.map(({ id }) => json(`${folder}basics/${id}.json`).catch(or({})))),
   ]);
   const own = Object.fromEntries(course.lessons.map(({ id }, i) => [id, lessons[i]]));
-  const ownTools = Object.fromEntries(course.tools.map(({ id }, i) => [id, tools[i]]));
+  const ownBasics = Object.fromEntries(course.basics.map(({ id }, i) => [id, basics[i]]));
   const lesson = (english, mine = own[english.id]) => ({
     ...wordsOver(english, { title: mine.title, about: mine.about }),
     steps: english.steps.map((step, i) => wordsOver(step, mine.steps?.[i] ?? {})),
@@ -85,12 +89,17 @@ export async function inLanguage(course, code) {
   const translated = course.units.map((unit) => ({
     ...wordsOver(unit, units[unit.id] ?? {}),
     lessons: unit.lessons.map((one) => lesson(one)),
-    toolbox: unit.toolbox.map((tool) => lesson(tool, ownTools[tool.id])),
+  }));
+  const topics = course.topics.map((topic) => ({
+    ...topic,
+    title: units.basics?.[topic.id] || topic.title,
+    pages: topic.pages.map((page) => lesson(page, ownBasics[page.id])),
   }));
   return {
     units: translated,
     lessons: translated.flatMap((unit) => unit.lessons),
-    tools: translated.flatMap((unit) => unit.toolbox),
+    topics,
+    basics: topics.flatMap((topic) => topic.pages),
     words: {
       ...wordsOver(course.words, words),
       words: course.words.words.map((entry) => {

@@ -1,4 +1,4 @@
-// Steps with no code, for the toolbox (content/toolbox/): a small screen in the
+// Steps with no code, for the basics (content/basics/): a small screen in the
 // panel, 600 across and 400 down, with the rulers and colours of the grid on the
 // real screen (interface/grid/), so that the two look alike. x is how far across
 // from the left edge, y how far down from the top. A shape's place is its middle,
@@ -17,6 +17,7 @@
 //   point  place: [x, y], near
 
 import { escapeHtml } from '../../../interface/shared/scripts/dom.js';
+import { choiceButtons } from './choices.js';
 
 const W = 600;
 const H = 400;
@@ -155,9 +156,9 @@ export const drag = {
 
 export const read = {
   selfCheck: true,
-  render({ step, state, texts, isPassed }) {
+  render({ step, state, texts, isPassed, seed }) {
     const shown = board({ shape: step.shape, at: step.at, lines: isPassed ? 'both' : false, readout: isPassed });
-    const choices = step.choices.map((choice, i) => `<button class="button" data-choice="${i}" aria-pressed="${state.choice === i}">${escapeHtml(choice)}</button>`).join('');
+    const choices = choiceButtons({ step, state, seed });
     return `${shown}<p class="learn__note">${escapeHtml(texts.pickPlace)}</p><div class="learn__choices">${choices}</div>`;
   },
   status({ step, state, texts }) {

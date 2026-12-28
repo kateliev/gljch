@@ -1,4 +1,4 @@
-// Steps with no code, for the toolbox (content/toolbox/), on the colour wheel of
+// Steps with no code, for the basics (content/basics/), on the colour wheel of
 // the gauge beside the code (interface/gauges/wheel.js): 0 is red, at the right,
 // and the numbers go round clockwise to 360, a whole turn, which is 0 again.
 //
@@ -15,6 +15,7 @@
 //   cursor  code (put in the tab), role: "hue" | "x" | "y"
 
 import { escapeHtml } from '../../../interface/shared/scripts/dom.js';
+import { choiceButtons } from './choices.js';
 
 const OUTER = 150; // the ring, in the wheel's own units
 const INNER = 104;
@@ -116,11 +117,11 @@ export const spin = {
 
 export const pick = {
   selfCheck: true,
-  render({ step, state, texts, isPassed }) {
+  render({ step, state, texts, isPassed, seed }) {
     const shown = isPassed
       ? wheel({ needle: step.at })
       : wheel({ needle: null, middle: step.show === 'swatch' ? step.at : null });
-    const choices = step.choices.map((choice, i) => `<button class="button" data-choice="${i}" aria-pressed="${state.choice === i}">${escapeHtml(choice)}</button>`).join('');
+    const choices = choiceButtons({ step, state, seed });
     return `${shown}<p class="learn__note">${escapeHtml(texts.pickPlace)}</p><div class="learn__choices">${choices}</div>`;
   },
   status({ step, state, texts }) {

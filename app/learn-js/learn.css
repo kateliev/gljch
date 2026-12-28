@@ -145,18 +145,13 @@
 .who__space { flex: 1; }
 .who__form .button-row .button { width: 112px; } /* remove, cancel and save: one width */
 
-/* The toolbox: on the map, a tool sits above its unit's lessons, framed and not
-   filled, so that it reads as something beside the path, not a step of it. */
-.learn__tools { margin-bottom: 3px; }
-.learn__lesson.is-tool { background: none; box-shadow: inset 0 0 0 var(--line) var(--rule); } /* a frame that takes no room: the same as the tiles inside */
-
 /* x and y in a text, in the colours of the rulers (interface/grid/) */
 .learn .is-x { color: var(--code-x); }
 .learn .is-y { color: var(--code-y); }
 .learn__ask { font-size: 16px; line-height: 1.5; }
 .learn__ask small { display: block; color: var(--dim); font-size: var(--text-small); }
 
-/* The small screen of the toolbox (learn/steps/board.js): black, with the rulers
+/* The small screen of the basics (learn/steps/board.js): black, with the rulers
    of the grid, and white shapes. */
 .board { display: block; width: 100%; height: auto; margin: 8px 0 12px; touch-action: none; user-select: none; cursor: crosshair; }
 .board.is-dragging { cursor: grabbing; }
@@ -178,7 +173,7 @@
 .board__tapped { stroke: var(--ink); stroke-width: 3; }
 .board__miss { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 3; }
 
-/* The colour wheel of the toolbox (learn/steps/wheel.js): the same as the one
+/* The colour wheel of the basics (learn/steps/wheel.js): the same as the one
    beside the code (interface/gauges/wheel.js), bigger. */
 .board--wheel { max-width: 420px; margin-inline: auto; cursor: grab; }
 .board--wheel .board__ruler-ticks { stroke: var(--ink); stroke-width: 1.5; fill: none; }

@@ -7,6 +7,7 @@ import { reference } from '../interface/help/pages/reference.js';
 import { LANGUAGES, inLanguage, loadCourse } from './content/index.js';
 import { createProgress } from './learn/progress.js';
 import { createLearn } from './learn/page.js';
+import { createBasics } from './learn/basics.js';
 import { createLearners } from './learners/store.js';
 import { createWho } from './learners/who.js';
 import { createWords } from './words.js';
@@ -26,12 +27,13 @@ async function courseIn(code) {
 const learners = createLearners();
 const keys = learners.keys();
 const progress = createProgress(keys.progress);
+const basics = createBasics(progress);
 
 await startGljch({
   worker: new URL('./worker.js', import.meta.url),
   tabsKey: keys.tabs,
   share: false,
-  pages: [createLearn(progress), createWords(), knowing(reference, progress)],
+  pages: [createLearn(progress, basics), basics, createWords(), knowing(reference, progress)],
   words: async (code) => { // the panel's texts, and the course that its pages show
     const each = await courseIn(code);
     return { ...each.texts, course: each };

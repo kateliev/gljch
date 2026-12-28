@@ -5,7 +5,7 @@
     "hue"
   ],
   "verified": false,
-  "toolbox": "colour-wheel",
+  "basics": "colour-wheel",
   "steps": [
     {
       "kind": "run",

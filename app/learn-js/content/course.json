@@ -1,12 +1,16 @@
 {
+  "basics": [
+    { "id": "space", "title": "Places and turns", "pages": ["coordinates", "round-and-round"] },
+    { "id": "colour", "title": "Colour", "pages": ["colour-wheel"] },
+    { "id": "code", "title": "Reading code", "pages": ["becomes"] },
+    { "id": "numbers", "title": "Numbers", "pages": ["below-zero", "a-little", "left-over", "random"] },
+    { "id": "time", "title": "Time", "pages": ["milliseconds"] }
+  ],
   "units": [
     {
       "id": "hello",
       "title": "Hello, machine",
       "about": "Programs, running them, and what to do when they break.",
-      "toolbox": [
-        "colour-wheel"
-      ],
       "lessons": [
         "say-hello",
         "paint-it"
@@ -16,9 +20,6 @@
       "id": "shapes",
       "title": "Shapes and places",
       "about": "Circles, boxes and lines, and how to say where they go.",
-      "toolbox": [
-        "coordinates"
-      ],
       "lessons": [
         "where-is-it",
         "boxes-and-lines",
@@ -29,9 +30,6 @@
       "id": "names",
       "title": "Names for things",
       "about": "Give a number a name, and change it. Glue words together, and ask for them.",
-      "toolbox": [
-        "becomes"
-      ],
       "lessons": [
         "a-name",
         "change-it",
@@ -42,9 +40,6 @@
       "id": "again",
       "title": "Again and again",
       "about": "Loops that go on forever, chance, counting, and grids.",
-      "toolbox": [
-        "random"
-      ],
       "lessons": [
         "forever",
         "chance",
@@ -56,10 +51,6 @@
       "id": "choices",
       "title": "Choices",
       "about": "if: programs that decide, listen to the keys and the mouse, and ask more than one thing at once.",
-      "toolbox": [
-        "below-zero",
-        "a-little"
-      ],
       "lessons": [
         "if-then",
         "keys",
@@ -71,9 +62,6 @@
       "id": "noise",
       "title": "Noise",
       "about": "Beeps, notes and noise, and waiting between them.",
-      "toolbox": [
-        "milliseconds"
-      ],
       "lessons": [
         "sounds"
       ]
@@ -91,9 +79,6 @@
       "id": "lists",
       "title": "Lists",
       "about": "Many things in one name, going through them, and words as lists of letters.",
-      "toolbox": [
-        "left-over"
-      ],
       "lessons": [
         "lists",
         "growing-lists",
@@ -104,9 +89,6 @@
       "id": "motion",
       "title": "Motion",
       "about": "Time, and the maths that makes things swing and turn.",
-      "toolbox": [
-        "round-and-round"
-      ],
       "lessons": [
         "time",
         "round"

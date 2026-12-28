@@ -11,7 +11,7 @@
 //   part       a number between 0 and 1, on a ruler from 0 to 1 (line.js)
 //
 // An x or a y has the grid instead (interface/grid/). Only a page that has it
-// (#gauge) shows them: learn-js. The toolbox draws the same gauges in its steps,
+// (#gauge) shows them: learn-js. The basics draw the same gauges in their steps,
 // with gaugeHtml().
 
 import { wheel } from './wheel.js';

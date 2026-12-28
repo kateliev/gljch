@@ -1,7 +1,8 @@
 {
   "tabs": {
     "learn": "learn",
-    "words": "words"
+    "words": "words",
+    "basics": "basics"
   },
   "close": {
     "title": "Close learn (F1)",
@@ -30,9 +31,12 @@
     "passed": "That's it!",
     "running": "running…",
     "watching": "Run it, and this step watches what your program does.",
-    "toolbox": "Toolbox",
-    "toolboxPeek": "toolbox: {title}",
-    "toolDone": "Done. The toolbox is always here, on the map, for another look.",
+    "basicsTitle": "Fundamentals",
+    "basicsIntro": "<p>Fundamentals: the maths and the ideas that programs take for granted. School teaches some of them later, such as minus numbers, or sin and cos. Some are only in code, such as milliseconds, or the colour wheel. And some are easy to forget.</p><p>None of this is a lesson that you must do first. Open a page when a lesson needs something that you do not know yet, or when you want to check. Each page is short, and you try each idea with your own hands.</p>",
+    "basicsPeek": "basics: {title}",
+    "allBasics": "all basics",
+    "usedIn": "Lessons: {lessons}",
+    "basicDone": "Done. The basics are always here, for another look.",
     "backToLesson": "back to the lesson",
     "boardDrag": "Drag it, and watch its numbers.",
     "pickPlace": "Pick one.",

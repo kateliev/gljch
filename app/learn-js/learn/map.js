@@ -24,21 +24,12 @@ export function mapHtml(course, progress, t, { justFinished } = {}) {
       <span class="learn__name">${escapeHtml(lesson.title)}<small>${escapeHtml(t.steps.replace('{n}', lesson.steps.length))}</small></span>
       ${action}</li>`;
   };
-  // A tool of the toolbox is always open, and needs no lesson before it.
-  const tool = (one) => {
-    const isDone = progress.isFinished(one.id);
-    return `<li class="learn__lesson is-tool">
-      <span class="learn__state"><i data-icon="${isDone ? 'done' : 'toolbox'}"${isDone ? ` aria-label="${escapeHtml(t.done)}"` : ''}></i></span>
-      <span class="learn__name">${escapeHtml(t.toolbox)}: ${escapeHtml(one.title)}<small>${escapeHtml(one.about ?? '')}</small></span>
-      <button class="button button--icon" data-tool="${one.id}" title="${escapeHtml(t.open)}" aria-label="${escapeHtml(t.open)}"><i data-icon="${isDone ? 'again' : 'run'}"></i></button></li>`;
-  };
   return `<h2>${escapeHtml(t.title)}</h2>
-    ${justFinished ? `<p class="learn__passed"><i data-icon="done"></i>${escapeHtml(justFinished === 'tool' ? t.toolDone : t.lessonDone)}</p>` : t.intro}
+    ${justFinished ? `<p class="learn__passed"><i data-icon="done"></i>${escapeHtml(t.lessonDone)}</p>` : t.intro}
     ${course.units.map((unit, n) => `
       <section class="learn__unit">
         <h3>${escapeHtml(t.unit.replace('{n}', n + 1))}: ${escapeHtml(unit.title)}</h3>
         <p>${escapeHtml(unit.about)}</p>
-        ${unit.toolbox?.length ? `<ul class="learn__lessons learn__tools">${unit.toolbox.map(tool).join('')}</ul>` : ''}
         <ol class="learn__lessons">${unit.lessons.map(row).join('')}</ol>
       </section>`).join('')}`;
 }

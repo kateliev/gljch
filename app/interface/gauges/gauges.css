@@ -1,6 +1,6 @@
 /* Gauges (index.js): a small black window with the page's frame, under the
    number at the cursor. It never takes a press: the code under it can be clicked
-   through it. .is-inline is the same gauge standing in a page (the toolbox). */
+   through it. .is-inline is the same gauge standing in a page (the basics in learn-js). */
 .gauge {
   position: fixed;
   z-index: var(--z-masthead);

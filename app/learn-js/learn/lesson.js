@@ -13,10 +13,11 @@ export const say = (text) => escapeHtml(text).replace(/`([^`]+)`/g, '<code trans
 const isTabOf = (lesson, name = '') => new RegExp(`^${lesson.id}(?:-\\d+)?\\.js$`).test(name);
 
 // help(): what the help panel gives its pages, { words, actions }. find(id): the
-// lesson or tool in the language the panel speaks now. update() draws what a run
-// changes, refresh() everything. returning(): a tool was opened from a lesson,
-// and finishing it goes back there.
-export function createLesson({ progress, help, find, refresh, update, returning = () => false }) {
+// lesson or page of the basics in the language the panel speaks now. update()
+// draws what a run changes, refresh() everything. remember(place): where the
+// learner is, to come back to. returning(): a page of the basics was opened from
+// a lesson, and finishing it goes back there.
+export function createLesson({ progress, help, find, refresh, update, remember = (place) => { progress.at = place; }, returning = () => false }) {
   let id = null; // the lesson that is open
   const lesson = () => find(id);
   let index = 0;
@@ -37,6 +38,7 @@ export function createLesson({ progress, help, find, refresh, update, returning 
   function context() {
     return {
       lesson: lesson(), step: step(), texts: texts(), state, code, isPassed: isPassed(), actions: actions(),
+      seed: `${progress.seed}/${lesson().id}/${index}`, // the same for this learner and step, every time
       write: (text, how) => actions().write(text, how),
       rerun: () => actions().rerun(),
       refresh,
@@ -56,7 +58,7 @@ export function createLesson({ progress, help, find, refresh, update, returning 
     state = {};
     hints = 0;
     seen = {};
-    progress.at = { lesson: lesson().id, step: index };
+    remember({ lesson: lesson().id, step: index });
     const first = kind().start ? kind().start(context()) : step().code;
     if (putIn && first != null) putCode(first);
     start = first ?? code();
@@ -177,9 +179,12 @@ export function createLesson({ progress, help, find, refresh, update, returning 
   function html() {
     const t = texts();
     const { kind: name, say: text, hints: all = [] } = step();
-    const tools = [lesson().toolbox ?? []].flat().map(find).filter(Boolean); // one id, or a list of them
-    const toTool = tools.map((tool) => ` · <button class="peek" data-tool="${tool.id}" title="${escapeHtml(tool.about ?? '')}"><i data-icon="toolbox"></i>${escapeHtml(t.toolboxPeek.replace('{title}', tool.title))}</button>`).join('');
-    return `<p class="learn__top"><button class="peek" data-map>${escapeHtml(t.map)}</button>${toTool}</p>
+    const basics = [lesson().basics ?? []].flat().map(find).filter(Boolean); // one id, or a list of them
+    const toBasics = basics.map((page) => ` · <button class="peek" data-basic="${page.id}" title="${escapeHtml(page.about ?? '')}"><i data-icon="basics"></i>${escapeHtml(t.basicsPeek.replace('{title}', page.title))}</button>`).join('');
+    const top = lesson().isBasic
+      ? `<button class="peek" data-map>${escapeHtml(t.allBasics)}</button>${returning() ? ` · <button class="peek" data-return>${escapeHtml(t.backToLesson)}</button>` : ''}`
+      : `<button class="peek" data-map>${escapeHtml(t.map)}</button>${toBasics}`;
+    return `<p class="learn__top">${top}</p>
       <h2>${escapeHtml(lesson().title)}</h2>
       <ol class="learn__dots">${dots()}</ol>
       <p class="learn__kind">${escapeHtml(t.step.replace('{n}', index + 1).replace('{all}', lesson().steps.length))} · ${escapeHtml(t.kinds[name] ?? name)}</p>

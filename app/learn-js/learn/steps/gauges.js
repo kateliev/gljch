@@ -1,4 +1,4 @@
-// Steps with no code, for the toolbox (content/toolbox/), with the gauges that
+// Steps with no code, for the basics (content/basics/), with the gauges that
 // stand beside the code (interface/gauges/): what a minus number, a part of one,
 // a time, what is left over and a random number are. They pass themselves:
 //   slide  drag along a line of numbers until it is at the step's `to`
@@ -14,6 +14,7 @@
 //   roll   n, to
 
 import { escapeHtml } from '../../../interface/shared/scripts/dom.js';
+import { choiceButtons } from './choices.js';
 import { gaugeHtml } from '../../../interface/gauges/index.js';
 
 const LEFT = 40; // the line, in the board's own units
@@ -96,11 +97,11 @@ export const slide = {
 
 export const ask = {
   selfCheck: true,
-  render({ step, state, texts }) {
+  render({ step, state, texts, seed }) {
     const { show } = step;
     const picture = show ? gaugeHtml(show.gauge, show.value, ...(show.more ?? [])) : '';
     const listing = step.listing ? `<div class="listing learn__listing" translate="no"><pre>${escapeHtml(step.listing)}</pre></div>` : '';
-    const choices = step.choices.map((choice, i) => `<button class="button" data-choice="${i}" aria-pressed="${state.choice === i}">${escapeHtml(choice)}</button>`).join('');
+    const choices = choiceButtons({ step, state, seed });
     return `${picture}${listing}<p class="learn__note">${escapeHtml(texts.pickPlace)}</p><div class="learn__choices">${choices}</div>`;
   },
   status({ step, state, texts }) {

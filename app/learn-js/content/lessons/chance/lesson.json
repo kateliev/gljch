@@ -5,7 +5,7 @@
     "plot"
   ],
   "verified": false,
-  "toolbox": "random",
+  "basics": "random",
   "steps": [
     {
       "kind": "run",

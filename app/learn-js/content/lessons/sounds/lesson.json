@@ -7,7 +7,7 @@
     "wait"
   ],
   "verified": false,
-  "toolbox": "milliseconds",
+  "basics": "milliseconds",
   "steps": [
     {
       "kind": "run",

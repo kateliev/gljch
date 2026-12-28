@@ -5,7 +5,7 @@
   ],
   "verified": false,
   "grid": true,
-  "toolbox": "coordinates",
+  "basics": "coordinates",
   "steps": [
     {
       "kind": "run",

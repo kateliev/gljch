@@ -2,7 +2,7 @@
   "title": "A list that grows",
   "introduces": [],
   "verified": false,
-  "toolbox": "left-over",
+  "basics": "left-over",
   "steps": [
     {
       "kind": "run",

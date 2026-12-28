@@ -49,7 +49,8 @@
         "half a turn: 180",
         "a quarter turn: 90"
       ],
-      "answer": 0
+      "answer": 0,
+      "keepOrder": true
     },
     {
       "kind": "cursor",
