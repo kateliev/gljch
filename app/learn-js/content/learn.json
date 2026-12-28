@@ -77,6 +77,8 @@
     "switchesGoal": "Tap a and b to switch them. Make the answer {goal}.",
     "switchesEvery": "Tap a and b to switch them. Find every way to make the answer {goal}.",
     "switchesWays": "Found {n} of {all}:",
+    "sortHelp": "Tap the one that each of them is.",
+    "sortWrong": "{item} is not {group}. Look again.",
     "kinds": {
       "run": "run it",
       "predict": "guess first",
@@ -105,7 +107,8 @@
       "loop": "run the loop",
       "list": "find it",
       "first": "work it out",
-      "switches": "switch it"
+      "switches": "switch it",
+      "sort": "sort them"
     },
     "pick": "Pick one, then run it to see.",
     "guessedRight": "You guessed right.",

@@ -2,7 +2,7 @@
   "title": "Letter by letter",
   "introduces": [],
   "verified": false,
-  "basics": "from-zero",
+  "basics": ["from-zero", "letter-count"],
   "steps": [
     {
       "kind": "run",

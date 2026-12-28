@@ -1,0 +1,118 @@
+{
+  "title": "\"5\" is not 5: text and numbers",
+  "about": "Why does \"5\" + 1 give \"51\"? A few minutes, no code: the two kinds of things code keeps apart.",
+  "steps": [
+    {
+      "kind": "sort",
+      "say": "Code keeps two kinds of things apart: numbers, and text, which code calls a string. Text is always in quotes, even when it is made of digits. Sort these.",
+      "groups": [
+        "a number",
+        "text"
+      ],
+      "items": [
+        {
+          "show": "5",
+          "group": 0
+        },
+        {
+          "show": "\"5\"",
+          "group": 1
+        },
+        {
+          "show": "\"five\"",
+          "group": 1
+        },
+        {
+          "show": "3.5",
+          "group": 0
+        },
+        {
+          "show": "\"3.5\"",
+          "group": 1
+        },
+        {
+          "show": "-2",
+          "group": 0
+        },
+        {
+          "show": "\"-2\"",
+          "group": 1
+        },
+        {
+          "show": "\"\"",
+          "group": 1
+        }
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "With two numbers, + adds. What does `5 + 1` give?",
+      "choices": [
+        "6",
+        "51",
+        "an error"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "With text, + glues instead. What does `\"5\" + 1` give?",
+      "choices": [
+        "\"51\"",
+        "6",
+        "an error"
+      ],
+      "answer": 0,
+      "hints": [
+        "One side is text, so the 1 is glued on, like a letter."
+      ]
+    },
+    {
+      "kind": "first",
+      "say": "The machine works from the left. Here the two numbers meet first, so they add. Then comes text, and + glues. Tap the + that goes first.",
+      "sum": "1 + 2 + \"3\""
+    },
+    {
+      "kind": "first",
+      "say": "Now the text comes first. Every + after it glues.",
+      "sum": "\"1\" + 2 + 3"
+    },
+    {
+      "kind": "ask",
+      "say": "`input()` always gives back text, even when you type digits. You type 12. What does the second line write?",
+      "listing": "let age = input(\"How old are you?\")\nprint(age + 1)",
+      "choices": [
+        "121",
+        "13",
+        "an error"
+      ],
+      "answer": 0,
+      "hints": [
+        "What you type comes back as the text \"12\". Text + 1 glues."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`Number()` turns text into a number. For the same 12, what does `Number(age) + 1` give?",
+      "choices": [
+        "13",
+        "121",
+        "an error"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "What does `Number(\"five\")` give?",
+      "choices": [
+        "NaN: not a number",
+        "5",
+        "\"five\""
+      ],
+      "answer": 0,
+      "hints": [
+        "Number() reads digits, not words. When it finds none, it gives NaN, which means not a number."
+      ]
+    }
+  ]
+}

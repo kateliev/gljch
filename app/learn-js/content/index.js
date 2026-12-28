@@ -113,7 +113,7 @@ export async function inLanguage(course, code) {
 
 // The texts of a step, a unit or the words tab: what the language has, if it is
 // there. A list of choices only with as many as in English, or the answer moves.
-const TEXTS = ['title', 'about', 'intro', 'try', 'say', 'hints', 'choices'];
+const TEXTS = ['title', 'about', 'intro', 'try', 'say', 'hints', 'choices', 'groups'];
 
 function wordsOver(english, words) {
   const both = { ...english };

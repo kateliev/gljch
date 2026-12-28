@@ -1,0 +1,98 @@
+{
+  "title": "Letters count from 0",
+  "about": "Which letter is word[1]? A few minutes, no code: text is a row of letters.",
+  "steps": [
+    {
+      "kind": "list",
+      "say": "Text is a row of letters, and like a list, it counts from 0: `word[0]` is the first letter.",
+      "name": "word",
+      "items": [
+        "H",
+        "E",
+        "L",
+        "L",
+        "O"
+      ],
+      "at": 1
+    },
+    {
+      "kind": "ask",
+      "say": "word is \"HELLO\". What is `word.length`?",
+      "choices": [
+        "5",
+        "4",
+        "6"
+      ],
+      "answer": 0,
+      "hints": [
+        "length counts the letters from 1, the way people count: there are 5."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "So which one is the last letter, whatever the word?",
+      "choices": [
+        "word[word.length - 1]",
+        "word[word.length]",
+        "word[5]"
+      ],
+      "answer": 0,
+      "hints": [
+        "For HELLO, length is 5, and the letters are 0 to 4."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What does `word[5]` give, for HELLO?",
+      "choices": [
+        "undefined: there is nothing there",
+        "\"O\"",
+        "\"H\""
+      ],
+      "answer": 0,
+      "hints": [
+        "There is no letter number 5. Code does not stop with an error: it gives undefined."
+      ]
+    },
+    {
+      "kind": "list",
+      "say": "A space is a letter too: here it shows as ␣. Text is \"Hi Ada\".",
+      "name": "name",
+      "items": [
+        "H",
+        "i",
+        "␣",
+        "A",
+        "d",
+        "a"
+      ],
+      "at": 2
+    },
+    {
+      "kind": "ask",
+      "say": "What is `\"Hi Ada\".length`?",
+      "choices": [
+        "6",
+        "5",
+        "4"
+      ],
+      "answer": 0,
+      "hints": [
+        "H, i, the space, A, d, a: 6."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`slice(0, 3)` cuts out the letters from 0 up to 3, without 3. What is `\"HELLO\".slice(0, 3)`?",
+      "choices": [
+        "\"HEL\"",
+        "\"HELL\"",
+        "\"ELL\""
+      ],
+      "answer": 0,
+      "hints": [
+        "0, 1 and 2: it stops before 3, like a loop with i < 3."
+      ]
+    }
+  ]
+}

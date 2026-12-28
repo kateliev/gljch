@@ -1,5 +1,6 @@
 {
   "title": "Words together",
+  "basics": ["quotes", "gluing"],
   "introduces": [
     "input"
   ],

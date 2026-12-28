@@ -3,16 +3,22 @@
 // and /, then + and -, and of the same kind the one on the left. The learner taps
 // the sign that goes first, and it is worked out, until one number is left.
 // It passes itself.
+// A sum may have text in it, in double quotes: + with text on either side glues,
+// so 1 + 2 + "3" is 3 + "3", which is "33".
 //
 // Its lesson.json fields:
-//   first  sum: "2 + 3 * 4", with spaces between everything but brackets
+//   first  sum: "2 + 3 * 4", with spaces between everything but brackets and text
 
 import { escapeHtml } from '../../../interface/shared/scripts/dom.js';
 
 const SIGNS = ['+', '-', '*', '/'];
 const DO = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b };
 
-const partsOf = (sum) => sum.replace(/[()]/g, ' $& ').trim().split(/\s+/).map((part) => (SIGNS.includes(part) || '()'.includes(part) ? part : Number(part)));
+// A part is a sign, a bracket, a number, or text, which keeps its quotes: '"3"'.
+const isText = (part) => typeof part === 'string' && part.startsWith('"');
+const valueOf = (part) => (isText(part) ? part.slice(1, -1) : part);
+const partsOf = (sum) => sum.match(/"[^"]*"|[()]|[^\s()]+/g)
+  .map((part) => (SIGNS.includes(part) || '()'.includes(part) || isText(part) ? part : Number(part)));
 const say = (parts) => parts.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')');
 
 // The place of the sign that goes first, and the part it is in: [from, to).
@@ -37,7 +43,9 @@ function whyNot(parts, tapped) {
 
 function workOut(parts, at) {
   const next = [...parts];
-  next.splice(at - 1, 3, +DO[parts[at]](parts[at - 1], parts[at + 1]).toFixed(9));
+  const [a, sign, b] = parts.slice(at - 1, at + 2);
+  const glues = sign === '+' && (isText(a) || isText(b));
+  next.splice(at - 1, 3, glues ? `"${valueOf(a)}${valueOf(b)}"` : +DO[sign](a, b).toFixed(9));
   const k = at - 1;
   if (next[k - 1] === '(' && next[k + 1] === ')') next.splice(k - 1, 3, next[k]); // (5) is 5
   return next;

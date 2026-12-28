@@ -226,6 +226,12 @@
 .learn__switch.is-on { background: var(--fill); color: var(--paper); }
 .learn__answer { display: flex; align-items: center; gap: 12px; font: 600 20px var(--font-code); }
 .learn__answer .learn__switch { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); padding: 0 12px; border: var(--border); }
+.learn__sort { display: grid; gap: 8px; margin: 8px 0 12px; }
+.learn__sort-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.learn__sort-row code { min-width: 7em; font: 600 18px var(--font-code); }
+.learn__groups { display: flex; gap: 8px; }
+.learn__group.is-right { background: var(--fill); color: var(--paper); }
+.learn__group.is-wrong { border-color: var(--error); color: var(--error); }
 .board__holds { stroke: var(--ink); stroke-width: 12; stroke-linecap: round; opacity: 0.35; }
 .board__test { font-size: 18px; text-anchor: middle; fill: var(--dim); }
 .board__test.is-true { fill: var(--ink); }

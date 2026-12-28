@@ -1,0 +1,102 @@
+{
+  "title": "The same text? === and capitals",
+  "about": "Is \"Yes\" the same as \"yes\"? A few minutes, no code: how code compares text.",
+  "steps": [
+    {
+      "kind": "sort",
+      "say": "=== asks: exactly the same? For text, every letter has to match: capitals, spaces and all. Is each one true or false?",
+      "groups": [
+        "true",
+        "false"
+      ],
+      "items": [
+        {
+          "show": "\"cat\" === \"cat\"",
+          "group": 0
+        },
+        {
+          "show": "\"Cat\" === \"cat\"",
+          "group": 1
+        },
+        {
+          "show": "\"cat \" === \"cat\"",
+          "group": 1
+        },
+        {
+          "show": "\"5\" === 5",
+          "group": 1
+        },
+        {
+          "show": "\"5\" === \"5\"",
+          "group": 0
+        },
+        {
+          "show": "\"CAT\".toLowerCase() === \"cat\"",
+          "group": 0
+        }
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "The program asks: Again? Someone types Yes. Which test is still true?",
+      "choices": [
+        "answer.toLowerCase() === \"yes\"",
+        "answer === \"yes\"",
+        "answer === \"YES\""
+      ],
+      "answer": 0,
+      "hints": [
+        "toLowerCase() turns Yes, YES and yes all into yes."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`key()` gives the key that was pressed, as text. Which one asks: was it the a key?",
+      "choices": [
+        "key() === \"a\"",
+        "key() === a",
+        "key() = \"a\""
+      ],
+      "answer": 0,
+      "hints": [
+        "Without quotes, a is a name. And one = changes; three of them ask."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`<` works on text too, letter by letter, like a dictionary. Is `\"apple\" < \"banana\"` true?",
+      "choices": [
+        "true: a comes before b",
+        "false",
+        "an error"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "But capitals come before all the small letters. Is `\"Zoo\" < \"apple\"` true?",
+      "choices": [
+        "true: Z is a capital",
+        "false: z comes after a",
+        "an error"
+      ],
+      "answer": 0,
+      "hints": [
+        "Inside the machine, every letter has a number, and A to Z come before a to z. To sort like a dictionary, compare both in toLowerCase()."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Is `\"10\" < \"9\"` true?",
+      "choices": [
+        "true: as text, 1 comes before 9",
+        "false: 10 is bigger",
+        "an error"
+      ],
+      "answer": 0,
+      "hints": [
+        "Text is compared letter by letter, and \"10\" starts with 1. As numbers, 10 < 9 is false. Keep numbers as numbers."
+      ]
+    }
+  ]
+}

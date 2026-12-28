@@ -1,0 +1,80 @@
+{
+  "title": "Gluing text: + and ${}",
+  "about": "Where did the space go? A few minutes, no code: putting text together.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "What does `\"Hi\" + \"Ada\"` give?",
+      "choices": [
+        "\"HiAda\"",
+        "\"Hi Ada\"",
+        "\"Hi\" \"Ada\""
+      ],
+      "answer": 0,
+      "hints": [
+        "+ adds nothing of its own, not even a space."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which one gives Hi Ada, with the space?",
+      "choices": [
+        "\"Hi \" + \"Ada\"",
+        "\"Hi\" + \"Ada\"",
+        "\"Hi\" + + \"Ada\""
+      ],
+      "answer": 0,
+      "hints": [
+        "A space is a letter like any other: it has to be inside the quotes."
+      ]
+    },
+    {
+      "kind": "first",
+      "say": "From the left, the 2 is glued on first, and then the 3. Tap the + that goes first.",
+      "sum": "\"x: \" + 2 + 3"
+    },
+    {
+      "kind": "first",
+      "say": "Brackets go first, here too: the numbers add, and only then is the 5 glued on.",
+      "sum": "\"x: \" + (2 + 3)"
+    },
+    {
+      "kind": "ask",
+      "say": "score is 10. Which one gives Score: 10?",
+      "choices": [
+        "\"Score: \" + score",
+        "\"Score: score\"",
+        "\"Score: \" + \"score\""
+      ],
+      "answer": 0,
+      "hints": [
+        "In quotes, score is just five letters. Without quotes, it is the name, which stands for 10."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Text between backticks, the key left of 1, can have names in it: `${}` is swapped for what the name holds. What does this write?",
+      "listing": "let n = 3\nprint(`${n} cats`)",
+      "choices": [
+        "3 cats",
+        "${n} cats",
+        "n cats"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "The same, in double quotes. What does it write now?",
+      "listing": "let n = 3\nprint(\"${n} cats\")",
+      "choices": [
+        "${n} cats",
+        "3 cats",
+        "an error"
+      ],
+      "answer": 0,
+      "hints": [
+        "Only backticks swap names. In double or single quotes, ${n} is just letters."
+      ]
+    }
+  ]
+}
