@@ -5,6 +5,7 @@
     "hue"
   ],
   "verified": false,
+  "toolbox": "colour-wheel",
   "steps": [
     {
       "kind": "run",
@@ -34,7 +35,7 @@
     },
     {
       "kind": "tweak",
-      "say": "A colour can be a number from 0 to 360, all the way round the rainbow: 0 is red, 120 green, 240 blue. Drag the number and find a colour you like.",
+      "say": "A colour can be a number from 0 to 360, all the way round the rainbow: 0 is red, 120 green, 240 blue. Put the cursor on the number in the code, and a wheel shows where it is. Drag the number and find a colour you like.",
       "code": "tweak.js",
       "solution": "tweak-done.js",
       "check": {

@@ -4,6 +4,9 @@
       "id": "hello",
       "title": "Hello, machine",
       "about": "Programs, running them, and what to do when they break.",
+      "toolbox": [
+        "colour-wheel"
+      ],
       "lessons": [
         "say-hello",
         "paint-it"

@@ -148,7 +148,7 @@
 /* The toolbox: on the map, a tool sits above its unit's lessons, framed and not
    filled, so that it reads as something beside the path, not a step of it. */
 .learn__tools { margin-bottom: 3px; }
-.learn__lesson.is-tool { background: none; border: var(--border); }
+.learn__lesson.is-tool { background: none; box-shadow: inset 0 0 0 var(--line) var(--rule); } /* a frame that takes no room: the same as the tiles inside */
 
 /* x and y in a text, in the colours of the rulers (interface/grid/) */
 .learn .is-x { color: var(--code-x); }
@@ -177,3 +177,15 @@
 .board__target { fill: none; stroke: var(--ink); stroke-width: 3; }
 .board__tapped { stroke: var(--ink); stroke-width: 3; }
 .board__miss { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 3; }
+
+/* The colour wheel of the toolbox (learn/steps/wheel.js): the same as the one
+   beside the code (interface/wheel/), bigger. */
+.board--wheel { max-width: 420px; margin-inline: auto; cursor: grab; }
+.board--wheel .board__ruler-ticks { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.board__wheel-numbers text { font-size: 15px; fill: var(--dim); text-anchor: middle; dominant-baseline: middle; }
+.board__wheel-numbers text.is-quarter { fill: var(--ink); font-size: 17px; }
+.board__needle { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.board__knob { stroke: var(--paper); stroke-width: 4; }
+.board__swatch { stroke: var(--ink); stroke-width: 3; }
+.board__hue { font-size: 22px; text-anchor: middle; }
+.board--wheel .board__tapped { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }

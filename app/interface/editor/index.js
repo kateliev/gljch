@@ -12,19 +12,21 @@ import { addHistory } from './history.js';
 import { addIndent } from './indent.js';
 import { addLineKeys } from './lines.js';
 import { addNumberKeys } from './numbers.js';
-import { findPlaces } from './axes.js';
+import { findRoles } from './roles.js';
 import { replace } from './edit.js';
 
 // The keywords that make something, and those that are a value, have colours of their own.
 const MAKERS = ['class', 'const', 'function', 'let', 'var'];
 const CONSTANTS = ['false', 'null', 'true', 'undefined'];
 
-// onPlace({ x, y }) says which place on the screen the number at the cursor is
-// part of, x or y or both, and onPlace(null) when it is not one: axes.js.
+// onPlace({ x, y, hue, box }) says what the number at the cursor is for, when a
+// command says so (roles.js): the place on the screen it is part of, x or y or
+// both, or a hue. box is where the number is on the page. onPlace(null) when the
+// number at the cursor has no role, or there is none.
 export function createEditor(stage, { onInput, onNumberChange, onPlace = () => {} }) {
   const frame = $('.editor', stage);
   const pages = new Set();
-  const axes = { table: {} }; // the commands that take an x or a y: setAxes()
+  const roles = { table: {} }; // which commands take which: setRoles()
   let current = null;
 
   function show(visible) { stage.classList.toggle('is-hidden', !visible); }
@@ -41,7 +43,7 @@ export function createEditor(stage, { onInput, onNumberChange, onPlace = () => {
 
   return {
     createPage(code) {
-      const page = createPage(frame, code, { onInput, onNumberChange, onPlace, axes });
+      const page = createPage(frame, code, { onInput, onNumberChange, onPlace, roles });
       const { attach, remove } = page; // a closed tab can come back
       page.attach = () => { attach(); pages.add(page); };
       page.remove = () => { remove(); pages.delete(page); };
@@ -49,9 +51,9 @@ export function createEditor(stage, { onInput, onNumberChange, onPlace = () => {
       return page;
     },
     openPage,
-    // table: from axesOf(), see axes.js
-    setAxes(table) {
-      axes.table = table;
+    // table: from rolesOf(), see roles.js
+    setRoles(table) {
+      roles.table = table;
       for (const page of pages) page.repaint();
     },
     show,
@@ -60,7 +62,7 @@ export function createEditor(stage, { onInput, onNumberChange, onPlace = () => {
   };
 }
 
-function createPage(frame, code, { onInput, onNumberChange, onPlace, axes }) {
+function createPage(frame, code, { onInput, onNumberChange, onPlace, roles }) {
   const element = document.createElement('div');
   element.className = 'editor__page';
   element.innerHTML = `
@@ -72,15 +74,15 @@ function createPage(frame, code, { onInput, onNumberChange, onPlace, axes }) {
   const numbers = $('.editor__numbers', element);
   let painted = ''; // the code as it was last painted
   let tokens = [];
-  let places = []; // the numbers that are an x or a y
-  let place = null; // the one at the cursor, as last said
+  let found = []; // the numbers that have a role
+  let said = null; // what the one at the cursor is for, as last said
   let wrongLine = null; // where the last run failed
 
   function paint() {
     painted = input.value;
     tokens = tokenize(painted);
-    places = findPlaces(tokens, axes.table);
-    const lines = toHtml(tokens, new Map(places.map(({ at, axis }) => [at, axis]))).split('\n');
+    found = findRoles(tokens, roles.table);
+    const lines = toHtml(tokens, new Map(found.map((number) => [number.at, number]))).split('\n');
     const wrap = (className, html, i) => `<span class="${className}${i + 1 === wrongLine ? ' is-wrong' : ''}">${html}</span>`;
     mirror.innerHTML = lines.map((html, i) => {
       const shown = html || (i + 1 === wrongLine ? ' ' : '');
@@ -101,14 +103,14 @@ function createPage(frame, code, { onInput, onNumberChange, onPlace, axes }) {
     showPlace(cursor === selectionEnd && input.value === painted ? cursor : null);
   }
 
-  // The place the number at the cursor is part of, said only when it changes.
+  // What the number at the cursor is for, said only when it changes.
   function showPlace(cursor) {
-    const found = cursor === null ? null : places.find(({ at, length }) => at <= cursor && cursor <= at + length);
-    const now = found && { [found.axis]: found.value };
-    if (found?.partner) now[found.partner.axis] = found.partner.value;
-    if (JSON.stringify(now) === JSON.stringify(place)) return;
-    place = now;
-    onPlace(now);
+    const number = cursor === null ? null : found.find(({ at, length }) => at <= cursor && cursor <= at + length);
+    const now = number && { [number.role]: number.value };
+    if (number?.partner) now[number.partner.role] = number.partner.value;
+    if (JSON.stringify(now) === JSON.stringify(said)) return;
+    said = now;
+    onPlace(now && { ...now, box: $(`[data-at="${number.at}"]`, mirror)?.getBoundingClientRect() });
   }
 
   function followScroll() {
@@ -180,14 +182,16 @@ function createPage(frame, code, { onInput, onNumberChange, onPlace, axes }) {
   return page;
 }
 
-// No tag goes over the end of a line. axes: where each x and y is, { at: 'x' }
-function toHtml(tokens, axes) {
+// No tag goes over the end of a line. roles: the numbers that have one, by where
+// they are (roles.js). A hue carries its own colour, for editor.css to show.
+function toHtml(tokens, roles) {
   return tokens.map((token, i) => {
     const html = escapeHtml(token.text);
     if (isBracket(token)) return `<span data-at="${token.at}">${html}</span>`;
     const style = styleOf(token, tokens[i + 1]?.kind === 'space' ? tokens[i + 2] : tokens[i + 1]);
-    const axis = axes.has(token.at) ? ` is-${axes.get(token.at)}` : '';
-    return style ? html.replace(/.+/g, `<span class="is-${style}${axis}">$&</span>`) : html;
+    const number = roles.get(token.at);
+    if (number) return `<span class="is-${style} is-${number.role}" data-at="${token.at}" style="--hue: ${number.value}">${html}</span>`;
+    return style ? html.replace(/.+/g, `<span class="is-${style}">$&</span>`) : html;
   }).join('');
 }
 

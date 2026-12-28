@@ -8,8 +8,9 @@ import { drawIcons } from '../interface/shared/icons/icons.js';
 import { createControls } from '../interface/controls/index.js';
 import { capture } from '../interface/capture/index.js';
 import { createEditor } from '../interface/editor/index.js';
-import { axesOf } from '../interface/editor/axes.js';
+import { rolesOf } from '../interface/editor/roles.js';
 import { createGrid } from '../interface/grid/index.js';
+import { createWheel } from '../interface/wheel/index.js';
 import { createFiles } from '../interface/files/index.js';
 import { createHelp } from '../interface/help/index.js';
 import { createRecorder } from '../engine/recorder/index.js';
@@ -59,7 +60,8 @@ const PROGRAMS = new URL('../api/worker.js', import.meta.url);
 // openHelp: the help is open from the start
 export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pages, words, first, openHelp = false } = {}) {
   // What a help page can follow: 'run' (the program), 'end' ({ reason, kind,
-  // message, line, program }) and 'trace' (what a worker reports, see learn-js/spy.js).
+  // message, line, program }), 'trace' (what a worker reports, see learn-js/spy.js)
+  // and 'place' (what the number at the cursor is for, see showNumber()).
   const listeners = {};
   const on = (name, listener) => { (listeners[name] ??= []).push(listener); };
   const emit = (name, value) => listeners[name]?.forEach((listener) => listener(value));
@@ -89,6 +91,16 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
 
   // Only a page that has it: learn-js. play-js is for playing, not for measuring.
   const grid = $('#grid') ? createGrid($('#grid'), { onChange: (on) => controls.setGrid(on) }) : null;
+  const wheel = $('#wheel') ? createWheel($('#wheel')) : null;
+
+  // What the number at the cursor in the code is for (editor/roles.js): its place
+  // on the screen, or its colour. Help pages hear it too, as 'place'.
+  function showNumber(number) {
+    const isPlace = number && ('x' in number || 'y' in number);
+    grid?.point(isPlace ? number : null);
+    wheel?.show(number?.hue ?? null, number?.box);
+    emit('place', number);
+  }
 
   const editor = createEditor($('#stage'), {
     onInput() {
@@ -97,7 +109,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
       tabs.changed();
     },
     onNumberChange: rerun,
-    onPlace: (place) => grid?.point(place), // the x and y of the number at the cursor, on the screen
+    onPlace: showNumber,
   });
 
   const tabs = createTabs($('#tabs'), {
@@ -477,7 +489,7 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
 
   let help = null;
   const content = await loadContent();
-  editor.setAxes(axesOf(content.reference.map(({ signature }) => signature))); // which numbers are an x or a y
+  editor.setRoles(rolesOf(content.reference.map(({ signature }) => signature))); // which numbers are an x, a y or a hue
   const codes = languages.map(({ code }) => code);
   let language = chooseLanguage(codes);
   // The help's words, with the page's own over them.

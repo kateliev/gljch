@@ -208,10 +208,11 @@ export function createLesson({ progress, help, find, refresh, update, returning 
   }
 
   const pointer = (event) => kind().pointer?.(event, context());
+  const onPlace = (number) => { if (id) kind().place?.(number, context()); };
   const key = (event) => kind().key?.(event, context());
 
   return {
-    open, html, parts, click, pointer, key, onRun, onTrace, onEnd,
+    open, html, parts, click, pointer, key, onRun, onTrace, onEnd, onPlace,
     get lesson() { return id && lesson(); },
   };
 }

@@ -62,6 +62,7 @@ export function createLearn(progress) {
       on('run', lesson.onRun);
       on('trace', lesson.onTrace);
       on('end', lesson.onEnd);
+      on('place', (number) => { if (inLesson) lesson.onPlace(number); });
       section.addEventListener('pointerdown', (event) => { if (inLesson) lesson.pointer(event); });
       section.addEventListener('keydown', (event) => { if (inLesson) lesson.key(event); });
       const { at } = progress; // back where they were, with their own code still in its tab

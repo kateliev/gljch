@@ -5,7 +5,7 @@
 // the page is already the answer.
 //
 // While it is on, it also shows where the pointer is, and the place the number at
-// the cursor in the code is part of: point({ x, y }), from the editor (editor/axes.js).
+// the cursor in the code is part of: point({ x, y }), from the editor (editor/roles.js).
 // The colours of x and y are the code's own (--code-x and --code-y in the editor
 // theme), so that a number in the code and its line on the screen look alike.
 //
@@ -264,7 +264,7 @@ export function createGrid(canvas, { onChange = () => {} } = {}) {
     get isOn() { return isOn; },
     toggle: () => set(!isOn),
     set,
-    // { x, y } from the code, or null: see editor/axes.js
+    // { x, y } from the code, or null: see editor/roles.js
     point(where) {
       place = where;
       redraw();

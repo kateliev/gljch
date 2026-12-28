@@ -1,0 +1,65 @@
+{
+  "title": "360: all the way round",
+  "about": "Why do colours go from 0 to 360? A few minutes, no code: the colour wheel, and what a whole turn is.",
+  "steps": [
+    {
+      "kind": "spin",
+      "say": "The colours go round in a circle, and a number says where on it: 0 is red, at the right, and the numbers grow as you go round. Turn the needle to 120.",
+      "from": 0,
+      "to": 120
+    },
+    {
+      "kind": "spin",
+      "say": "Further round: turn it to 240.",
+      "from": 120,
+      "to": 240
+    },
+    {
+      "kind": "spin",
+      "say": "All the way round is 360, so half way round is half of 360: 180. Turn it half way.",
+      "from": 0,
+      "to": 180
+    },
+    {
+      "kind": "spin",
+      "say": "A quarter of the way round is a quarter of 360: 90. Turn it a quarter of the way.",
+      "from": 0,
+      "to": 90,
+      "hints": [
+        "A quarter is half of a half: half of 180."
+      ]
+    },
+    {
+      "kind": "pick",
+      "say": "What colour is 360?",
+      "at": 360,
+      "show": "none",
+      "choices": ["red: all the way round is back at 0", "no colour at all", "white"],
+      "answer": 0
+    },
+    {
+      "kind": "pick",
+      "say": "Which number is this colour?",
+      "at": 60,
+      "show": "swatch",
+      "choices": ["60", "180", "300"],
+      "answer": 0,
+      "hints": [
+        "Yellow is between red, at 0, and green, at 120."
+      ]
+    },
+    {
+      "kind": "aim",
+      "say": "Now without the numbers: find each one by eye.",
+      "places": [180, 270, 30],
+      "near": 25,
+      "retry": false
+    },
+    {
+      "kind": "cursor",
+      "say": "Colours in code use the same numbers. Put the cursor on the 200 in the code: the wheel shows where it is. Turns on the screen go round the same way, from the right, and you will meet 360 again.",
+      "code": "cursor.js",
+      "role": "hue"
+    }
+  ]
+}

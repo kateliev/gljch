@@ -47,6 +47,11 @@
     "pointAt": "Point at {place} on the screen.",
     "pointNow": "The pointer is at",
     "pointHelp": "Move the pointer over the screen, outside this panel. The grid says where it is.",
+    "wheelSpin": "Drag round the wheel, and watch the number.",
+    "wheelWrong": "Not that one. Look round the wheel again.",
+    "aimTarget": "Tap where {hue} is on the wheel.",
+    "wheelGuess": "{d} away. The needle shows where it was.",
+    "cursorHelp": "Click on the number in the code, so that the cursor is on it.",
     "kinds": {
       "run": "run it",
       "predict": "guess first",
@@ -62,7 +67,11 @@
       "drag": "move it",
       "read": "read the place",
       "tap": "find the place",
-      "point": "on the screen"
+      "point": "on the screen",
+      "spin": "turn it",
+      "pick": "pick one",
+      "aim": "find the colour",
+      "cursor": "in the code"
     },
     "pick": "Pick one, then run it to see.",
     "guessedRight": "You guessed right.",
