@@ -1,0 +1,75 @@
+{
+  "title": "Machines inside machines",
+  "about": "How do you read double(add1(3))? A few minutes, no code: one function's answer going into another.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "What comes out of one machine can go straight into the next. The inside one goes first. What does `double(add1(3))` give?",
+      "listing": "function add1(x) { return x + 1 }\nfunction double(x) { return x * 2 }",
+      "choices": [
+        "8",
+        "7",
+        "6"
+      ],
+      "answer": 0,
+      "hints": [
+        "add1(3) first: 4. Then double(4): 8."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "The other way round: what does `add1(double(3))` give?",
+      "listing": "function add1(x) { return x + 1 }\nfunction double(x) { return x * 2 }",
+      "choices": [
+        "7",
+        "8",
+        "6"
+      ],
+      "answer": 0,
+      "hints": [
+        "double(3) first: 6. Then add1(6): 7. The order changes the answer."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Here, three machines give their answers to a fourth. How many numbers does circle get?",
+      "listing": "circle(rnd(800), rnd(600), rnd(50))",
+      "choices": [
+        "3: one from each rnd()",
+        "1",
+        "6"
+      ],
+      "answer": 0,
+      "hints": [
+        "Each rnd() gives back one number, and circle gets them in order: x, y and the size."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "This keeps x on the screen. x is 900. What comes out?",
+      "listing": "Math.max(0, Math.min(x, 800))",
+      "choices": [
+        "800",
+        "900",
+        "0"
+      ],
+      "answer": 0,
+      "hints": [
+        "Inside first: Math.min(900, 800) is 800. Then Math.max(0, 800) is 800. For -50, it would give 0."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Big programs are made this way. To draw a street, which is the best start?",
+      "choices": [
+        "a house() function, called once for each house",
+        "one long list of every line of every house",
+        "a new program for each house"
+      ],
+      "answer": 0,
+      "hints": [
+        "Make one machine that does one thing well, and use it many times. If houses change, you change them in one place."
+      ]
+    }
+  ]
+}

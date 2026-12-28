@@ -1,0 +1,152 @@
+{
+  "title": "Guess the rule",
+  "about": "What does a function do inside? A few minutes, no code: finding out by trying.",
+  "steps": [
+    {
+      "kind": "machine",
+      "say": "Programmers often find out what a function does by trying it. Put numbers in, and pick what is inside.",
+      "name": "mystery",
+      "params": [
+        "x"
+      ],
+      "ins": [
+        0,
+        1,
+        2,
+        10
+      ],
+      "choices": [
+        "x + 3",
+        "x * 3",
+        "x + 1"
+      ],
+      "answer": 0,
+      "hints": [
+        "Start with 0 and 1: easy numbers show the most."
+      ]
+    },
+    {
+      "kind": "machine",
+      "say": "This one is harder: two of the choices agree on one number. Find a number where they do not.",
+      "name": "mystery",
+      "params": [
+        "x"
+      ],
+      "ins": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "choices": [
+        "x * x",
+        "x * 2",
+        "x + 2"
+      ],
+      "answer": 0,
+      "hints": [
+        "For 2, all three give 4. Try 3."
+      ]
+    },
+    {
+      "kind": "machine",
+      "say": "Numbers can come out smaller than 0 too.",
+      "name": "mystery",
+      "params": [
+        "x"
+      ],
+      "ins": [
+        0,
+        5,
+        10,
+        20
+      ],
+      "choices": [
+        "10 - x",
+        "x - 10",
+        "x / 10"
+      ],
+      "answer": 0,
+      "hints": [
+        "For 10 two of them give 0. Try 0 and 20."
+      ]
+    },
+    {
+      "kind": "machine",
+      "say": "Two values go in.",
+      "name": "mystery",
+      "params": [
+        "a",
+        "b"
+      ],
+      "ins": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "choices": [
+        "a * b",
+        "a + b",
+        "a - b"
+      ],
+      "answer": 0,
+      "hints": [
+        "2 and 2 give 4 for both + and *. Try 3 and 1."
+      ]
+    },
+    {
+      "kind": "machine",
+      "say": "Not every machine does sums. This one is a command that JavaScript already has.",
+      "name": "mystery",
+      "params": [
+        "a",
+        "b"
+      ],
+      "ins": [
+        [
+          3,
+          7
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "choices": [
+        "Math.max(a, b)",
+        "a + b",
+        "a"
+      ],
+      "answer": 0,
+      "hints": [
+        "Look at which of the two comes out."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which numbers show the most about a machine?",
+      "choices": [
+        "0, 1, a big one, and one below 0",
+        "only the number 2",
+        "the same number, many times"
+      ],
+      "answer": 0,
+      "hints": [
+        "Two different machines can agree on one number. The edges show where they do not."
+      ]
+    }
+  ]
+}

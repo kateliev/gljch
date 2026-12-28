@@ -1,0 +1,95 @@
+{
+  "title": "A machine: in and out",
+  "about": "What do function and return do? A few minutes, no code: a function as a machine.",
+  "steps": [
+    {
+      "kind": "machine",
+      "say": "A function is a command of your own, and it works like a machine: values go in, and a value comes out. You cannot see inside this one. Put a few numbers in, then pick what is inside.",
+      "name": "double",
+      "params": [
+        "x"
+      ],
+      "ins": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "choices": [
+        "x * 2",
+        "x + 2",
+        "x * x"
+      ],
+      "answer": 0,
+      "hints": [
+        "Put in 2: all three give 4. One try is not enough. Put in more."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`return` gives the value back. What does this write?",
+      "listing": "function double(x) {\n  return x * 2\n}\nprint(double(5))",
+      "choices": [
+        "10",
+        "5",
+        "double(5)"
+      ],
+      "answer": 0,
+      "hints": [
+        "5 goes in as x, and x * 2 comes back: 10."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Where does the value of `return` go?",
+      "choices": [
+        "back to where the function was called",
+        "onto the screen",
+        "into x"
+      ],
+      "answer": 0,
+      "hints": [
+        "`return` hands it back, like an answer. The line that called the function gets it, and does what it wants with it."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A machine can take more than one value. What does `area(3, 4)` give?",
+      "listing": "function area(w, h) {\n  return w * h\n}",
+      "choices": [
+        "12",
+        "7",
+        "34"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "The values go in by their order: the first to the first name, the second to the second. What does `minus(2, 10)` give?",
+      "listing": "function minus(a, b) {\n  return a - b\n}",
+      "choices": [
+        "-8",
+        "8",
+        "12"
+      ],
+      "answer": 0,
+      "hints": [
+        "2 goes in as a, 10 as b: 2 - 10 is -8."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What does `check(5)` write?",
+      "listing": "function check(x) {\n  return x\n  print(\"never\")\n}",
+      "choices": [
+        "nothing: return ends the function",
+        "never",
+        "5"
+      ],
+      "answer": 0,
+      "hints": [
+        "`return` gives the value back and leaves the machine at once. The lines after it never run."
+      ]
+    }
+  ]
+}

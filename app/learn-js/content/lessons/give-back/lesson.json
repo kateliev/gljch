@@ -1,5 +1,6 @@
 {
   "title": "Give something back",
+  "basics": ["in-and-out", "guess-the-rule", "doing-or-giving", "machines-inside"],
   "introduces": [
     "return"
   ],

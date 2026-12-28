@@ -232,6 +232,12 @@
 .learn__groups { display: flex; gap: 8px; }
 .learn__group.is-right { background: var(--fill); color: var(--paper); }
 .learn__group.is-wrong { border-color: var(--error); color: var(--error); }
+.learn__feeds { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.learn__feed { font-family: var(--font-code); }
+.learn__feed.is-tried { color: var(--dim); }
+.learn__tried { display: grid; grid-template-columns: max-content max-content; gap: 4px 16px; margin: 0 0 12px; font: 16px var(--font-code); }
+.learn__tried div { display: contents; }
+.learn__tried b::before { content: "→ "; font-weight: 400; color: var(--dim); }
 .board__holds { stroke: var(--ink); stroke-width: 12; stroke-linecap: round; opacity: 0.35; }
 .board__test { font-size: 18px; text-anchor: middle; fill: var(--dim); }
 .board__test.is-true { fill: var(--ink); }

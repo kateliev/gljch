@@ -79,6 +79,11 @@
     "switchesWays": "Found {n} of {all}:",
     "sortHelp": "Tap the one that each of them is.",
     "sortWrong": "{item} is not {group}. Look again.",
+    "machineFeed": "Tap a value to put it in.",
+    "machinePick": "What is inside? Pick one.",
+    "machineOther": "Not that one: for {call} it would give {picked}, and the machine gives {real}.",
+    "machineFirst": "Not that one. Put some values in first, and see what comes out.",
+    "machineMore": "That one fits what you have tried, but not everything. Put in more values.",
     "kinds": {
       "run": "run it",
       "predict": "guess first",
@@ -108,7 +113,8 @@
       "list": "find it",
       "first": "work it out",
       "switches": "switch it",
-      "sort": "sort them"
+      "sort": "sort them",
+      "machine": "try the machine"
     },
     "pick": "Pick one, then run it to see.",
     "guessedRight": "You guessed right.",

@@ -1,0 +1,62 @@
+{
+  "title": "Names inside stay inside",
+  "about": "Is the x inside a function the same as the x outside? A few minutes, no code: what a function can see.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "There is an x outside, and an x in the function. What does this write?",
+      "listing": "let x = 100\nfunction double(x) {\n  return x * 2\n}\nprint(double(5))",
+      "choices": [
+        "10",
+        "200",
+        "an error"
+      ],
+      "answer": 0,
+      "hints": [
+        "Inside, x is the value that went in: 5. The x outside is a different one."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What does this write?",
+      "listing": "let x = 100\nfunction bump(x) {\n  x = x + 1\n  return x\n}\nprint(bump(x))\nprint(x)",
+      "choices": [
+        "101, then 100",
+        "101, then 101",
+        "100, then 100"
+      ],
+      "answer": 0,
+      "hints": [
+        "The function gets the value 100 as an x of its own, and changes only that one. The x outside stays 100."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A name made inside a function lives only inside it. What happens here?",
+      "listing": "function hide() {\n  let secret = 7\n}\nhide()\nprint(secret)",
+      "choices": [
+        "an error: secret is not known out here",
+        "it writes 7",
+        "it writes undefined"
+      ],
+      "answer": 0,
+      "hints": [
+        "When the function ends, its own names go. To get a value out, give it back with return."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "And the other way round: can the function see size, a name made outside it?",
+      "listing": "let size = 40\nfunction dot(x) {\n  circle(x, 200, size)\n}",
+      "choices": [
+        "yes: inside can see out",
+        "no: outside cannot be seen",
+        "only if it is a number"
+      ],
+      "answer": 0,
+      "hints": [
+        "A function can see the names around it. Only its own names are hidden from the outside."
+      ]
+    }
+  ]
+}

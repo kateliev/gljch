@@ -1,0 +1,90 @@
+{
+  "title": "Doing or giving back",
+  "about": "Why does let r = circle() give nothing? A few minutes, no code: commands that do, and commands that answer.",
+  "steps": [
+    {
+      "kind": "sort",
+      "say": "Some commands do something: they draw, write, or make a sound. Others work something out and give back a value. Which is each one?",
+      "groups": [
+        "does something",
+        "gives back a value"
+      ],
+      "items": [
+        {
+          "show": "circle(100, 100, 40)",
+          "group": 0
+        },
+        {
+          "show": "Math.max(3, 7)",
+          "group": 1
+        },
+        {
+          "show": "print(\"hi\")",
+          "group": 0
+        },
+        {
+          "show": "rnd(6)",
+          "group": 1
+        },
+        {
+          "show": "cls()",
+          "group": 0
+        },
+        {
+          "show": "Math.round(2.6)",
+          "group": 1
+        },
+        {
+          "show": "\"HI\".toLowerCase()",
+          "group": 1
+        },
+        {
+          "show": "beep()",
+          "group": 0
+        }
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A command that gives nothing back gives `undefined`. What does the second line write?",
+      "listing": "let r = circle(100, 100, 40)\nprint(r)",
+      "choices": [
+        "undefined",
+        "a circle",
+        "40"
+      ],
+      "answer": 0,
+      "hints": [
+        "circle() draws, but it has no return: there is nothing to keep in r."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What does this line do, on a line of its own?",
+      "listing": "Math.max(3, 7)",
+      "choices": [
+        "nothing you can see: the 7 is given back, and nobody keeps it",
+        "writes 7",
+        "draws 7 circles"
+      ],
+      "answer": 0,
+      "hints": [
+        "The answer comes back to this line, and the line does nothing with it. Keep it with let, or put it inside another command."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which one can go in the gap, as the x of a circle?",
+      "listing": "circle(▢, 300, 20)",
+      "choices": [
+        "rnd(800)",
+        "cls()",
+        "beep()"
+      ],
+      "answer": 0,
+      "hints": [
+        "Only a command that gives back a number can stand where a number goes."
+      ]
+    }
+  ]
+}
