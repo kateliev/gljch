@@ -2,6 +2,7 @@
   "title": "Grids",
   "introduces": [],
   "verified": false,
+  "basics": ["from-zero", "signs"],
   "steps": [
     {
       "kind": "run",

@@ -1,0 +1,71 @@
+{
+  "title": "From 0: how code counts",
+  "about": "Why does a loop start at 0? A few minutes, no code: counting the way code counts.",
+  "steps": [
+    {
+      "kind": "loop",
+      "say": "People count from 1. Code counts from 0. This loop starts with i at 0, and goes round while i < 5. Press next round until it stops, and count the rounds.",
+      "from": 0,
+      "test": "<",
+      "to": 5
+    },
+    {
+      "kind": "ask",
+      "say": "How many times did it go round?",
+      "choices": [
+        "5: with i at 0, 1, 2, 3 and 4",
+        "4",
+        "6"
+      ],
+      "answer": 0,
+      "hints": [
+        "Count the boxes that lit up: 0, 1, 2, 3, 4."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What is i the last time round?",
+      "listing": "for (let i = 0; i < 10; i++)",
+      "choices": [
+        "9",
+        "10",
+        "11"
+      ],
+      "answer": 0,
+      "hints": [
+        "It goes round 10 times, but it starts at 0: 0, 1, 2 … 9."
+      ]
+    },
+    {
+      "kind": "list",
+      "say": "A list counts the same way. Its first thing is number 0: `shapes[0]`.",
+      "name": "shapes",
+      "items": [
+        "circle",
+        "square",
+        "line",
+        "dot"
+      ],
+      "at": 2
+    },
+    {
+      "kind": "ask",
+      "say": "A list has 4 things in it. What is the number of the last one?",
+      "choices": [
+        "3: they are 0, 1, 2 and 3",
+        "4",
+        "5"
+      ],
+      "answer": 0,
+      "hints": [
+        "`list.length` is 4, so the last one is `list.length - 1`."
+      ]
+    },
+    {
+      "kind": "cursor",
+      "say": "Put the cursor on the 5 in `i < 5`: the boxes beside it show each i that the loop goes round with.",
+      "code": "cursor.js",
+      "role": "rounds"
+    }
+  ]
+}

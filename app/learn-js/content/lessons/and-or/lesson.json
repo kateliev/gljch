@@ -2,6 +2,7 @@
   "title": "And, or, not",
   "introduces": [],
   "verified": false,
+  "basics": "true-false",
   "steps": [
     {
       "kind": "run",

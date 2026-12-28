@@ -6,6 +6,7 @@
     "text"
   ],
   "verified": false,
+  "basics": "signs",
   "steps": [
     {
       "kind": "run",

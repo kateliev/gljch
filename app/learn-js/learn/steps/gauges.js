@@ -7,7 +7,8 @@
 //   roll   roll rnd(n) as many times as the step's `to`
 //
 // Their lesson.json fields:
-//   slide  min, max, step, from, to, every (a number under the line every so much), unit: "ms"
+//   slide  min, max, step, from, to, every (a number under the line every so much), unit: "ms",
+//          test: ["<", 10] with name (i): the line is marked where i < 10 is true, and says so
 //   ask    choices, answer, show: { gauge, value, more } (see interface/gauges/), and/or
 //          listing: "x = x + 150", code to read (not `code`, which is a file to put in the tab)
 //   count  n, to
@@ -22,6 +23,7 @@ const RIGHT = 600;
 const Y = 84;
 
 const placesOf = (step) => String(step).split('.')[1]?.length ?? 0;
+const TESTS = { '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b, '===': (a, b) => a === b, '!==': (a, b) => a !== b };
 const sameNumber = (a, b) => Math.abs(a - b) < 1e-9;
 
 // --- a line of numbers to slide along
@@ -45,13 +47,35 @@ function lineOf(step, value) {
     ? `<path class="board__reach" d="M${zero} ${Y - 18}H${x}"/><path class="board__head" d="M${x} ${Y - 18}l${value < 0 ? 9 : -9} -7v14z"/>`
     : `<rect class="board__part${unit === 'ms' ? ' is-timed' : ''}" x="${LEFT}" y="${Y - 22}" width="${Math.max(0, x - LEFT).toFixed(2)}" height="12" style="--ms: ${value}"/>`;
   const shown = unit === 'ms' ? `${value} ms` : String(+value.toFixed(places));
-  return `<svg class="board board--line" viewBox="0 0 640 140" role="img" translate="no">
+  const test = step.test ? testOf(step, value, xOf) : null;
+  return `<svg class="board board--line" viewBox="0 0 640 ${test ? 176 : 140}" role="img" translate="no">
+    ${test?.marks ?? ''}
     <path class="board__axis" d="M${LEFT} ${Y}H${RIGHT}"/><path class="board__ruler-ticks" d="${ticks}"/>
     <g class="board__line-labels">${labels}</g>
-    ${reach}
+    ${test ? test.said : reach}
     <circle class="board__handle" cx="${x.toFixed(2)}" cy="${Y}" r="12"/>
     <text class="board__line-value" x="${x.toFixed(2)}" y="${Y - 36}">${escapeHtml(shown)}</text>
   </svg>`;
+}
+
+// Where on the line i < 10 is true, marked under it, and what it is where the handle is.
+function testOf(step, value, xOf) {
+  const [sign, against] = step.test;
+  const name = step.name ?? 'i';
+  const holds = (v) => TESTS[sign](+v.toFixed(placesOf(step.step)), against);
+  let marks = '';
+  let start = null; // where a stretch that holds began
+  for (let v = step.min; v <= step.max + 1e-9; v += step.step) {
+    if (holds(v) && start === null) start = v;
+    const isEnd = !holds(v + step.step) || v + step.step > step.max + 1e-9;
+    if (start !== null && isEnd) {
+      marks += `<path class="board__holds" d="M${xOf(start).toFixed(2)} ${Y}H${xOf(v).toFixed(2)}"/>`;
+      start = null;
+    }
+  }
+  const isTrue = holds(value);
+  const said = `<text class="board__test${isTrue ? ' is-true' : ''}" x="320" y="164">${escapeHtml(`${name} ${sign} ${against}  ·  ${value} ${sign} ${against} → ${isTrue}`)}</text>`;
+  return { marks, said };
 }
 
 export const slide = {

@@ -1,0 +1,69 @@
+{
+  "title": "True and false: &&, ||, !",
+  "about": "What do and, or and not do? A few minutes, no code: switches that are true or false.",
+  "steps": [
+    {
+      "kind": "switches",
+      "say": "A question in code has one of two answers: true or false. `&&` means and: `a && b` is true only when a is true and b is true too. Make it true.",
+      "test": "a && b",
+      "goal": true
+    },
+    {
+      "kind": "switches",
+      "say": "`||` means or: `a || b` is true when a is true, or b is, or both are. Find every way to make it true.",
+      "test": "a || b",
+      "goal": true,
+      "every": true
+    },
+    {
+      "kind": "switches",
+      "say": "`!` means not: it turns true into false, and false into true. Make `!a` true.",
+      "test": "!a",
+      "goal": true,
+      "start": {
+        "a": true
+      }
+    },
+    {
+      "kind": "switches",
+      "say": "Now the other way round: find every way to make `a && b` false.",
+      "test": "a && b",
+      "goal": false,
+      "every": true
+    },
+    {
+      "kind": "ask",
+      "say": "You go out when it is dry || you have a coat. It rains, and you have a coat. Do you go out?",
+      "choices": [
+        "yes: for || one of them is enough",
+        "no: it rains",
+        "only when both are true"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "`while (true)` goes round for as long as its question is true. When does it stop?",
+      "listing": "while (true) {",
+      "choices": [
+        "never, until you press stop",
+        "at once",
+        "after one round"
+      ],
+      "answer": 0,
+      "hints": [
+        "true is always true."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "When is `x > 100 && x < 200` true?",
+      "choices": [
+        "when x is between 100 and 200",
+        "when x is under 100, or over 200",
+        "never"
+      ],
+      "answer": 0
+    }
+  ]
+}

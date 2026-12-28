@@ -2,8 +2,9 @@
   "basics": [
     { "id": "space", "title": "Places and turns", "pages": ["coordinates", "round-and-round"] },
     { "id": "colour", "title": "Colour", "pages": ["colour-wheel"] },
-    { "id": "code", "title": "Reading code", "pages": ["becomes"] },
-    { "id": "numbers", "title": "Numbers", "pages": ["below-zero", "a-little", "left-over", "random"] },
+    { "id": "numbers", "title": "Numbers", "pages": ["from-zero", "signs", "below-zero", "a-little", "left-over", "random"] },
+    { "id": "code", "title": "Reading code", "pages": ["becomes", "comparing"] },
+    { "id": "logic", "title": "Logic", "pages": ["true-false"] },
     { "id": "time", "title": "Time", "pages": ["milliseconds"] }
   ],
   "units": [

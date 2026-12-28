@@ -13,7 +13,8 @@
 //
 // Some numbers say what they are by themselves (meaningAt()): one after % is what
 // is left over, a minus number is below zero, and one between 0 and 1 is a part
-// of one. Math.sin, Math.cos and Math.PI are a turn.
+// of one. Math.sin, Math.cos and Math.PI are a turn. The 5 of i < 5 in a for
+// loop's head is how far it goes round (roundsOf()).
 
 import { isValue } from '../../engine/javascript.js';
 
@@ -99,7 +100,8 @@ function nameBefore(seen) {
 
 // What the number or word at the cursor is for: { meaning, at }, where meaning is
 // { x, y, hue, ms, range } from found (findRoles()), or else what the number says
-// by itself, { remainder }, { below } or { part }, or { turn: 'sin' } for Math.sin.
+// by itself, { remainder }, { below } or { part }, { rounds: [from, last, name] }
+// in a for loop's head, or { turn: 'sin' } for Math.sin.
 // at: where the number or word starts. Or null.
 export function meaningAt(tokens, found, cursor) {
   const touches = ({ at, length = 0 }) => at <= cursor && cursor <= at + length;
@@ -126,7 +128,32 @@ export function meaningAt(tokens, found, cursor) {
   const sign = tokens[dot];
   if (sign?.text === '-' && !isValue(tokens[before(dot)])) value = -value; // in x - 5 the minus is not the number's
   if (sign?.text === '%') return { meaning: { remainder: value }, at: token.at };
+  const loop = roundsOf(tokens, i, before);
+  if (loop) return { meaning: { rounds: loop }, at: token.at };
   if (value < 0) return { meaning: { below: value }, at: token.at };
   if (value > 0 && value < 1) return { meaning: { part: value }, at: token.at };
   return null;
+}
+
+// for (let i = 0; i < 5; i++): with the cursor on the 5, [0, 4, 'i'], the first
+// and the last i that the loop goes round with. Only i < n and i <= n, after the
+// first ; of a for loop's head that starts i at a number. Or null.
+function roundsOf(tokens, i, before) {
+  let sign = before(i);
+  const isAlso = tokens[sign]?.text === '=' && tokens[before(sign)]?.text === '<'; // <= comes as < and =
+  if (isAlso) sign = before(sign);
+  const name = before(sign);
+  const semicolon = before(name);
+  if (tokens[sign]?.text !== '<' || tokens[name]?.kind !== 'word' || tokens[semicolon]?.text !== ';') return null;
+  let k = semicolon;
+  const head = []; // what is between ( and the ;, the last one first
+  for (k = before(k); k >= 0 && tokens[k].text !== '(' && tokens[k].text !== ';'; k = before(k)) head.unshift(tokens[k]);
+  if (tokens[k]?.text !== '(' || tokens[before(k)]?.text !== 'for') return null;
+  const at = head.findIndex((token) => token.text === tokens[name].text);
+  const [equals, first] = [head[at + 1], head[at + 2]];
+  const isNegative = first?.text === '-';
+  const start = Number((isNegative ? head[at + 3] : first)?.text) * (isNegative ? -1 : 1);
+  if (at < 0 || equals?.text !== '=' || !Number.isFinite(start)) return null;
+  const end = Number(tokens[i].text);
+  return [start, isAlso ? end : end - 1, tokens[name].text];
 }

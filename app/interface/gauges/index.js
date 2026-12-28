@@ -6,6 +6,7 @@
 //   ms         a bar of time against seconds (time.js)
 //   range      rnd(n): the n numbers it can give (range.js)
 //   remainder  i % n: a dial of n places (dial.js)
+//   rounds     for (let i = 0; i < 5; i++): each i the loop goes through (rounds.js)
 //   turn       Math.sin, Math.cos, Math.PI: a point going round (turn.js)
 //   below      a minus number, on a line with 0 in the middle (line.js)
 //   part       a number between 0 and 1, on a ruler from 0 to 1 (line.js)
@@ -19,9 +20,10 @@ import { below, part } from './line.js';
 import { time } from './time.js';
 import { dial } from './dial.js';
 import { range } from './range.js';
+import { rounds } from './rounds.js';
 import { turn } from './turn.js';
 
-export const GAUGES = { hue: wheel, ms: time, range, remainder: dial, turn, below, part };
+export const GAUGES = { hue: wheel, ms: time, range, remainder: dial, rounds, turn, below, part };
 const GAP = 10; // between the number and the gauge
 
 // The gauge for what a number is for, first come first: [name, value], or null.

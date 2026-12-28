@@ -4,6 +4,7 @@
     "of"
   ],
   "verified": false,
+  "basics": "from-zero",
   "steps": [
     {
       "kind": "run",

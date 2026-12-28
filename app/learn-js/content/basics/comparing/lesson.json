@@ -1,0 +1,85 @@
+{
+  "title": "Bigger, smaller, the same: < > ===",
+  "about": "What do <, <= and === ask? A few minutes, no code: questions that answer true or false.",
+  "steps": [
+    {
+      "kind": "slide",
+      "say": "`i < 10` asks: is i smaller than 10? The answer is true or false. The thick part of the line is where it is true. Drag i to the first number where it is false.",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "every": 5,
+      "from": 3,
+      "to": 10,
+      "test": [
+        "<",
+        10
+      ]
+    },
+    {
+      "kind": "slide",
+      "say": "`<=` asks: is it smaller, or the same? Drag i to the first number where `i <= 10` is false.",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "every": 5,
+      "from": 3,
+      "to": 11,
+      "test": [
+        "<=",
+        10
+      ]
+    },
+    {
+      "kind": "slide",
+      "say": "`>` asks: is it bigger? Find the smallest x where `x > 300` is true.",
+      "min": 0,
+      "max": 600,
+      "step": 50,
+      "every": 100,
+      "from": 0,
+      "to": 350,
+      "test": [
+        ">",
+        300
+      ],
+      "name": "x"
+    },
+    {
+      "kind": "ask",
+      "say": "Which one asks: is x the same as 300?",
+      "choices": [
+        "x === 300",
+        "x = 300",
+        "x > 300"
+      ],
+      "answer": 0,
+      "hints": [
+        "One = changes x: x becomes 300. Three of them ask (the page = in code)."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "! means not. Is `5 !== 3` true or false?",
+      "choices": [
+        "true: 5 is not 3",
+        "false",
+        "an error"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "The screen is 800 wide. Which one asks: has the circle gone past the right edge?",
+      "choices": [
+        "x > 800",
+        "x < 800",
+        "x === 800"
+      ],
+      "answer": 0,
+      "hints": [
+        "Past the right edge, x is bigger than 800."
+      ]
+    }
+  ]
+}

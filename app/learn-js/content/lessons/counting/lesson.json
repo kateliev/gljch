@@ -4,6 +4,7 @@
     "for"
   ],
   "verified": false,
+  "basics": ["from-zero", "comparing"],
   "steps": [
     {
       "kind": "run",

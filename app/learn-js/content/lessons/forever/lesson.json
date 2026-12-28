@@ -6,6 +6,7 @@
     "frame"
   ],
   "verified": false,
+  "basics": "true-false",
   "steps": [
     {
       "kind": "run",

@@ -207,3 +207,25 @@
 .board__shadow { fill: var(--ink); }
 .board__orbit-mark { font-size: 13px; fill: var(--dim); text-anchor: middle; }
 .board__orbit-end { font-size: 13px; fill: var(--dim); text-anchor: middle; }
+
+/* Counting from 0, which sign goes first, and true and false (learn/steps/counting.js,
+   signs.js, logic.js): buttons like the rest, black when chosen or true. */
+.learn__items { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.learn__item { flex-direction: column; gap: 4px; min-width: 88px; padding: 8px 12px; }
+.learn__item small { min-height: 1em; color: var(--dim); }
+.learn__item.is-tapped { background: var(--fill); color: var(--paper); }
+.learn__item.is-tapped small { color: inherit; }
+.learn__sum { margin: 8px 0 12px; font: 600 22px/1.6 var(--font-code); }
+.learn__worked { color: var(--dim); }
+.learn__worked.is-now { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); }
+.learn__sign { min-width: var(--hit); font-size: 22px; }
+.learn__worked.is-now .is-open { margin-right: -8px; } /* a bracket sits on its number, not a gap away */
+.learn__worked.is-now .is-close { margin-left: -8px; }
+.learn__switches { display: flex; gap: 12px; margin: 8px 0 12px; }
+.learn__switch { gap: 10px; min-width: 120px; font-size: 18px; }
+.learn__switch.is-on { background: var(--fill); color: var(--paper); }
+.learn__answer { display: flex; align-items: center; gap: 12px; font: 600 20px var(--font-code); }
+.learn__answer .learn__switch { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); padding: 0 12px; border: var(--border); }
+.board__holds { stroke: var(--ink); stroke-width: 12; stroke-linecap: round; opacity: 0.35; }
+.board__test { font-size: 18px; text-anchor: middle; fill: var(--dim); }
+.board__test.is-true { fill: var(--ink); }
