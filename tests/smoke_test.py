@@ -1490,14 +1490,23 @@ async def a_sensor_can_be_switched_off_by_hand(g):
 @test
 async def stopping_before_the_answer_leaves_nothing_on(g):
     await g.page.evaluate(SPY)
+    # The answer comes 900 ms after the question, and window.answered says when it has.
+    # The test waits for each thing to happen, not for a fixed time: CI machines are slow.
     await g.page.evaluate("""() => { const { mediaDevices } = navigator; const ask = mediaDevices.getUserMedia;
-        mediaDevices.getUserMedia = async (what) => { await new Promise((resolve) => setTimeout(resolve, 900)); return ask(what); }; }""")
-    await g.run("cls('red')\nwhile (true) { mic(); frame() }", 500)
-    assert "asks for the microphone" in await g.status(), await g.status()
+        mediaDevices.getUserMedia = async (what) => {
+          await new Promise((resolve) => setTimeout(resolve, 900));
+          try { return await ask.call(mediaDevices, what); } finally { window.answered = true; }
+        }; }""")
+    await g.run("cls('red')\nwhile (true) { mic(); frame() }", 0)
+    await g.until("document.querySelector('#status').textContent.includes('asks for the microphone')", timeout=5000)
     await g.esc()
-    await g.page.wait_for_timeout(1000)
-    equal((await live_tracks(g), await g.status()), ([], "stopped"))
-    assert await g.pixel(5, 5) != [255, 0, 0, 255]
+    await g.until("window.answered === true", timeout=10000)  # only then can a track be left on
+    try:
+        await g.until("""tracks.every((track) => track.readyState !== 'live')
+            && document.querySelector('#status').textContent.trim() === 'stopped'""", timeout=5000)
+    except AssertionError:
+        equal((await live_tracks(g), await g.status()), ([], "stopped"))  # says what is wrong
+    assert await g.pixel(5, 5) != [255, 0, 0, 255], await g.pixel(5, 5)
 
 
 LEAKS = {
