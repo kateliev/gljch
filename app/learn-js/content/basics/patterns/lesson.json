@@ -1,0 +1,96 @@
+{
+  "title": "Spot the pattern",
+  "about": "When do you need a loop? A few minutes, no code: seeing what repeats.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "What changes from line to line?",
+      "listing": "circle(100, 300, 40)\ncircle(200, 300, 40)\ncircle(300, 300, 40)\ncircle(400, 300, 40)",
+      "choices": [
+        "only x: it goes up by 100 each time",
+        "everything",
+        "nothing"
+      ],
+      "answer": 0,
+      "hints": [
+        "y is 300 and the size is 40 on every line. Only the first number changes."
+      ]
+    },
+    {
+      "kind": "trace",
+      "say": "A loop can make that pattern: x = 100 + i * 100. Work out x for each i.",
+      "listing": "for (let i = 0; i < 4; i++) {\n  circle(100 + i * 100, 300, 40)\n}",
+      "head": [
+        "i",
+        "x"
+      ],
+      "rows": [
+        [
+          0,
+          100
+        ],
+        [
+          1,
+          200
+        ],
+        [
+          2,
+          300
+        ],
+        [
+          3,
+          400
+        ]
+      ],
+      "ask": 1,
+      "options": [
+        [
+          100,
+          0,
+          200
+        ],
+        [
+          200,
+          100,
+          300
+        ],
+        [
+          300,
+          400,
+          200
+        ],
+        [
+          400,
+          300,
+          500
+        ]
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "1, 2, 4, 8, 16. What is the pattern?",
+      "choices": [
+        "each one is twice the one before: x = x * 2",
+        "each one is 1 more: x = x + 1",
+        "there is none"
+      ],
+      "answer": 0,
+      "hints": [
+        "2 is 1 × 2, 4 is 2 × 2, 8 is 4 × 2."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "When should you look for a pattern?",
+      "choices": [
+        "when you copy a line, paste it, and change one number",
+        "only in maths",
+        "never: copying is quicker"
+      ],
+      "answer": 0,
+      "hints": [
+        "Copied lines with one number changing are a loop waiting to happen."
+      ]
+    }
+  ]
+}

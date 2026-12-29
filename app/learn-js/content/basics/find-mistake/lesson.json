@@ -1,0 +1,56 @@
+{
+  "title": "Find the mistake",
+  "about": "Where do you look when it is wrong? A few minutes, no code: finding bugs.",
+  "steps": [
+    {
+      "kind": "bug",
+      "say": "This should draw 5 circles, but it draws only 4. Tap the wrong line.",
+      "listing": "for (let i = 1; i < 5; i++) {\n  circle(100 + i * 120, 300, 40)\n}",
+      "wrong": 0,
+      "fix": "for (let i = 0; i < 5; i++) {",
+      "found": "With i from 1 while i < 5, it goes round 4 times: 1, 2, 3, 4. Start at 0, the way code counts."
+    },
+    {
+      "kind": "bug",
+      "say": "The ball should turn round at the edge, but it jumps straight to the edge and sticks there. Tap the wrong line.",
+      "listing": "x = x + dx\nif (x = 800) dx = -dx\ncircle(x, 300, 40)",
+      "wrong": 1,
+      "fix": "if (x > 800) dx = -dx",
+      "found": "One = does not ask: it makes x 800, every frame. To ask, use > here: x jumps past 800, and may never be exactly 800."
+    },
+    {
+      "kind": "bug",
+      "say": "This one stops with an error. Tap the wrong line.",
+      "listing": "let size = 40\ncircle(400, 300, sise)",
+      "wrong": 1,
+      "fix": "circle(400, 300, size)",
+      "found": "`sise` is not `size`. The machine says which name it does not know, and on which line."
+    },
+    {
+      "kind": "ask",
+      "say": "Something is wrong, and the machine says so. What first?",
+      "choices": [
+        "read what it says, and look at the line it names",
+        "change lines until it works",
+        "start again"
+      ],
+      "answer": 0,
+      "hints": [
+        "The message says what went wrong, and where. It is a clue, not a telling-off."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Why change only one thing at a time, and then run it?",
+      "choices": [
+        "so you know which change did it",
+        "the machine can only take one change",
+        "it is a rule of JavaScript"
+      ],
+      "answer": 0,
+      "hints": [
+        "Change three things and it works, and you do not know which one fixed it, or if another one broke something."
+      ]
+    }
+  ]
+}

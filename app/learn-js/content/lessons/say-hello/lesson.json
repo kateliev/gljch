@@ -1,6 +1,6 @@
 {
   "title": "Say hello",
-  "basics": "quotes",
+  "basics": ["quotes", "exact-steps", "find-mistake"],
   "introduces": [
     "cls",
     "print",

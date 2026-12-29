@@ -245,6 +245,14 @@
 .board--mix { max-width: 400px; cursor: default; }
 .learn__modes { flex-wrap: wrap; }
 .learn__modes .learn__switch { min-width: 0; }
+.learn__lines { display: grid; padding: 8px 0; font: var(--code) var(--font-code); }
+.learn__line { display: block; width: 100%; padding: 2px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; white-space: pre; cursor: pointer; }
+button.learn__line:hover { background: var(--fill); color: var(--paper); }
+.learn__line.is-fine { color: var(--dim); }
+.learn__line.is-fixed s { display: block; color: var(--error); }
+.learn__line.is-fixed span { display: block; font-weight: 600; }
+.learn__trace { border-collapse: collapse; margin: 0 0 12px; font: 16px var(--font-code); }
+.learn__trace th, .learn__trace td { padding: 4px 12px; border: var(--border); text-align: left; }
 .board__holds { stroke: var(--ink); stroke-width: 12; stroke-linecap: round; opacity: 0.35; }
 .board__test { font-size: 18px; text-anchor: middle; fill: var(--dim); }
 .board__test.is-true { fill: var(--ink); }

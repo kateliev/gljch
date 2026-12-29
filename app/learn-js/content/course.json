@@ -7,6 +7,7 @@
     { "id": "machines", "title": "Machines: in and out", "pages": ["in-and-out", "guess-the-rule", "doing-or-giving", "names-inside", "machines-inside"] },
     { "id": "code", "title": "Reading code", "pages": ["becomes", "comparing"] },
     { "id": "logic", "title": "Logic", "pages": ["true-false"] },
+    { "id": "thinking", "title": "How programmers think", "pages": ["exact-steps", "small-parts", "patterns", "by-hand", "find-mistake"] },
     { "id": "time", "title": "Animation and time", "pages": ["milliseconds", "many-pictures", "speed", "bouncing", "by-the-clock", "easing"] }
   ],
   "units": [

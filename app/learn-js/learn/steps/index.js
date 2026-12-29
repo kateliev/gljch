@@ -25,6 +25,7 @@ import { sort } from './sort.js';
 import { machine } from './machine.js';
 import { frames } from './frames.js';
 import { mix } from './mix.js';
+import { bug, trace } from './thinking.js';
 
 const plain = {}; // the text, the code and the check are enough
 
@@ -32,11 +33,12 @@ const plain = {}; // the text, the code and the check are enough
 // The basics', with no code to write: drag, read, tap and point (board.js),
 // spin, pick, aim and cursor (wheel.js), slide, ask, count and roll (gauges.js),
 // orbit (orbit.js), loop and list (counting.js), first (signs.js), switches
-// (logic.js), sort (sort.js), machine (machine.js), frames (frames.js)
-// and mix (mix.js). A kind may also have place(number, s): what the number at
+// (logic.js), sort (sort.js), machine (machine.js), frames (frames.js),
+// mix (mix.js), and bug and trace (thinking.js).
+// A kind may also have place(number, s): what the number at
 // the cursor in the code is for (editor/roles.js).
 export const KINDS = {
   run: plain, fix: plain, write: plain, break: plain, example: plain, predict, tweak, gap, order, dare, keep,
   drag, read, tap, point, spin, pick, aim, cursor, slide, ask, count, roll, orbit, loop, list, first, switches,
-  sort, machine, frames, mix,
+  sort, machine, frames, mix, bug, trace,
 };

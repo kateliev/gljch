@@ -1,6 +1,6 @@
 {
   "title": "A command of your own",
-  "basics": ["in-and-out", "names-inside"],
+  "basics": ["in-and-out", "names-inside", "small-parts"],
   "introduces": [
     "function"
   ],

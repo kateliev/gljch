@@ -88,6 +88,10 @@
       "screen": "screen: like two projectors on one wall, lighter and lighter. Black changes nothing.",
       "difference": "difference: the gap between the two colours. The same colours make black."
     },
+    "bugTap": "Tap the line that is wrong.",
+    "bugFine": "That line does what it says. Look for the one that does not.",
+    "traceTap": "Work out the row, then tap its value.",
+    "traceWrong": "Not that one. Work it out from the row above, and the code.",
     "framesButton": "next frame",
     "framesAgain": "from the start",
     "framesAt": "frame {n}",
@@ -129,7 +133,9 @@
       "sort": "sort them",
       "machine": "try the machine",
       "frames": "frame by frame",
-      "mix": "mix it"
+      "mix": "mix it",
+      "bug": "find the bug",
+      "trace": "by hand"
     },
     "pick": "Pick one, then run it to see.",
     "guessedRight": "You guessed right.",

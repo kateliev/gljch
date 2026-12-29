@@ -1,0 +1,132 @@
+{
+  "title": "Follow it by hand",
+  "about": "What will this loop do? A few minutes, no code: being the machine, with a table.",
+  "steps": [
+    {
+      "kind": "trace",
+      "say": "Be the machine. Each round, total gets i added to it. Work out total after each round.",
+      "listing": "let total = 0\nfor (let i = 1; i <= 4; i++) {\n  total = total + i\n}",
+      "head": [
+        "i",
+        "total"
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          10
+        ]
+      ],
+      "ask": 1,
+      "options": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          3,
+          2,
+          4
+        ],
+        [
+          6,
+          5,
+          9
+        ],
+        [
+          10,
+          7,
+          14
+        ]
+      ]
+    },
+    {
+      "kind": "trace",
+      "say": "This one goes round while x < 50. Work out x after each round.",
+      "listing": "let x = 1\nwhile (x < 50) {\n  x = x * 3\n}",
+      "head": [
+        "round",
+        "x"
+      ],
+      "rows": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          3,
+          27
+        ],
+        [
+          4,
+          81
+        ]
+      ],
+      "ask": 1,
+      "options": [
+        [
+          3,
+          4,
+          1
+        ],
+        [
+          9,
+          6,
+          27
+        ],
+        [
+          27,
+          12,
+          81
+        ],
+        [
+          81,
+          30,
+          243
+        ]
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Why does it stop with x at 81?",
+      "choices": [
+        "81 < 50 is false, so the loop ends",
+        "81 is the biggest number",
+        "it went round 4 times"
+      ],
+      "answer": 0,
+      "hints": [
+        "The test is asked before every round. 27 < 50 is true, so it goes round once more, to 81."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Why do programmers follow code by hand?",
+      "choices": [
+        "to see what the machine will do, step by step, and where it differs from what they meant",
+        "because computers are slow",
+        "to learn the code by heart"
+      ],
+      "answer": 0,
+      "hints": [
+        "A table on paper is one of the best tools there is. Many mistakes show up in the second or third row."
+      ]
+    }
+  ]
+}

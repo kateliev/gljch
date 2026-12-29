@@ -1,0 +1,68 @@
+{
+  "title": "Exact steps",
+  "about": "Why doesn't the machine do what I meant? A few minutes, no code: a program is exact steps, in order.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "A program is a list of steps, and the machine does them exactly, in order, from the top. What is on the screen at the end?",
+      "listing": "circle(400, 300, 50)\ncls()",
+      "choices": [
+        "nothing: cls() wipes the circle straight after",
+        "a circle",
+        "a circle, then nothing, then a circle"
+      ],
+      "answer": 0,
+      "hints": [
+        "The circle is drawn, then cls() clears the screen. The order of the lines is the order of what happens."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What happens with this line?",
+      "listing": "prnt(\"hi\")",
+      "choices": [
+        "an error: the machine does not guess what you meant",
+        "it writes hi",
+        "it writes prnt"
+      ],
+      "answer": 0,
+      "hints": [
+        "prnt is not a command it knows. A person would guess print; a machine never guesses."
+      ]
+    },
+    {
+      "kind": "bug",
+      "say": "This should draw a red circle, but the circle comes out white. Tap the line that is wrong.",
+      "listing": "cls()\ncircle(400, 300, 80)\ncolor(\"red\")",
+      "wrong": 2,
+      "fix": "color(\"red\")  // move this line up, above circle()",
+      "found": "`color()` changes the colour of what is drawn after it. Here it comes too late: the circle is already drawn. Put it before `circle()`."
+    },
+    {
+      "kind": "ask",
+      "say": "Your program does something you did not expect. Who is right?",
+      "choices": [
+        "the program: it did exactly what the code says, so find the line that says it",
+        "the machine made a mistake",
+        "nobody: it is random"
+      ],
+      "answer": 0,
+      "hints": [
+        "Programs do what is written, not what is meant. That is good news: the answer is always in the code."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A robot is told: walk to the door. Which is closer to how a program has to say it?",
+      "choices": [
+        "turn left, take 5 steps, stop, turn right, take 3 steps",
+        "go to the door",
+        "door"
+      ],
+      "answer": 0,
+      "hints": [
+        "A program is made of small, exact steps that leave nothing to guess."
+      ]
+    }
+  ]
+}

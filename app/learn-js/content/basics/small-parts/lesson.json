@@ -1,0 +1,71 @@
+{
+  "title": "Small parts, small steps",
+  "about": "Where do you start with a big program? A few minutes, no code: breaking it into parts.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "You want to draw a house. What is the first thing to do?",
+      "choices": [
+        "split it into parts: a square for the walls, a triangle for the roof, a door, a window",
+        "write the whole program at once",
+        "look for a house command"
+      ],
+      "answer": 0,
+      "hints": [
+        "A big thing is hard. Many small things, each one easy, are not."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Now you want a street of five houses. Which plan is best?",
+      "choices": [
+        "a house(x, y) function, called five times",
+        "copy the house lines five times and change the numbers",
+        "five programs"
+      ],
+      "answer": 0,
+      "hints": [
+        "Make one part once, and use it many times. Change the house, and the whole street changes."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A clock: a round face, 12 marks, two hands. Which part is a loop?",
+      "choices": [
+        "the 12 marks: the same mark, turned a little each time",
+        "the face",
+        "the hands"
+      ],
+      "answer": 0,
+      "hints": [
+        "When the same thing happens again and again, with one number changing, it is a loop."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A game: a ship that moves, enemies, shots and a score. What do you make first?",
+      "choices": [
+        "the ship, moving with the keys, and nothing else",
+        "all of it, then run it once at the end",
+        "the score"
+      ],
+      "answer": 0,
+      "hints": [
+        "Start with the smallest part that works, and run it. Then add one part at a time, and run it each time."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Why run it after every small change?",
+      "choices": [
+        "if it breaks, the mistake is in the part you just added",
+        "the machine forgets the code otherwise",
+        "it is faster"
+      ],
+      "answer": 0,
+      "hints": [
+        "After a small change, there is only a small place to look."
+      ]
+    }
+  ]
+}
