@@ -1,0 +1,67 @@
+{
+  "title": "Bouncing: turn the speed round",
+  "about": "How does a ball bounce off the edge? A few minutes, no code: dx = -dx.",
+  "steps": [
+    {
+      "kind": "frames",
+      "say": "At the edge, `dx = -dx` turns the speed round: the same speed, the other way. Step until it comes back.",
+      "listing": "let x = 600\nlet dx = 80\nwhile (true) {\n  cls()\n  circle(x, 300, 40)\n  x = x + dx\n  if (x > 800 || x < 0) dx = -dx\n  frame()\n}",
+      "x": 600,
+      "v": 80,
+      "count": 6,
+      "bounce": true
+    },
+    {
+      "kind": "ask",
+      "say": "dx is 5. What is it after `dx = -dx`? And after `dx = -dx` again?",
+      "choices": [
+        "-5, and then 5 again",
+        "-5, and then -5",
+        "0, and then 5"
+      ],
+      "answer": 0,
+      "hints": [
+        "Minus a minus is a plus: -(-5) is 5."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "The screen is 800 wide. Which test asks: has it gone past the right edge?",
+      "choices": [
+        "x > 800",
+        "x < 800",
+        "x === 800"
+      ],
+      "answer": 0,
+      "hints": [
+        "x jumps by dx at a time, so it may never be exactly 800. Ask if it is past it."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which one catches both edges?",
+      "choices": [
+        "x < 0 || x > 800",
+        "x < 0 && x > 800",
+        "x > 0 || x < 800"
+      ],
+      "answer": 0,
+      "hints": [
+        "|| is or: either one is enough. With && it would have to be past both at once, which never happens."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A ball should bounce off the floor, the bottom of the screen. Which one changes?",
+      "choices": [
+        "dy, the speed down: y gets bigger going down",
+        "dx, the speed across",
+        "both, every time"
+      ],
+      "answer": 0,
+      "hints": [
+        "Up and down is y. Hitting the floor turns round only the speed in y."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "By frame or by the clock",
+  "about": "Why does an animation run slower on an old phone? A few minutes, no code: frames and seconds.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "A slow computer manages only 30 frames a second, not 60. How fast does `x = x + 2` move now?",
+      "choices": [
+        "half as fast: 60 a second, not 120",
+        "just as fast",
+        "twice as fast"
+      ],
+      "answer": 0,
+      "hints": [
+        "The speed is in frames. Fewer frames a second, less distance in a second."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`time()` is how many seconds the program has been running. With `x = time() * 100`, where is the circle after 2 seconds?",
+      "choices": [
+        "at 200, on any computer",
+        "it depends on the computer",
+        "at 2"
+      ],
+      "answer": 0,
+      "hints": [
+        "time() counts real seconds, not frames: after 2 seconds it is 2, fast computer or slow."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What is x after 3 seconds?",
+      "listing": "let x = 50 + time() * 100",
+      "choices": [
+        "350",
+        "300",
+        "153"
+      ],
+      "answer": 0,
+      "hints": [
+        "Times first: 3 * 100 is 300. Then 50 + 300."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which one moves at the same speed on every computer?",
+      "choices": [
+        "x = time() * 100",
+        "x = x + 2",
+        "x = x * 2"
+      ],
+      "answer": 0,
+      "hints": [
+        "Only the one that uses time() goes by the clock."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Then why do so many programs use x = x + dx?",
+      "choices": [
+        "it is simple, and it can bounce and change speed easily",
+        "it is always faster",
+        "time() is hard to type"
+      ],
+      "answer": 0,
+      "hints": [
+        "Both ways are good. Games often move by frame, and work out how long the last frame took, to make up for it."
+      ]
+    }
+  ]
+}

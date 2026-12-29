@@ -1,0 +1,62 @@
+{
+  "title": "Speed: x = x + 2",
+  "about": "What makes something fast or slow? A few minutes, no code: speed is how far it goes in one frame.",
+  "steps": [
+    {
+      "kind": "frames",
+      "say": "Speed is how far something goes in one frame. Here it is dx, for how much x changes: each round, x = x + dx moves the circle dx to the right.",
+      "listing": "let x = 100\nlet dx = 40\nwhile (true) {\n  cls()\n  circle(x, 300, 40)\n  x = x + dx\n  frame()\n}",
+      "x": 100,
+      "v": 40,
+      "count": 6
+    },
+    {
+      "kind": "ask",
+      "say": "There are about 60 frames a second. How far does `x = x + 2` move it in one second?",
+      "choices": [
+        "120",
+        "2",
+        "60"
+      ],
+      "answer": 0,
+      "hints": [
+        "2 in every frame, 60 frames: 2 × 60 is 120."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which one moves it to the left?",
+      "choices": [
+        "x = x - 3",
+        "x = x + 3",
+        "x = x * 3"
+      ],
+      "answer": 0,
+      "hints": [
+        "Smaller x is further left, so x has to get smaller every frame."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "The screen is 800 wide. At 4 in a frame and 60 frames a second, about how long does it take to cross?",
+      "choices": [
+        "about 3 seconds",
+        "about 200 seconds",
+        "about 4 seconds"
+      ],
+      "answer": 0,
+      "hints": [
+        "4 × 60 is 240 a second. 800 / 240 is about 3.3."
+      ]
+    },
+    {
+      "kind": "frames",
+      "say": "Speed can change too. Here dx gets 2 bigger in every frame: the circle goes faster and faster, the way things fall.",
+      "listing": "let x = 100\nlet dx = 0\nwhile (true) {\n  cls()\n  circle(x, 300, 40)\n  dx = dx + 2\n  x = x + dx\n  frame()\n}",
+      "x": 100,
+      "v": 0,
+      "a": 2,
+      "count": 10
+    }
+  ]
+}

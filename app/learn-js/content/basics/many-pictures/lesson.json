@@ -1,0 +1,73 @@
+{
+  "title": "Many still pictures",
+  "about": "How does a picture move? A few minutes, no code: an animation is still pictures, one after another.",
+  "steps": [
+    {
+      "kind": "frames",
+      "say": "Nothing on a screen really moves. An animation is many still pictures, shown one after another, fast. Each round of this loop makes one picture: a frame. Step through them.",
+      "listing": "let x = 100\nwhile (true) {\n  cls()\n  circle(x, 300, 40)\n  x = x + 60\n  frame()\n}",
+      "x": 100,
+      "v": 60,
+      "count": 8,
+      "strip": true
+    },
+    {
+      "kind": "ask",
+      "say": "`frame()` shows the picture, then waits about 16 milliseconds. About how many pictures is that in a second?",
+      "choices": [
+        "about 60",
+        "16",
+        "1000"
+      ],
+      "answer": 0,
+      "hints": [
+        "1000 milliseconds in a second, 16 for each picture: 1000 / 16 is about 60."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Films show 24 pictures a second, screens often 60. Why do we see movement, and not jumps?",
+      "choices": [
+        "pictures that come fast enough join up into movement, in the eye and the brain",
+        "the pictures slide on the screen",
+        "each picture is a little blurred"
+      ],
+      "answer": 0,
+      "hints": [
+        "From about 10 to 12 pictures a second, the brain starts to see movement. More pictures look smoother."
+      ]
+    },
+    {
+      "kind": "frames",
+      "say": "Here there is no `cls()`. Nothing wipes the last picture, so each new circle is drawn on top of all the old ones. Step through it.",
+      "listing": "let x = 100\nwhile (true) {\n  circle(x, 300, 40)\n  x = x + 60\n  frame()\n}",
+      "x": 100,
+      "v": 60,
+      "count": 8,
+      "clear": false
+    },
+    {
+      "kind": "ask",
+      "say": "So what does `cls()` do in an animation?",
+      "choices": [
+        "wipes the last picture, so that only the new one shows",
+        "stops the animation",
+        "makes it faster"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "In which order does one round of the loop go?",
+      "choices": [
+        "wipe, draw, move, show",
+        "draw, show, wipe, move",
+        "move, show, draw, wipe"
+      ],
+      "answer": 0,
+      "hints": [
+        "cls() wipes, circle() draws, x = x + 60 moves it for next time, and frame() shows the picture."
+      ]
+    }
+  ]
+}

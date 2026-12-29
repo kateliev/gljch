@@ -238,6 +238,10 @@
 .learn__tried { display: grid; grid-template-columns: max-content max-content; gap: 4px 16px; margin: 0 0 12px; font: 16px var(--font-code); }
 .learn__tried div { display: contents; }
 .learn__tried b::before { content: "→ "; font-weight: 400; color: var(--dim); }
+.board--frames { cursor: default; }
+.learn__strip { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+.learn__strip figure { margin: 0; text-align: center; font: 12px var(--font-code); color: var(--dim); }
+.board--thumb { width: 72px; margin: 0; cursor: default; }
 .board__holds { stroke: var(--ink); stroke-width: 12; stroke-linecap: round; opacity: 0.35; }
 .board__test { font-size: 18px; text-anchor: middle; fill: var(--dim); }
 .board__test.is-true { fill: var(--ink); }

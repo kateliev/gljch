@@ -79,6 +79,10 @@
     "switchesWays": "Found {n} of {all}:",
     "sortHelp": "Tap the one that each of them is.",
     "sortWrong": "{item} is not {group}. Look again.",
+    "framesButton": "next frame",
+    "framesAgain": "from the start",
+    "framesAt": "frame {n}",
+    "framesHelp": "Press next frame, up to frame {count}.",
     "machineFeed": "Tap a value to put it in.",
     "machinePick": "What is inside? Pick one.",
     "machineOther": "Not that one: for {call} it would give {picked}, and the machine gives {real}.",
@@ -114,7 +118,8 @@
       "first": "work it out",
       "switches": "switch it",
       "sort": "sort them",
-      "machine": "try the machine"
+      "machine": "try the machine",
+      "frames": "frame by frame"
     },
     "pick": "Pick one, then run it to see.",
     "guessedRight": "You guessed right.",

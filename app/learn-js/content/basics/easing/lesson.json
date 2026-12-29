@@ -1,0 +1,67 @@
+{
+  "title": "Easing: slowing down to stop",
+  "about": "How does a thing glide to a stop? A few minutes, no code: a part of the way that is left.",
+  "steps": [
+    {
+      "kind": "frames",
+      "say": "Here the circle goes a part of the way that is left, in every frame: a fifth, 0.2. Far from the goal, that is a big step. Close to it, a tiny one. Step through it.",
+      "listing": "let x = 100\nwhile (true) {\n  cls()\n  circle(x, 300, 40)\n  x = x + (700 - x) * 0.2\n  frame()\n}",
+      "x": 100,
+      "goal": 700,
+      "k": 0.2,
+      "count": 10
+    },
+    {
+      "kind": "ask",
+      "say": "x is 100, the goal is 700, and each frame it goes 0.1 of the way that is left. What is x in the next frame?",
+      "choices": [
+        "160",
+        "170",
+        "800"
+      ],
+      "answer": 0,
+      "hints": [
+        "What is left is 600. 600 * 0.1 is 60. 100 + 60."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Does it ever get exactly to 700?",
+      "choices": [
+        "not quite: each step is a part of what is left, but soon you cannot see the difference",
+        "yes, after 10 frames",
+        "no, it stops halfway"
+      ],
+      "answer": 0,
+      "hints": [
+        "The gap gets smaller every time, without ever being taken all at once. After a few dozen frames it is far too small to see."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "What happens with 0.5 instead of 0.1?",
+      "choices": [
+        "it gets there faster, and slows down sooner",
+        "it goes past the goal",
+        "nothing changes"
+      ],
+      "answer": 0,
+      "hints": [
+        "Half of what is left in every frame: big steps, quickly getting small."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Where is easing used?",
+      "choices": [
+        "menus that slide in, a camera that follows a player, a needle that settles",
+        "only in games",
+        "nowhere: it is too slow"
+      ],
+      "answer": 0,
+      "hints": [
+        "Things in the real world speed up and slow down. Easing makes movement on a screen feel the same."
+      ]
+    }
+  ]
+}
