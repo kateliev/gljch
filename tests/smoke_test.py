@@ -29,6 +29,7 @@ from playwright.async_api import Error as PlaywrightError, async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from serve import make_server  # noqa: E402
+from pages import PAGES  # noqa: E402
 
 EXAMPLES = json.loads((ROOT / "app/interface/content/examples/index.json").read_text("utf-8"))
 SHOTS = ROOT / "tests" / "shots"
@@ -213,6 +214,8 @@ async def english_tips(g):
         if "help" not in path.parts and "language" not in path.parts
         for match in TITLE_IN_SOURCE.finditer(path.read_text("utf-8"))
     }
+    for make in PAGES.values():  # learn-js and the other made pages have tips of their own
+        in_files |= {match[1] for match in TITLE_IN_SOURCE.finditer(make(ROOT / "app"))}
     in_page = await g.page.evaluate("""async () => {
         const { translateTips } = await import('/interface/language/index.js');
         const { offer } = await import('/interface/content/offer.js');
@@ -396,7 +399,9 @@ async def a_lesson_translation_never_changes_the_code(g):
     english_texts = json.loads((LEARN / "learn.json").read_text("utf-8"))
     english_words = json.loads((LEARN / "words.json").read_text("utf-8"))
     units = json.loads((LEARN / "course.json").read_text("utf-8"))["units"]
+    topics = json.loads((LEARN / "course.json").read_text("utf-8"))["basics"]
     every = {lesson_id: lesson for lesson_id, _, lesson in lessons()}
+    basics = {page: json.loads((LEARN / "basics" / page / "lesson.json").read_text("utf-8")) for topic in topics for page in topic["pages"]}
     for folder in LEARN_LANGUAGES:
         wrong = []
 
@@ -413,7 +418,10 @@ async def a_lesson_translation_never_changes_the_code(g):
             same("learn.json " + ".".join(path), english, said.get(path))
 
         course = json.loads((folder / "course.json").read_text("utf-8"))
-        equal(set(course), {unit["id"] for unit in units})
+        equal(set(course), {unit["id"] for unit in units} | {"basics"})
+        equal(set(course["basics"]), {topic["id"] for topic in topics})
+        for topic in topics:
+            same(f"course.json basics.{topic['id']}", topic["title"], course["basics"][topic["id"]])
         for unit in units:
             for key in ("title", "about"):
                 same(f"course.json {unit['id']}.{key}", unit[key], course[unit["id"]].get(key))
@@ -445,6 +453,37 @@ async def a_lesson_translation_never_changes_the_code(g):
                         wrong.append(f"{where}: {len(theirs)} {key}, not {len(english)}")
                     for n, (one, other) in enumerate(zip(english, theirs), 1):
                         same(f"{where} {key} {n}", one, other)
+
+        # The basics: the words of every step. Choices, names and the like that are
+        # only code may be left out, and then stay as they are.
+        must = ("say", "hints", "found")
+        may = ("choices", "groups", "names", "fix", "head")
+        equal(sorted(path.stem for path in (folder / "basics").glob("*.json")), sorted(basics))
+        for page_id, page in basics.items():
+            own = json.loads((folder / "basics" / f"{page_id}.json").read_text("utf-8"))
+            for key in ("title", "about"):
+                same(f"basics {page_id} {key}", page[key], own.get(key))
+            if len(own.get("steps", [])) != len(page["steps"]):
+                wrong.append(f"basics {page_id}: {len(own.get('steps', []))} steps, not {len(page['steps'])}")
+                continue
+            for i, (step, ours) in enumerate(zip(page["steps"], own["steps"]), 1):
+                where = f"basics {page_id}, step {i}"
+                if not set(ours) <= {key for key in (*must, *may) if key in step}:
+                    wrong.append(f"{where}: has {sorted(ours)}")
+                for key in must:
+                    if key in step and key not in ours:
+                        wrong.append(f"{where}: no {key}")
+                for key in (*must, *may):
+                    english, theirs = step.get(key), ours.get(key)
+                    if theirs is None:
+                        continue
+                    if isinstance(english, str):
+                        same(f"{where} {key}", english, theirs)
+                    elif len(english) != len(theirs):
+                        wrong.append(f"{where}: {len(theirs)} {key}, not {len(english)}")
+                    else:
+                        for n, (one, other) in enumerate(zip(english, theirs), 1):
+                            same(f"{where} {key} {n}", one, other)
         equal((folder.name, wrong), (folder.name, []))
 
 
