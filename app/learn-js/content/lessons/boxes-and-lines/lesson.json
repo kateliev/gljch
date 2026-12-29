@@ -6,6 +6,7 @@
     "thick"
   ],
   "verified": false,
+  "basics": ["corners-and-sizes", "layers"],
   "steps": [
     {
       "kind": "run",

@@ -350,11 +350,25 @@ async def a_lesson_uses_only_words_it_or_one_before_has_introduced(g):
     equal(wrong, [])
 
 
+def basics_pages():
+    """Every page of the basics in topic order."""
+    course = json.loads((LEARN / "course.json").read_text("utf-8"))
+    for topic in course["basics"]:
+        for page_id in topic["pages"]:
+            folder = LEARN / "basics" / page_id
+            yield page_id, folder, json.loads((folder / "lesson.json").read_text("utf-8"))
+
+
 @test
 async def every_lesson_is_whole(g):
     kinds = set(re.findall(r"\w+", STEP_KINDS.search((ROOT / "app/learn-js/learn/steps/index.js").read_text("utf-8"))[1])) - {"plain"}
+    known_basics = {page_id for page_id, *_ in basics_pages()}
     wrong = []
     for lesson_id, folder, lesson in lessons():
+        linked = lesson.get("basics", [])
+        for basic_id in ([linked] if isinstance(linked, str) else linked):
+            if basic_id not in known_basics:
+                wrong.append(f"{lesson_id}: links to unknown basic {basic_id}")
         used = {step.get(key) for step in lesson["steps"] for key in ("code", "solution")}
         wrong += [f"{lesson_id}/{path.name} is not used" for path in folder.glob("*.js") if path.name not in used]
         for i, step in enumerate(lesson["steps"], 1):
@@ -371,6 +385,111 @@ async def every_lesson_is_whole(g):
             if not step.get("say"):
                 wrong.append(f"{where}: says nothing")
     equal(wrong, [])
+
+
+@test
+async def every_basic_is_whole(g):
+    kinds = set(re.findall(r"\w+", STEP_KINDS.search((ROOT / "app/learn-js/learn/steps/index.js").read_text("utf-8"))[1])) - {"plain"}
+    pages = list(basics_pages())
+    equal({page_id for page_id, *_ in pages}, {path.name for path in (LEARN / "basics").iterdir() if path.is_dir()})
+    wrong = []
+    for page_id, folder, page in pages:
+        for key in ("title", "about"):
+            if not isinstance(page.get(key), str) or not page[key].strip():
+                wrong.append(f"basics/{page_id}: missing {key}")
+        used = {step.get("code") for step in page["steps"] if "code" in step}
+        wrong += [f"basics/{page_id}/{code} does not exist" for code in sorted(used) if not (folder / code).is_file()]
+        wrong += [f"basics/{page_id}/{path.name} is not used" for path in folder.glob("*.js") if path.name not in used]
+        for i, step in enumerate(page["steps"], 1):
+            where = f"basics/{page_id}, step {i}"
+            kind = step.get("kind")
+            if kind not in kinds:
+                wrong.append(f"{where}: no kind {kind}")
+            if not step.get("say"):
+                wrong.append(f"{where}: says nothing")
+            if "choices" in step:
+                choices = step["choices"]
+                if not 0 <= step.get("answer", -1) < len(choices):
+                    wrong.append(f"{where}: answer out of range")
+                if "swapped" in step and (not 0 <= step["swapped"] < len(choices) or step["swapped"] == step.get("answer")):
+                    wrong.append(f"{where}: invalid swapped")
+            if kind == "sort":
+                groups = step.get("groups", [])
+                if len(groups) < 2 or not step.get("items") or any(not 0 <= item.get("group", -1) < len(groups) for item in step["items"]):
+                    wrong.append(f"{where}: invalid sort groups or items")
+            if kind == "list" and not 0 <= step.get("at", -1) < len(step.get("items", [])):
+                wrong.append(f"{where}: list index out of range")
+            if kind == "bug":
+                lines = step.get("listing", "").splitlines()
+                if not 0 <= step.get("wrong", -1) < len(lines) or not step.get("fix") or not step.get("found"):
+                    wrong.append(f"{where}: invalid bug step")
+            if kind == "trace":
+                head, rows, options, ask = step.get("head", []), step.get("rows", []), step.get("options", []), step.get("ask", -1)
+                if not (0 <= ask < len(head) and rows and len(rows) == len(options)):
+                    wrong.append(f"{where}: invalid trace shape")
+                elif any(len(row) != len(head) or row[ask] not in opts for row, opts in zip(rows, options)):
+                    wrong.append(f"{where}: trace row answer missing from options")
+    equal(wrong, [])
+
+
+@test
+async def a_basic_visit_keeps_the_lesson_tab(g):
+    await g.page.evaluate("() => localStorage.setItem('gljch.learn-js.progress', JSON.stringify({ opened: ['say-hello', 'paint-it'] }))")
+    await g.page.goto(g.page.url.split("#")[0].replace(HOME, "learn-js/"))
+    await g.page.wait_for_selector("[data-start]", state="attached")
+    await g.page.click("[data-start='paint-it']")
+    equal(await g.page.input_value(NAME), "paint-it.js")
+    # Visiting a basic with a cursor step must not eat an untouched lesson tab, and leaves it clean on return.
+    await g.page.click("#page-learn [data-basic='colour-wheel']")
+    await g.until("document.querySelector('#page-basics h2')?.textContent.includes('360')")
+    await g.page.click("#page-basics .learn__dot >> nth=7")
+    equal(await g.page.input_value(NAME), "colour-wheel.js")
+    await g.page.click("#page-basics [data-finish]")
+    equal(await g.page.input_value(NAME), "paint-it.js")
+    tabs = await g.page.evaluate("() => [...document.querySelectorAll('.tab__name')].map((el) => el.value)")
+    assert "colour-wheel.js" not in tabs, tabs
+    # And an edited lesson tab comes back with the learner's edits intact.
+    await g.page.fill(CODE, 'cls("orange")\n')
+    await g.page.click("#page-learn [data-basic='colour-wheel']")
+    await g.page.click("#page-basics .learn__dot >> nth=7")
+    equal(await g.page.input_value(NAME), "colour-wheel.js")
+    await g.page.click("#page-basics [data-return]")
+    equal(await g.page.input_value(NAME), "paint-it.js")
+    equal(await g.code(), 'cls("orange")\n')
+    # The new corners-and-sizes page and radian orbit step render and pass interactively.
+    basic_done = "(i) => document.querySelectorAll('#page-basics .learn__dot')[i].classList.contains('is-passed')"
+    await g.page.click("#tab-basics")
+    await g.page.click("[data-basic='corners-and-sizes']")
+    await g.page.click("#page-basics .learn__dot >> nth=1")
+    await g.page.click("#page-basics .learn__choices button:has-text('w 300, h 150')")
+    await g.until(basic_done, 1, timeout=3000)
+    await g.page.click("#page-basics [data-map]")
+    await g.page.click("[data-basic='round-and-round']")
+    await g.page.click("#page-basics .learn__dot >> nth=5")
+    assert "π/2" in await g.page.text_content("#page-basics svg.board--orbit")
+    # On a narrow screen (< 1100px), cursor and point steps offer peek buttons and reopen #help on pass.
+    await g.page.set_viewport_size({"width": 600, "height": 800})
+    await g.page.click("#page-basics .learn__dot >> nth=7")
+    await g.page.click("#page-basics [data-peek-code]")
+    assert await g.page.is_hidden("#help")
+    await g.page.click(CODE)
+    await g.page.evaluate("""() => {
+        const el = document.querySelector('.editor__page.is-open .editor__input');
+        const at = el.value.indexOf('sin') + 1;
+        el.focus();
+        el.setSelectionRange(at, at);
+        el.dispatchEvent(new Event('keyup', { bubbles: true }));
+    }""")
+    await g.until("!document.querySelector('#help').hidden", timeout=4000)
+    await g.until(basic_done, 7, timeout=3000)
+    await g.page.click("#page-basics [data-map]")
+    await g.page.click("[data-basic='coordinates']")
+    await g.page.click("#page-basics .learn__dot >> nth=6")
+    await g.page.click("#page-basics [data-peek-screen]")
+    assert await g.page.is_hidden("#help")
+    await g.page.mouse.click(200, 400)
+    await g.until("!document.querySelector('#help').hidden", timeout=4000)
+    await g.until(basic_done, 6, timeout=3000)
 
 
 LEARN_LANGUAGES = [path for path in (LEARN / "languages").iterdir() if path.is_dir()]

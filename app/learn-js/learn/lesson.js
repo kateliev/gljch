@@ -17,7 +17,7 @@ const isTabOf = (lesson, name = '') => new RegExp(`^${lesson.id}(?:-\\d+)?\\.js$
 // draws what a run changes, refresh() everything. remember(place): where the
 // learner is, to come back to. returning(): a page of the basics was opened from
 // a lesson, and finishing it goes back there.
-export function createLesson({ progress, help, find, refresh, update, remember = (place) => { progress.at = place; }, returning = () => false }) {
+export function createLesson({ progress, help, find, refresh, update, remember = (place) => { progress.at = place; }, returning = () => false, onTab = () => {} }) {
   let id = null; // the lesson that is open
   const lesson = () => find(id);
   let index = 0;
@@ -60,7 +60,7 @@ export function createLesson({ progress, help, find, refresh, update, remember =
     seen = {};
     remember({ lesson: lesson().id, step: index });
     const first = kind().start ? kind().start(context()) : step().code;
-    if (putIn && first != null) putCode(first);
+    if (first != null && (putIn || (lesson().isBasic && !isTabOf(lesson(), actions().current?.name)))) putCode(first);
     start = first ?? code();
     refresh();
   }
@@ -68,7 +68,10 @@ export function createLesson({ progress, help, find, refresh, update, remember =
   function putCode(text) {
     const { current } = actions();
     if (current && isTabOf(lesson(), current.name)) actions().write(text);
-    else actions().open({ file: `${lesson().id}.js`, code: text });
+    else {
+      const opened = actions().open({ file: `${lesson().id}.js`, code: text }, lesson().isBasic ? { makeWay: false } : undefined);
+      if (lesson().isBasic && opened) onTab(opened);
+    }
   }
 
   // --- watching the runs

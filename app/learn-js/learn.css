@@ -167,6 +167,10 @@
 .board__distance.is-y { stroke: var(--code-y); }
 .board__shape { fill: var(--ink); }
 .board__dot { fill: var(--paper); }
+.board__dot.is-framed { stroke: var(--ink); stroke-width: 2; }
+.board__segment { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; fill: none; }
+.board__measure { font-size: 13px; fill: var(--dim); }
+.board__cross { stroke: var(--ink); stroke-width: 2; fill: none; mix-blend-mode: difference; pointer-events: none; }
 .board__readout rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
 .board__found { fill: var(--ink); }
 .board__target { fill: none; stroke: var(--ink); stroke-width: 3; }

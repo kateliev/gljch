@@ -56,6 +56,8 @@
     "aimTarget": "Tap where {hue} is on the wheel.",
     "wheelGuess": "{d} away. The needle shows where it was.",
     "cursorHelp": "Click on the number in the code, so that the cursor is on it.",
+    "showCode": "show the code",
+    "showScreen": "show the screen",
     "askWrong": "Not that one. Read it again, and look at the picture.",
     "slideHelp": "Drag along the line, and watch the number.",
     "countButton": "+1",

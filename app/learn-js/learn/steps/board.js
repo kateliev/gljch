@@ -25,8 +25,8 @@ const RULER = 24; // in the board's own units, outside it: x along the top, y do
 const SNAP = 10; // a dragged shape lands on whole tens
 const SIZE = 26; // half the width of a shape
 
-// The board, as SVG. what: { rulers: 'x' | 'y' | 'both' | false, shape, at, lines: 'x' | 'y' | 'both', marks: [...] }
-function board({ rulers = 'both', shape = null, at = null, lines = rulers, readout = true, marks = '' }) {
+// The board, as SVG. what: { rulers: 'x' | 'y' | 'both' | false, shape, at, lines: 'x' | 'y' | 'both', marks: '', shapeOpts }
+function board({ rulers = 'both', shape = null, at = null, lines = rulers, readout = true, marks = '', overMarks = '', shapeOpts = {} }) {
   const hasX = rulers === 'both' || rulers === 'x';
   const hasY = rulers === 'both' || rulers === 'y';
   return `<svg class="board" viewBox="${-RULER} ${-RULER} ${W + RULER + 2} ${H + RULER + 2}" role="img" translate="no">
@@ -36,8 +36,9 @@ function board({ rulers = 'both', shape = null, at = null, lines = rulers, reado
     ${hasY ? yRuler() : ''}
     <g data-part="lines">${at ? distanceLines(at, lines) : ''}</g>
     ${marks}
-    <g data-part="shape">${shape && at ? shapeAt(shape, at) : ''}</g>
-    <g data-part="readout">${shape && at && readout ? readoutAt(at, lines) : ''}</g>
+    <g data-part="shape">${shape && at ? shapeAt(shape, at, shapeOpts) : ''}</g>
+    ${overMarks}
+    <g data-part="readout">${shape && at && readout ? readoutAt(at, lines, shape, shapeOpts.size) : ''}</g>
   </svg>`;
 }
 
@@ -77,7 +78,24 @@ function distanceLines([x, y], which = 'both') {
   return across + down;
 }
 
-function shapeAt(shape, [x, y]) {
+function shapeAt(shape, [x, y], { size = [160, 100], anchor = [100, 100], showMeasures = true } = {}) {
+  if (shape === 'box') {
+    const [w, h] = size;
+    const wy = y + h + 22 <= H ? y + h + 18 : y - 8;
+    const [hx, align] = x + w + 64 <= W ? [x + w + 8, 'start'] : [x - 8, 'end'];
+    const labels = showMeasures
+      ? `<text class="board__measure" x="${x + w / 2}" y="${wy}" text-anchor="middle">w ${w}</text>`
+        + `<text class="board__measure" x="${hx}" y="${y + h / 2 + 5}" text-anchor="${align}">h ${h}</text>`
+      : '';
+    return `<g class="board__shape"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></g>${labels}`
+      + `<circle class="board__dot is-framed" cx="${x}" cy="${y}" r="5"/>`;
+  }
+  if (shape === 'line') {
+    const [x1, y1] = anchor;
+    return `<path class="board__segment" d="M${x1} ${y1}L${x} ${y}"/>`
+      + `<circle class="board__dot is-framed" cx="${x1}" cy="${y1}" r="5"/>`
+      + `<circle class="board__dot is-framed" cx="${x}" cy="${y}" r="5"/>`;
+  }
   const s = SIZE;
   const body = {
     square: `<rect x="${x - s}" y="${y - s}" width="${2 * s}" height="${2 * s}"/>`,
@@ -88,13 +106,17 @@ function shapeAt(shape, [x, y]) {
 }
 
 // "x 230  y 140" beside the place, on the side where there is room.
-function readoutAt([x, y], which = 'both') {
+function readoutAt([x, y], which = 'both', shape = null, size = null) {
   const parts = [];
   if (which === 'both' || which === 'x') parts.push(`<tspan class="is-x">x ${x}</tspan>`);
   if (which === 'both' || which === 'y') parts.push(`<tspan class="is-y">y ${y}</tspan>`);
   const width = parts.length * 62 + 14;
-  const left = x + SIZE + 12 + width > W ? x - SIZE - 12 - width : x + SIZE + 12;
-  const top = Math.min(Math.max(y - 15, 4), H - 34);
+  let left = x + SIZE + 12 + width > W ? x - SIZE - 12 - width : x + SIZE + 12;
+  let top = Math.min(Math.max(y - 15, 4), H - 34);
+  if (shape === 'box') {
+    left = Math.min(Math.max(x, 4), W - width - 4);
+    top = y >= 38 ? y - 36 : Math.min(y + (size?.[1] ?? 100) + 26, H - 34);
+  }
   return `<g class="board__readout"><rect x="${left}" y="${top}" width="${width}" height="30"/>
     <text x="${left + 10}" y="${top + 20}">${parts.join('<tspan>  </tspan>')}</text></g>`;
 }
@@ -115,11 +137,24 @@ export const placeHtml = ([x, y]) => `<b class="is-x">x ${x}</b>, <b class="is-y
 
 // --- move a shape until its numbers are right
 
+function optsOf(step, isPassed = false) {
+  const showMeasures = step.measures === 'after' ? isPassed : step.measures !== false;
+  return { size: step.size, anchor: step.anchor, showMeasures };
+}
+
 export const drag = {
   selfCheck: true,
   render({ step, state }) {
     state.at ??= [...step.from];
-    return board({ rulers: step.rulers ?? step.axis ?? 'both', shape: step.shape, at: state.at, lines: step.axis ?? 'both' });
+    const overMarks = step.mark ? `<path class="board__cross" d="M${step.mark[0] - 10} ${step.mark[1]}h20M${step.mark[0]} ${step.mark[1] - 10}v20"/>` : '';
+    return board({
+      rulers: step.rulers ?? step.axis ?? 'both',
+      shape: step.shape,
+      at: state.at,
+      lines: step.axis ?? 'both',
+      overMarks,
+      shapeOpts: optsOf(step),
+    });
   },
   status: ({ texts }) => texts.boardDrag,
   pointer(event, s) {
@@ -128,14 +163,16 @@ export const drag = {
     event.preventDefault();
     const { step, state } = s;
     const axis = step.axis ?? 'both';
+    const [maxX, maxY] = step.shape === 'box' ? [W - (step.size?.[0] ?? 160), H - (step.size?.[1] ?? 100)] : [W, H];
+    const shapeOpts = optsOf(step);
     const move = (moved) => {
       const [x, y] = placeOf(svg, moved);
-      const at = [axis === 'y' ? state.at[0] : clamp(snap(x), W), axis === 'x' ? state.at[1] : clamp(snap(y), H)];
+      const at = [axis === 'y' ? state.at[0] : clamp(snap(x), maxX), axis === 'x' ? state.at[1] : clamp(snap(y), maxY)];
       if (same(at, state.at)) return;
       state.at = at;
-      svg.querySelector('[data-part="shape"]').innerHTML = shapeAt(step.shape, at);
+      svg.querySelector('[data-part="shape"]').innerHTML = shapeAt(step.shape, at, shapeOpts);
       svg.querySelector('[data-part="lines"]').innerHTML = distanceLines(at, axis);
-      svg.querySelector('[data-part="readout"]').innerHTML = readoutAt(at, axis);
+      svg.querySelector('[data-part="readout"]').innerHTML = readoutAt(at, axis, step.shape, step.size);
     };
     const end = () => {
       svg.classList.remove('is-dragging');
@@ -157,7 +194,7 @@ export const drag = {
 export const read = {
   selfCheck: true,
   render({ step, state, texts, isPassed, seed }) {
-    const shown = board({ shape: step.shape, at: step.at, lines: isPassed ? 'both' : false, readout: isPassed });
+    const shown = board({ shape: step.shape, at: step.at, lines: isPassed ? 'both' : false, readout: isPassed, shapeOpts: optsOf(step, isPassed) });
     const choices = choiceButtons({ step, state, seed });
     return `${shown}<p class="learn__note">${escapeHtml(texts.pickPlace)}</p><div class="learn__choices">${choices}</div>`;
   },
@@ -222,20 +259,36 @@ export const tap = {
 
 // --- the same on the real screen, with the grid on (interface/grid/)
 
+const NOT_THE_SCREEN = '#help, .top, .options, .bar, .tabs, .logo, .window, .simulator, .ask, .offer, .crash';
 let pointing = null; // the step that is shown: { place, near, pass }
 
-addEventListener('pointermove', (event) => {
+function targetOnScreen([x, y]) {
+  const fit = (v, limit) => Math.max(50, Math.min(v, Math.floor((limit - 40) / 50) * 50));
+  return [fit(x, innerWidth), fit(y, innerHeight)];
+}
+
+function isCoveredByHelp(x) {
+  const help = document.querySelector('#help');
+  const left = help && !help.hidden ? help.getBoundingClientRect().left : innerWidth;
+  return left <= x + 40;
+}
+
+function onPoint(event) {
   const shown = document.querySelector('.learn__point');
-  if (!pointing || !shown) return;
+  if (!pointing || !shown || shown.closest('section')?.hidden || event.target.closest?.(NOT_THE_SCREEN)) return;
   const here = [Math.round(event.clientX), Math.round(event.clientY)];
   const now = shown.querySelector('.learn__point-now');
   if (now) now.innerHTML = placeHtml(here);
-  if (distance(here, pointing.place) <= pointing.near) {
+  const near = event.pointerType === 'touch' ? Math.max(pointing.near, 28) : pointing.near;
+  if (distance(here, pointing.place) <= near) {
     const { pass } = pointing;
     pointing = null;
     pass();
   }
-}, { passive: true });
+}
+
+addEventListener('pointermove', onPoint, { passive: true });
+addEventListener('pointerdown', onPoint, { passive: true });
 
 export const point = {
   selfCheck: true,
@@ -245,9 +298,25 @@ export const point = {
   },
   render(s) {
     const { step, texts, isPassed } = s;
-    pointing = isPassed ? null : { place: step.place, near: step.near ?? 15, pass: () => s.pass() };
-    return `<div class="learn__point"><p class="learn__ask">${texts.pointAt.replace('{place}', placeHtml(step.place))}</p>
-      <p class="learn__note">${escapeHtml(texts.pointNow)} <span class="learn__point-now"></span></p></div>`;
+    const place = targetOnScreen(step.place);
+    pointing = isPassed ? null : {
+      place,
+      near: step.near ?? 15,
+      pass: () => {
+        const reopen = document.querySelector('#help')?.hidden;
+        s.pass();
+        if (reopen) setTimeout(() => s.actions.toggle(true), 450);
+      },
+    };
+    const peek = !isPassed && isCoveredByHelp(place[0])
+      ? `<div class="button-row"><button class="button button--solid" data-peek-screen>${escapeHtml(texts.showScreen)}</button></div>` : '';
+    return `<div class="learn__point"><p class="learn__ask">${texts.pointAt.replace('{place}', placeHtml(place))}</p>
+      <p class="learn__note">${escapeHtml(texts.pointNow)} <span class="learn__point-now"></span></p>${peek}</div>`;
   },
   status: ({ texts }) => texts.pointHelp,
+  click(button, s) {
+    if (!('peekScreen' in button.dataset)) return false;
+    s.actions.toggle(false);
+    return true;
+  },
 };

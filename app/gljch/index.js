@@ -505,11 +505,13 @@ export async function startGljch({ worker = PROGRAMS, tabsKey, share = true, pag
   const actions = {
     on,
     get current() { return tabs.current; }, // the program in front: { name, code, page }
-    open({ file, code }) { // a program into a tab, as an example is
+    open({ file, code }, how) { // a program into a tab, as an example is
       isTouched = true;
       stopBoot();
-      tabs.openSample({ file, code });
+      return tabs.openSample({ file, code }, how);
     },
+    select: (program) => tabs.select(program),
+    dropSample: (program) => tabs.dropSample(program),
     write(code, kind) { tabs.current?.page.write(code, kind); }, // into the tab in front; kind: see editor/edit.js
     run: () => run(),
     rerun,

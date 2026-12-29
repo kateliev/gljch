@@ -4,7 +4,7 @@
     "ctx"
   ],
   "verified": false,
-  "basics": "round-and-round",
+  "basics": ["round-and-round", "colour-numbers"],
   "steps": [
     {
       "kind": "run",

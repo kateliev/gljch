@@ -175,10 +175,27 @@ export const aim = {
 
 // --- the same in real code: the cursor on a number with that role
 
+const NARROW = 1100; // below this, the help panel overlaps or covers the code
+
 export const cursor = {
   selfCheck: true,
+  render({ texts, isPassed }) {
+    if (isPassed || innerWidth >= NARROW) return '';
+    return `<div class="button-row"><button class="button button--solid" data-peek-code>${escapeHtml(texts.showCode)}</button></div>`;
+  },
   status: ({ texts }) => texts.cursorHelp,
+  click(button, s) {
+    if (!('peekCode' in button.dataset)) return false;
+    s.state.peeked = true;
+    s.actions.toggle(false);
+    return true;
+  },
   place(number, s) {
-    if (number && s.step.role in number && !s.isPassed) s.pass();
+    if (number && s.step.role in number && !s.isPassed) {
+      const reopen = s.state.peeked || document.querySelector('#help')?.hidden;
+      s.state.peeked = false;
+      s.pass();
+      if (reopen) setTimeout(() => s.actions.toggle(true), 900);
+    }
   },
 };

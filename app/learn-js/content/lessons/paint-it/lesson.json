@@ -5,7 +5,7 @@
     "hue"
   ],
   "verified": false,
-  "basics": ["colour-wheel", "colour-numbers"],
+  "basics": ["colour-wheel", "layers"],
   "steps": [
     {
       "kind": "run",

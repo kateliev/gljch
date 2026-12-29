@@ -61,10 +61,29 @@ export function createTabs(strip, { editor, onClose, onProblem, storageKey }) {
   function openBlank() { openNew({ name: unusedName('program'), isSample: true }, { makeWay: false }); }
 
   // An example that is still open as it was is not opened twice.
-  function openSample({ file, code }) {
+  function openSample({ file, code }, { makeWay = true } = {}) {
     const same = programs.find((program) => program.isSample && program.name === file && program.code === code);
-    if (same) open(same);
-    else openNew({ name: unusedName(file.replace(/\.js$/, '')), code, isSample: true });
+    if (same) {
+      open(same);
+      return same;
+    }
+    return openNew({ name: unusedName(file.replace(/\.js$/, '')), code, isSample: true }, { makeWay });
+  }
+
+  function select(program) {
+    if (program && programs.includes(program) && program !== current) open(program);
+  }
+
+  // Drops a sample tab that nobody has touched or run, such as a basics cursor step's.
+  function dropSample(program) {
+    if (!program || !programs.includes(program)) return;
+    if (!program.isSample || program === running || isChanged(program) || programs.length <= 1) return;
+    const index = take(program);
+    if (program === current) {
+      current = null;
+      open(programs[Math.min(index, programs.length - 1)]);
+    }
+    remember();
   }
 
   function take(program) {
@@ -235,6 +254,8 @@ export function createTabs(strip, { editor, onClose, onProblem, storageKey }) {
     openNew,
     openBlank,
     openSample,
+    select,
+    dropSample,
     closeCurrent() { if (current) close(current); },
     reopen,
     restore,

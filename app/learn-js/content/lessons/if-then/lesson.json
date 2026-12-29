@@ -5,7 +5,7 @@
     "else"
   ],
   "verified": false,
-  "basics": ["below-zero", "comparing", "bouncing"],
+  "basics": ["below-zero", "comparing", "bouncing", "find-mistake"],
   "steps": [
     {
       "kind": "run",

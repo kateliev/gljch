@@ -4,6 +4,7 @@
     "mouse"
   ],
   "verified": false,
+  "basics": ["coordinates", "easing"],
   "steps": [
     {
       "kind": "run",

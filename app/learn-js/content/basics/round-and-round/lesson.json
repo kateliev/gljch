@@ -4,14 +4,14 @@
   "steps": [
     {
       "kind": "orbit",
-      "say": "A point goes round a circle, from 0 at the right, the same way as the colour wheel. Its shadow on the line at the side only goes down and up. Turn the point a quarter of the way, to 90: where is the shadow?",
+      "say": "A point goes round a circle, from 0° at the right, the same way as the colour wheel. Its shadow on the line at the side only goes down and up. Turn the point a quarter of the way, to 90°: where is the shadow?",
       "show": "sin",
       "from": 0,
       "to": 90
     },
     {
       "kind": "orbit",
-      "say": "Now three quarters of the way, to 270: the shadow is at the top.",
+      "say": "Now three quarters of the way, to 270°: the shadow is at the top.",
       "show": "sin",
       "from": 90,
       "to": 270
@@ -32,25 +32,44 @@
     },
     {
       "kind": "orbit",
-      "say": "Math.cos() is the shadow underneath: it only goes left and right. Turn half way, to 180: the shadow is at the left.",
+      "say": "Math.cos() is the shadow underneath: it only goes left and right. Turn half way, to 180°: the shadow is at the left.",
       "show": "cos",
       "from": 0,
       "to": 180
     },
     {
       "kind": "ask",
-      "say": "Code does not count a turn in 360s, but in a number called π, Math.PI, about 3.14. Math.PI is half a turn. What is Math.PI * 2?",
+      "say": "Code does not count a turn in 360°, but in a number called π, Math.PI, about 3.14. Math.PI is half a turn: 180°. What is Math.PI * 2?",
       "show": {
         "gauge": "turn",
         "value": "PI"
       },
       "choices": [
-        "a whole turn: 360",
-        "half a turn: 180",
-        "a quarter turn: 90"
+        "a whole turn: 360°",
+        "half a turn: 180°",
+        "a quarter turn: 90°"
       ],
       "answer": 0,
       "keepOrder": true
+    },
+    {
+      "kind": "orbit",
+      "say": "Here is the circle in radians, the numbers `Math.sin()` and `Math.cos()` really take. Half a turn is π, about 3.14, so a quarter turn is `Math.PI / 2`, about 1.57. Drag to 90° and look at both numbers.",
+      "show": "both",
+      "radians": true,
+      "from": 0,
+      "to": 90
+    },
+    {
+      "kind": "ask",
+      "say": "You want a quarter turn, 90°. Why does `Math.sin(90)` not give 1?",
+      "listing": "Math.sin(Math.PI / 2)\nMath.sin(90 * Math.PI / 180)",
+      "choices": [
+        "it expects radians, not degrees: use Math.PI / 2, or 90 * Math.PI / 180",
+        "90 is too big for Math.sin",
+        "Math.sin only takes 0 and 1"
+      ],
+      "answer": 0
     },
     {
       "kind": "cursor",

@@ -6,7 +6,7 @@
     "text"
   ],
   "verified": false,
-  "basics": "signs",
+  "basics": ["signs", "layers"],
   "steps": [
     {
       "kind": "run",

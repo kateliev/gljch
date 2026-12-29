@@ -4,8 +4,8 @@
   "steps": [
     {
       "kind": "drag",
-      "say": "x is how far across from the left edge. The edge itself is 0. Drag the square across until x is 400.",
-      "shape": "square",
+      "say": "x is how far across from the left edge. The edge itself is 0. Drag the circle across until x is 400.",
+      "shape": "circle",
       "from": [100, 200],
       "to": [400, 200],
       "axis": "x"
@@ -28,14 +28,14 @@
     },
     {
       "kind": "read",
-      "say": "Where is the square? x first, then y.",
-      "shape": "square",
+      "say": "Where is the circle? x first, then y.",
+      "shape": "circle",
       "at": [100, 300],
       "choices": ["x 300, y 100", "x 100, y 300", "x 100, y 100"],
       "answer": 1,
       "swapped": 0,
       "hints": [
-        "The square is near the left edge, so its x is small.",
+        "The circle is near the left edge, so its x is small.",
         "It is far down from the top, so its y is big."
       ]
     },

@@ -15,6 +15,8 @@ export function createBasics(progress) {
   let inPage = false;
   let justFinished = false;
   let cameFrom = null; // the tab a lesson's link came from, to go back to
+  let tabBefore = null; // the editor tab that was in front before opening a basics page
+  let openedTabs = []; // any cursor.js sample tabs opened while in this basics page
   const course = () => help.words.course;
   const find = (id) => course().basics.find((page) => page.id === id);
 
@@ -22,6 +24,7 @@ export function createBasics(progress) {
     progress, help: () => help, find, refresh, update,
     remember: (place) => { progress.basic = place; },
     returning: () => Boolean(cameFrom),
+    onTab: (tab) => { openedTabs.push(tab); },
   });
 
   // The lessons that link to a page, by their titles
@@ -65,7 +68,19 @@ export function createBasics(progress) {
     drawIcons(section);
   }
 
+  function leaveTabs() {
+    if (tabBefore) help?.actions.select?.(tabBefore);
+    for (const tab of openedTabs) help?.actions.dropSample?.(tab);
+    tabBefore = null;
+    openedTabs = [];
+  }
+
   function open(id, at = 0) {
+    if (!inPage) tabBefore = help?.actions.current ?? null;
+    else {
+      for (const tab of openedTabs) help?.actions.dropSample?.(tab);
+      openedTabs = [];
+    }
     inPage = true;
     justFinished = false;
     help.tab('basics');
@@ -76,6 +91,7 @@ export function createBasics(progress) {
   function toContents() {
     inPage = false;
     progress.basic = null;
+    leaveTabs();
     refresh();
   }
 
