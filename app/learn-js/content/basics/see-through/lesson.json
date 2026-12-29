@@ -1,0 +1,94 @@
+{
+  "title": "See-through: alpha",
+  "about": "What does alpha(0.5) do? A few minutes, no code: colours you can see through.",
+  "steps": [
+    {
+      "kind": "mix",
+      "say": "`alpha()` sets how solid the next shapes are: 1 is solid, 0 is invisible, 0.5 is half. Here are two black squares at 0.5, on white. How dark is it where they overlap?",
+      "shapes": [
+        {
+          "rect": [
+            90,
+            45,
+            150,
+            120
+          ],
+          "color": "#000",
+          "alpha": 0.5
+        },
+        {
+          "rect": [
+            165,
+            85,
+            150,
+            120
+          ],
+          "color": "#000",
+          "alpha": 0.5
+        }
+      ],
+      "paper": "#fff",
+      "mode": "normal",
+      "hidden": true,
+      "choices": [
+        "three quarters: half, and then half of what was left",
+        "all the way black",
+        "half, the same as the rest"
+      ],
+      "hints": [
+        "The first square lets half the white through. The second lets half of that through: a quarter is left."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "What does `alpha(0)` do to the shapes after it?",
+      "choices": [
+        "makes them invisible: they are drawn, but cannot be seen",
+        "makes them black",
+        "nothing"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "Is the second circle see-through too?",
+      "listing": "alpha(0.5)\ncircle(200, 300, 80)\ncircle(400, 300, 80)",
+      "choices": [
+        "yes: alpha stays until it is changed",
+        "no: alpha is only for the next shape",
+        "only if it overlaps"
+      ],
+      "answer": 0,
+      "hints": [
+        "alpha() is a setting, like color(). It stays for everything drawn after it."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`fade(0.1)` lays black at 0.1 over the whole screen. In an animation it happens every frame. What happens to an old picture?",
+      "choices": [
+        "it gets a little darker every frame, and slowly goes: a trail",
+        "it goes at once",
+        "it gets lighter"
+      ],
+      "answer": 0,
+      "hints": [
+        "Every frame, a tenth more black. After a few dozen frames, it is gone."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which one leaves the longest trail?",
+      "choices": [
+        "fade(0.02)",
+        "fade(0.2)",
+        "fade(1)"
+      ],
+      "answer": 0,
+      "hints": [
+        "Less black in every frame, so the old pictures last longer. fade(1) is the same as cls()."
+      ]
+    }
+  ]
+}

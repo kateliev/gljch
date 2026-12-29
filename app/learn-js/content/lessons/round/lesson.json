@@ -4,7 +4,7 @@
     "blend"
   ],
   "verified": false,
-  "basics": "round-and-round",
+  "basics": ["round-and-round", "light-adds", "blend-modes"],
   "steps": [
     {
       "kind": "run",

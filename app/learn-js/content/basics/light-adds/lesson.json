@@ -1,0 +1,144 @@
+{
+  "title": "Light adds up",
+  "about": "Why do red and green make yellow on a screen? A few minutes, no code: colours of light.",
+  "steps": [
+    {
+      "kind": "mix",
+      "say": "A screen makes every colour from three small lights: red, green and blue. Where they shine on the same place, they add up. Switch on all three.",
+      "shapes": [
+        {
+          "circle": [
+            165,
+            95,
+            72
+          ],
+          "color": "#ff0000"
+        },
+        {
+          "circle": [
+            235,
+            95,
+            72
+          ],
+          "color": "#00ff00"
+        },
+        {
+          "circle": [
+            200,
+            158,
+            72
+          ],
+          "color": "#0000ff"
+        }
+      ],
+      "lamps": true,
+      "mode": "add",
+      "names": [
+        "red",
+        "green",
+        "blue"
+      ]
+    },
+    {
+      "kind": "mix",
+      "say": "Light only adds. What colour is it where red and green light meet?",
+      "shapes": [
+        {
+          "circle": [
+            165,
+            95,
+            72
+          ],
+          "color": "#ff0000"
+        },
+        {
+          "circle": [
+            235,
+            95,
+            72
+          ],
+          "color": "#00ff00"
+        }
+      ],
+      "mode": "add",
+      "hidden": true,
+      "choices": [
+        "yellow",
+        "brown",
+        "green: the second one covers the first"
+      ],
+      "hints": [
+        "Red light and green light together look yellow to the eye: a screen has no yellow light at all."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "What does a screen show when all three lights are off?",
+      "choices": [
+        "black",
+        "white",
+        "grey"
+      ],
+      "answer": 0,
+      "hints": [
+        "No light is black. All three at full is white."
+      ]
+    },
+    {
+      "kind": "mix",
+      "say": "Paint and ink work the other way: they take light away. multiply works like ink. These are the printer's colours: cyan, magenta and yellow. What is in the middle, where all three are?",
+      "shapes": [
+        {
+          "circle": [
+            165,
+            95,
+            72
+          ],
+          "color": "#00ffff"
+        },
+        {
+          "circle": [
+            235,
+            95,
+            72
+          ],
+          "color": "#ff00ff"
+        },
+        {
+          "circle": [
+            200,
+            158,
+            72
+          ],
+          "color": "#ffff00"
+        }
+      ],
+      "mode": "multiply",
+      "paper": "#fff",
+      "hidden": true,
+      "choices": [
+        "black, or nearly",
+        "white",
+        "yellow"
+      ],
+      "hints": [
+        "Each ink takes away one of the three lights. All three take away all of it."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "Why are a printer's inks cyan, magenta and yellow?",
+      "choices": [
+        "each one takes away one of the screen's three lights: cyan takes red, magenta green, yellow blue",
+        "they are the cheapest",
+        "they are the colours of the rainbow"
+      ],
+      "answer": 0,
+      "hints": [
+        "Cyan is white light without the red. Paper starts white, and each ink takes one light away."
+      ]
+    }
+  ]
+}

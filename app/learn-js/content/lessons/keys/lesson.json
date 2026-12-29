@@ -8,7 +8,7 @@
     "ui"
   ],
   "verified": false,
-  "basics": ["a-little", "milliseconds", "same-text"],
+  "basics": ["a-little", "milliseconds", "same-text", "see-through"],
   "steps": [
     {
       "kind": "run",

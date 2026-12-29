@@ -1,7 +1,7 @@
 {
   "basics": [
     { "id": "space", "title": "Places and turns", "pages": ["coordinates", "round-and-round"] },
-    { "id": "colour", "title": "Colour", "pages": ["colour-wheel"] },
+    { "id": "colour", "title": "Colour and light", "pages": ["colour-wheel", "light-adds", "colour-numbers", "see-through", "blend-modes", "layers"] },
     { "id": "numbers", "title": "Numbers", "pages": ["from-zero", "signs", "below-zero", "a-little", "left-over", "random"] },
     { "id": "text", "title": "Text", "pages": ["quotes", "gluing", "letter-count", "same-text"] },
     { "id": "machines", "title": "Machines: in and out", "pages": ["in-and-out", "guess-the-rule", "doing-or-giving", "names-inside", "machines-inside"] },

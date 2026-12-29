@@ -79,6 +79,15 @@
     "switchesWays": "Found {n} of {all}:",
     "sortHelp": "Tap the one that each of them is.",
     "sortWrong": "{item} is not {group}. Look again.",
+    "mixLamps": "Tap a light to switch it on or off.",
+    "mixModesLeft": "Try each mode: {n} more to go.",
+    "modes": {
+      "normal": "normal: the new colour covers what is there.",
+      "add": "add: the lights add up, brighter and brighter, up to white.",
+      "multiply": "multiply: like ink, darker and darker. White changes nothing.",
+      "screen": "screen: like two projectors on one wall, lighter and lighter. Black changes nothing.",
+      "difference": "difference: the gap between the two colours. The same colours make black."
+    },
     "framesButton": "next frame",
     "framesAgain": "from the start",
     "framesAt": "frame {n}",
@@ -119,7 +128,8 @@
       "switches": "switch it",
       "sort": "sort them",
       "machine": "try the machine",
-      "frames": "frame by frame"
+      "frames": "frame by frame",
+      "mix": "mix it"
     },
     "pick": "Pick one, then run it to see.",
     "guessedRight": "You guessed right.",

@@ -1,0 +1,122 @@
+{
+  "title": "Blend modes",
+  "about": "What do multiply and screen do? A few minutes, no code: the ways a new colour can mix with what is there.",
+  "steps": [
+    {
+      "kind": "mix",
+      "say": "`blend()` says how each new colour mixes with what is already there. Try each mode, and watch the circles and the place where they overlap.",
+      "shapes": [
+        {
+          "circle": [
+            165,
+            120,
+            80
+          ],
+          "color": "#ff7a1a"
+        },
+        {
+          "circle": [
+            240,
+            120,
+            80
+          ],
+          "color": "#2b8cff"
+        }
+      ],
+      "paper": "#999",
+      "mode": "normal",
+      "modes": [
+        "normal",
+        "add",
+        "multiply",
+        "screen",
+        "difference"
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which mode can never make anything darker?",
+      "choices": [
+        "screen",
+        "multiply",
+        "difference"
+      ],
+      "answer": 0,
+      "hints": [
+        "screen works like two projectors on one wall: light on light."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Which mode can never make anything lighter?",
+      "choices": [
+        "multiply",
+        "add",
+        "screen"
+      ],
+      "answer": 0,
+      "hints": [
+        "multiply works like ink on paper: every colour takes light away."
+      ]
+    },
+    {
+      "kind": "mix",
+      "say": "difference gives the gap between the two colours. What is it where white meets white?",
+      "shapes": [
+        {
+          "rect": [
+            70,
+            50,
+            170,
+            140
+          ],
+          "color": "#fff"
+        },
+        {
+          "rect": [
+            160,
+            50,
+            170,
+            140
+          ],
+          "color": "#fff"
+        }
+      ],
+      "paper": "#000",
+      "mode": "difference",
+      "hidden": true,
+      "choices": [
+        "black: there is no gap",
+        "white",
+        "grey"
+      ],
+      "hints": [
+        "White minus white is nothing: black. Where white meets black, the gap is all of it: white."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "Sparks, fire, a glow. Which mode makes them shine where they overlap?",
+      "choices": [
+        "add",
+        "multiply",
+        "normal"
+      ],
+      "answer": 0,
+      "hints": [
+        "Light adds up: where sparks overlap, they get brighter."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "A shadow, drawn over a picture. Which mode keeps the picture showing through, only darker?",
+      "choices": [
+        "multiply",
+        "add",
+        "screen"
+      ],
+      "answer": 0
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "title": "Colour as numbers",
+  "about": "What is rgb(255, 0, 0)? A few minutes, no code: colours written as three numbers.",
+  "steps": [
+    {
+      "kind": "ask",
+      "say": "`rgb()` says how bright each of the three lights is: red, green, blue, from 0 to 255. rgb(255, 0, 0) is red. What is rgb(0, 0, 255)?",
+      "choices": [
+        "blue",
+        "red",
+        "black"
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "mix",
+      "say": "What colour is rgb(255, 255, 0)?",
+      "shapes": [
+        {
+          "rect": [
+            120,
+            50,
+            160,
+            140
+          ],
+          "color": "rgb(255, 255, 0)"
+        }
+      ],
+      "hidden": true,
+      "mode": "normal",
+      "choices": [
+        "yellow: red and green light",
+        "white",
+        "green"
+      ],
+      "hints": [
+        "Full red and full green light, and no blue: they add up to yellow."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "Which one is white?",
+      "choices": [
+        "rgb(255, 255, 255)",
+        "rgb(0, 0, 0)",
+        "rgb(255, 0, 255)"
+      ],
+      "answer": 0,
+      "hints": [
+        "All three lights at full."
+      ]
+    },
+    {
+      "kind": "mix",
+      "say": "All three the same, but halfway. What is rgb(128, 128, 128)?",
+      "shapes": [
+        {
+          "rect": [
+            120,
+            50,
+            160,
+            140
+          ],
+          "color": "rgb(128, 128, 128)"
+        }
+      ],
+      "paper": "#000",
+      "hidden": true,
+      "mode": "normal",
+      "choices": [
+        "grey",
+        "dark red",
+        "white"
+      ],
+      "hints": [
+        "The same amount of each light is always grey: none is black, all is white."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "Why does it stop at 255?",
+      "choices": [
+        "256 steps, 0 to 255, fit in one byte: the small box a computer keeps a number in",
+        "255 is the brightest a light can be",
+        "it is a rule of JavaScript"
+      ],
+      "answer": 0,
+      "hints": [
+        "A byte is 8 bits, and 8 bits make 256 different numbers. Three bytes make about 16 million colours."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "`\"#ff0000\"` is red too: the same three numbers, written in base 16. ff is 255, 00 is 0. What is \"#00ff00\"?",
+      "choices": [
+        "green",
+        "red",
+        "blue"
+      ],
+      "answer": 0,
+      "hints": [
+        "Two digits each, in order: red 00, green ff, blue 00."
+      ]
+    }
+  ]
+}

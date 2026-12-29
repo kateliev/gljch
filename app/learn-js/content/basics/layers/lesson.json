@@ -1,0 +1,100 @@
+{
+  "title": "Layers: last is on top",
+  "about": "Why is the eye under the face? A few minutes, no code: drawing order.",
+  "steps": [
+    {
+      "kind": "mix",
+      "say": "Shapes are drawn in the order of the lines, each on top of what is there. Which colour is where these two overlap?",
+      "shapes": [
+        {
+          "circle": [
+            165,
+            120,
+            80
+          ],
+          "color": "#ff0000"
+        },
+        {
+          "circle": [
+            240,
+            120,
+            80
+          ],
+          "color": "#0000ff"
+        }
+      ],
+      "mode": "normal",
+      "hidden": true,
+      "listing": "color(\"red\")\ncircle(300, 300, 160)\ncolor(\"blue\")\ncircle(450, 300, 160)",
+      "choices": [
+        "blue: it was drawn last",
+        "red: it was drawn first",
+        "purple"
+      ],
+      "hints": [
+        "Each new shape covers what is under it, like paper on paper."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "mix",
+      "say": "The same two, with blend(\"add\"), and blue drawn first now. What is in the overlap?",
+      "shapes": [
+        {
+          "circle": [
+            240,
+            120,
+            80
+          ],
+          "color": "#0000ff"
+        },
+        {
+          "circle": [
+            165,
+            120,
+            80
+          ],
+          "color": "#ff0000"
+        }
+      ],
+      "mode": "add",
+      "hidden": true,
+      "listing": "blend(\"add\")\ncolor(\"blue\")\ncircle(450, 300, 160)\ncolor(\"red\")\ncircle(300, 300, 160)",
+      "choices": [
+        "magenta, the same either way",
+        "red: drawn last",
+        "blue"
+      ],
+      "hints": [
+        "Adding goes either way, like 2 + 3 and 3 + 2. With normal, the order matters; with add, it does not."
+      ],
+      "answer": 0
+    },
+    {
+      "kind": "ask",
+      "say": "A face: a big circle, and two eyes. Which goes first?",
+      "choices": [
+        "the face, then the eyes",
+        "the eyes, then the face",
+        "it does not matter"
+      ],
+      "answer": 0,
+      "hints": [
+        "Drawn after the face, the eyes are on top of it. Before it, the face would cover them."
+      ]
+    },
+    {
+      "kind": "ask",
+      "say": "Why does `cls()` come first in every frame?",
+      "choices": [
+        "it is the bottom layer: everything else is drawn on top of it",
+        "it has to be the first line of a program",
+        "it makes the program faster"
+      ],
+      "answer": 0,
+      "hints": [
+        "At the end of the frame, cls() would wipe everything you drew."
+      ]
+    }
+  ]
+}
